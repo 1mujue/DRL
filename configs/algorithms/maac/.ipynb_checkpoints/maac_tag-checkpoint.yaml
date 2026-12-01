@@ -1,0 +1,31 @@
+env: tag
+algorithm: maac
+
+seed: 0
+device: cuda
+
+total_steps: 500000
+rollout_steps: 1024
+
+lr_actor: 0.0001
+lr_critic: 0.001
+
+gamma: 0.99
+tau: 0.005
+alpha: 0.05
+
+actor_hidden: 64
+critic_hidden: 128
+
+reward_scale: 1.0
+update_epochs: 1
+
+epsilon_start: 0.2
+epsilon_final: 0.05
+epsilon_decay_steps: 100000
+
+env_kwargs:
+  num_good: 1
+  num_adversaries: 3
+  num_obstacles: 2
+  max_cycles: 50

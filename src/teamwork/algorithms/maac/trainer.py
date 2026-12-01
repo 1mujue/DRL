@@ -1,4 +1,4 @@
-"""MAAC 训练循环：多头注意力 Critic + 离散 SAC 目标。"""
+"""MAAC 训练循环：多头注意力 Critic + 离散 SAC 目标（支持异构环境）。"""
 
 import csv
 import json
@@ -43,9 +43,9 @@ class MAACActor(nn.Module):
 
 
 class AttentionCritic(nn.Module):
-    """单个 agent 的注意力 Critic：Q_i(s, a)，多头注意力聚合所有 agent 的 (obs, action) 编码。"""
+    """支持异构维度的注意力 Critic：每个 Agent 有独立的 Encoder，再统一做 Attention。"""
 
-    def __init__(self, agent_idx, n_agents, obs_dim, n_actions,
+    def __init__(self, agent_idx, names, obs_dims, n_acts,
                  embed_dim=64, n_heads=4, hidden=128):
         super().__init__()
         assert embed_dim % n_heads == 0, "embed_dim must be divisible by n_heads"
@@ -54,10 +54,14 @@ class AttentionCritic(nn.Module):
         self.embed_dim = embed_dim
         self.head_dim = embed_dim // n_heads
 
-        self.encoder = nn.Sequential(
-            nn.Linear(obs_dim + n_actions, embed_dim), nn.Tanh(),
-            nn.Linear(embed_dim, embed_dim), nn.Tanh(),
-        )
+        # 为每个 Agent 单独建立 Encoder
+        self.encoders = nn.ModuleDict({
+            a: nn.Sequential(
+                nn.Linear(obs_dims[a] + n_acts[a], embed_dim), nn.Tanh(),
+                nn.Linear(embed_dim, embed_dim), nn.Tanh(),
+            ) for a in names
+        })
+        
         self.W_q = nn.Linear(embed_dim, embed_dim)
         self.W_k = nn.Linear(embed_dim, embed_dim)
         self.W_v = nn.Linear(embed_dim, embed_dim)
@@ -68,10 +72,16 @@ class AttentionCritic(nn.Module):
             nn.Linear(hidden, 1),
         )
 
-    def forward(self, all_obs, all_act_oh):
-        B, N, _ = all_obs.shape
-        x = torch.cat([all_obs, all_act_oh], dim=-1)
-        e = self.encoder(x)
+    def forward(self, obs_dict, act_dict, names):
+        B = list(obs_dict.values())[0].shape[0]
+        N = len(names)
+        
+        # 编码每个 Agent 的特征
+        e_list = []
+        for a in names:
+            x = torch.cat([obs_dict[a], act_dict[a]], dim=-1)
+            e_list.append(self.encoders[a](x))
+        e = torch.stack(e_list, dim=1) # (B, N, embed_dim)
 
         q = self.W_q(e).view(B, N, self.n_heads, self.head_dim).permute(0, 2, 1, 3)
         k = self.W_k(e).view(B, N, self.n_heads, self.head_dim).permute(0, 2, 1, 3)
@@ -86,39 +96,42 @@ class AttentionCritic(nn.Module):
         return self.head(torch.cat([e_i, c], dim=-1)).squeeze(-1)
 
 
-def _joint_onehot(actions_tensor, n_actions):
-    return F.one_hot(actions_tensor.long(), n_actions).float()
-
-
 def maac_update(actors, critics, target_actors, target_critics,
                 opts_actor, opts_critic, batch, cfg):
     names = cfg["_names"]
-    n_actions = cfg["_n_actions"]
+    n_acts = cfg["_n_acts"]
     gamma = cfg["gamma"]
     tau = cfg["tau"]
     alpha = cfg["alpha"]
 
-    all_obs = batch["all_obs"]
-    all_next_obs = batch["all_next_obs"]
-    acts = batch["acts"]
-    rew = batch["rew"]
-    term = batch["term"]
-    all_act_oh = _joint_onehot(acts, n_actions)
+    obs_dict = batch["obs"]
+    next_obs_dict = batch["next_obs"]
+    acts_dict = batch["act"]
+    rews = batch["rew"]           # (B, N_agents)
+    term = batch["term"]          # (B,)
+
+    # 当前步的所有动作 One-hot 字典
+    act_oh_dict = {a: F.one_hot(acts_dict[a].long(), n_acts[a]).float() for a in names}
 
     stats = {}
 
+    # ---- 1) Critic TD 更新 ----
     for i, a in enumerate(names):
-        q = critics[a](all_obs, all_act_oh)
+        q = critics[a](obs_dict, act_oh_dict, names)
+        
         with torch.no_grad():
-            next_acts, next_logps = [], []
+            next_act_oh_dict = {}
+            next_logps = []
             for j, b in enumerate(names):
-                dist_j = Categorical(logits=target_actors[b](all_next_obs[:, j, :]))
+                dist_j = Categorical(logits=target_actors[b](next_obs_dict[b]))
                 a_j = dist_j.sample()
-                next_acts.append(a_j)
+                next_act_oh_dict[b] = F.one_hot(a_j, n_acts[b]).float()
                 next_logps.append(dist_j.log_prob(a_j))
-            next_act_oh = _joint_onehot(torch.stack(next_acts, dim=1), n_actions)
-            next_q = target_critics[a](all_next_obs, next_act_oh)
-            target_q = rew + gamma * (1 - term) * (next_q - alpha * next_logps[i])
+            
+            next_q = target_critics[a](next_obs_dict, next_act_oh_dict, names)
+            # 使用该 Agent 自己的奖励计算 Target
+            target_q = rews[:, i] + gamma * (1 - term) * (next_q - alpha * next_logps[i])
+            
         loss_c = (q - target_q).square().mean()
         opts_critic[a].zero_grad()
         loss_c.backward()
@@ -126,26 +139,29 @@ def maac_update(actors, critics, target_actors, target_critics,
         opts_critic[a].step()
         stats[f"critic_loss_{a}"] = float(loss_c.detach())
 
+    # ---- 2) Actor 更新 ----
     for i, a in enumerate(names):
-        logits_i = actors[a](all_obs[:, i, :])
+        logits_i = actors[a](obs_dict[a])
         probs_i = torch.softmax(logits_i, dim=-1)
         log_probs_i = torch.log_softmax(logits_i, dim=-1)
 
         q_values = []
-        for u in range(n_actions):
-            cf_oh = all_act_oh.clone()
-            cf_oh[:, i, :] = 0
-            cf_oh[:, i, u] = 1
-            q_values.append(critics[a](all_obs, cf_oh))
-        q_values = torch.stack(q_values, dim=-1)
-
+        for u in range(n_acts[a]):
+            # 临时替换该 Agent 的动作
+            cf_act_oh_dict = {b: act_oh_dict[b].clone() for b in names}
+            cf_act_oh_dict[a] = F.one_hot(torch.full_like(acts_dict[a], u).long(), n_acts[a]).float()
+            q_values.append(critics[a](obs_dict, cf_act_oh_dict, names))
+        
+        q_values = torch.stack(q_values, dim=-1) # (B, n_acts[a])
         loss_a = (probs_i * (alpha * log_probs_i - q_values.detach())).sum(-1).mean()
+        
         opts_actor[a].zero_grad()
         loss_a.backward()
         nn.utils.clip_grad_norm_(actors[a].parameters(), 10.0)
         opts_actor[a].step()
         stats[f"actor_loss_{a}"] = float(loss_a.detach())
 
+    # ---- 3) 软更新 ----
     with torch.no_grad():
         for a in names:
             for p, tp in zip(critics[a].parameters(), target_critics[a].parameters()):
@@ -162,6 +178,8 @@ def train(config, out):
     out.mkdir(parents=True, exist_ok=False)
     seed_all(config["seed"])
     device = torch.device(config.get("device", "cpu"))
+    nonzero_reward_steps = 0
+    last_reported_nonzero_reward_steps = 0
 
     env = make_env(config["env"], **config.get("env_kwargs", {}))
     obs, _ = env.reset(seed=config["seed"])
@@ -169,8 +187,9 @@ def train(config, out):
     for i, a in enumerate(names):
         env.action_space(a).seed(config["seed"] + i)
 
-    obs_dim = len(obs[names[0]])
-    n_actions = int(env.action_space(names[0]).n)
+    # ---- 动态获取异构维度 ----
+    obs_dims = {a: int(len(obs[a])) for a in names}
+    n_acts = {a: int(env.action_space(a).n) for a in names}
     n_agents = len(names)
 
     actor_hidden = int(config.get("actor_hidden", 64))
@@ -178,14 +197,14 @@ def train(config, out):
     embed_dim = int(config.get("attn_embed_dim", 64))
     n_heads = int(config.get("attn_heads", 4))
 
-    actors = {a: MAACActor(obs_dim, n_actions, actor_hidden).to(device) for a in names}
+    actors = {a: MAACActor(obs_dims[a], n_acts[a], actor_hidden).to(device) for a in names}
     critics = {
-        a: AttentionCritic(i, n_agents, obs_dim, n_actions, embed_dim, n_heads, critic_hidden).to(device)
+        a: AttentionCritic(i, names, obs_dims, n_acts, embed_dim, n_heads, critic_hidden).to(device)
         for i, a in enumerate(names)
     }
-    target_actors = {a: MAACActor(obs_dim, n_actions, actor_hidden).to(device) for a in names}
+    target_actors = {a: MAACActor(obs_dims[a], n_acts[a], actor_hidden).to(device) for a in names}
     target_critics = {
-        a: AttentionCritic(i, n_agents, obs_dim, n_actions, embed_dim, n_heads, critic_hidden).to(device)
+        a: AttentionCritic(i, names, obs_dims, n_acts, embed_dim, n_heads, critic_hidden).to(device)
         for i, a in enumerate(names)
     }
     for a in names:
@@ -195,7 +214,7 @@ def train(config, out):
     opts_actor = {a: torch.optim.Adam(actors[a].parameters(), lr=config.get("lr_actor", 3e-4)) for a in names}
     opts_critic = {a: torch.optim.Adam(critics[a].parameters(), lr=config.get("lr_critic", 5e-4)) for a in names}
 
-    cfg_internal = {**config, "_names": names, "_n_actions": n_actions}
+    cfg_internal = {**config, "_names": names, "_n_acts": n_acts}
 
     (out / "config.json").write_text(json.dumps(_to_python(config), indent=2), encoding="utf-8")
 
@@ -205,26 +224,100 @@ def train(config, out):
     writer = csv.DictWriter(metrics, fieldnames=["episode", "steps"] + names)
     writer.writeheader()
 
+    action_counts = {
+        a: np.zeros(n_acts[a], dtype=np.int64)
+        for a in names
+    }
+    random_action_counts = {
+        a: np.zeros(n_acts[a], dtype=np.int64)
+        for a in names
+    }
+    policy_action_counts = {
+        a: np.zeros(n_acts[a], dtype=np.int64)
+        for a in names
+    }
+
     try:
         while steps < config["total_steps"]:
             buf = {k: [] for k in ("obs", "act", "rew", "next_obs", "term", "end")}
             horizon = min(config.get("rollout_steps", 256), config["total_steps"] - steps)
             for _ in range(horizon):
                 acts = {}
+                random_actions_this_step = {}
                 with torch.no_grad():
                     for a in names:
-                        local = torch.as_tensor(obs[a], dtype=torch.float32, device=device)
-                        acts[a] = int(Categorical(logits=actors[a](local)).sample())
+                        local = torch.as_tensor(
+                            obs[a], dtype=torch.float32, device=device
+                        )
+
+                        # 使用你现有的 epsilon 计算代码
+                        epsilon_start = float(cfg_internal.get("epsilon_start", 0.2))
+                        epsilon_final = float(cfg_internal.get("epsilon_final", 0.05))
+                        epsilon_decay_steps = int(
+                            cfg_internal.get("epsilon_decay_steps", 100000)
+                        )
+                        frac = min(1.0, steps / max(1, epsilon_decay_steps))
+                        epsilon = epsilon_start + frac * (
+                            epsilon_final - epsilon_start
+                        )
+
+                        if np.random.rand() < epsilon:
+                            acts[a] = int(np.random.randint(0, n_acts[a]))
+                            random_actions_this_step[a] = True
+                        else:
+                            acts[a] = int(
+                                Categorical(logits=actors[a](local)).sample()
+                            )
+                            random_actions_this_step[a] = False
+
+                        # 统计最终执行动作，以及动作来源
+                        action_counts[a][acts[a]] += 1
+                        if random_actions_this_step[a]:
+                            random_action_counts[a][acts[a]] += 1
+                        else:
+                            policy_action_counts[a][acts[a]] += 1
+                
                 next_obs, rewards, terminated, truncated, _ = env.step(acts)
+
+                if any(float(rewards[a]) != 0.0 for a in names):
+                    nonzero_reward_steps += 1
+
+                if (
+                    nonzero_reward_steps != last_reported_nonzero_reward_steps
+                    and (
+                        nonzero_reward_steps <= 20
+                        or nonzero_reward_steps % 100 == 0
+                    )
+                ):
+                    print(
+                        f"nonzero_reward_steps={nonzero_reward_steps}",
+                        flush=True,
+                    )
+                    last_reported_nonzero_reward_steps = nonzero_reward_steps
+                
+                raw_rewards = {
+                    a: float(rewards[a])
+                    for a in names
+                }
+
+                if cfg_internal.get("shared_reward", False):
+                    team_reward = sum(raw_rewards.values()) / len(names)
+                    train_rewards = {
+                        a: team_reward
+                        for a in names
+                    }
+                else:
+                    train_rewards = raw_rewards
+                    
                 end = all(terminated[a] or truncated[a] for a in names)
-                term = all(terminated[a] for a in names)
+                term = all(terminated[a] or truncated[a] for a in names)
                 
                 reward_scale = cfg_internal.get("reward_scale", 10.0)
-                team_r = float(rewards[names[0]]) / reward_scale  # 共享奖励假设
 
                 buf["obs"].append({a: np.asarray(obs[a], dtype=np.float32) for a in names})
                 buf["act"].append({a: np.int64(acts[a]) for a in names})
-                buf["rew"].append(np.float32(team_r))
+                # === 改变这里：为每个 Agent 存下自己的独立奖励 ===
+                buf["rew"].append({a: np.float32(train_rewards[a] / reward_scale) for a in names})
                 buf["next_obs"].append({a: np.asarray(next_obs[a], dtype=np.float32) for a in names})
                 buf["term"].append(np.float32(term))
                 buf["end"].append(np.float32(end))
@@ -243,26 +336,33 @@ def train(config, out):
                     if steps >= config["total_steps"]:
                         break
 
+            print(f"steps={steps} action_counts:", flush=True)
+            for a in names:
+                print(
+                    f"  {a}: executed={action_counts[a].tolist()} "
+                    f"random={random_action_counts[a].tolist()} "
+                    f"policy={policy_action_counts[a].tolist()}",
+                    flush=True,
+                )
+                        
             if not buf["rew"]:
                 break
 
-            all_obs = torch.as_tensor(
-                np.stack([np.stack([b[a] for a in names]) for b in buf["obs"]]),
-                dtype=torch.float32, device=device,
-            )
-            all_next_obs = torch.as_tensor(
-                np.stack([np.stack([b[a] for a in names]) for b in buf["next_obs"]]),
-                dtype=torch.float32, device=device,
-            )
-            acts_t = torch.tensor(
-                [[b[a] for a in names] for b in buf["act"]],
-                dtype=torch.long, device=device,
-            )
             batch = {
-                "all_obs": all_obs,
-                "all_next_obs": all_next_obs,
-                "acts": acts_t,
-                "rew": torch.tensor(buf["rew"], dtype=torch.float32, device=device),
+                "obs": {
+                    a: torch.as_tensor(np.stack([b[a] for b in buf["obs"]]), dtype=torch.float32, device=device)
+                    for a in names
+                },
+                "act": {
+                    a: torch.tensor([b[a] for b in buf["act"]], dtype=torch.long, device=device)
+                    for a in names
+                },
+                # === 改变这里：将独立奖励转成 (B, N_agents) 矩阵 ===
+                "rew": torch.tensor([[b[a] for a in names] for b in buf["rew"]], dtype=torch.float32, device=device),
+                "next_obs": {
+                    a: torch.as_tensor(np.stack([b[a] for b in buf["next_obs"]]), dtype=torch.float32, device=device)
+                    for a in names
+                },
                 "term": torch.tensor(buf["term"], dtype=torch.float32, device=device),
                 "end": torch.tensor(buf["end"], dtype=torch.float32, device=device),
             }
@@ -282,8 +382,8 @@ def train(config, out):
                 "steps": int(steps),
                 "agents": {a: p.state_dict() for a, p in actors.items()},
                 "critics": {a: p.state_dict() for a, p in critics.items()},
-                "obs_dim": obs_dim,
-                "n_actions": n_actions,
+                "obs_dims": obs_dims,    # 保存字典
+                "n_acts": n_acts,        # 保存字典
             },
             out / "model.pt",
         )
@@ -297,10 +397,19 @@ def train(config, out):
 def load_policy(checkpoint, env, observations):
     data = torch.load(checkpoint, map_location="cpu", weights_only=True)
     names = sorted(observations.keys())
-    obs_dim = data["obs_dim"]
-    n_actions = data["n_actions"]
+    
+    # 兼容旧版本的 checkpoint
+    if "obs_dims" in data:
+        obs_dims = data["obs_dims"]
+        n_acts = data["n_acts"]
+    else:
+        obs_dim = data["obs_dim"]
+        n_actions = data["n_actions"]
+        obs_dims = {a: obs_dim for a in names}
+        n_acts = {a: n_actions for a in names}
+
     hidden = data["config"].get("actor_hidden", 64)
-    actors = {a: MAACActor(obs_dim, n_actions, hidden) for a in names}
+    actors = {a: MAACActor(obs_dims[a], n_acts[a], hidden) for a in names}
     for a, m in actors.items():
         m.load_state_dict(data["agents"][a])
         m.eval()

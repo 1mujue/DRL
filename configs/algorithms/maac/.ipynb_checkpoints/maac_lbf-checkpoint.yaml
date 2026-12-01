@@ -1,0 +1,30 @@
+env: lbf
+algorithm: maac
+
+seed: 0
+device: cuda
+
+total_steps: 500000
+rollout_steps: 1024
+
+lr_actor: 0.0001
+lr_critic: 0.0005
+
+gamma: 0.99
+tau: 0.005
+
+actor_hidden: 64
+critic_hidden: 128
+
+reward_scale: 1.0
+shared_reward: true
+update_epochs: 2
+
+epsilon_start: 1.0
+epsilon_final: 0.10
+epsilon_decay_steps: 300000
+
+alpha: 0.05
+
+env_kwargs:
+  id: Foraging-8x8-2p-1f-coop-v3

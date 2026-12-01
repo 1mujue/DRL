@@ -1,0 +1,30 @@
+env: spread
+algorithm: coma
+
+seed: 0
+device: cuda
+
+total_steps: 500000
+rollout_steps: 1024
+
+lr_actor: 0.00002
+lr_critic: 0.0005
+
+gamma: 0.99
+tau: 0.005
+
+actor_hidden: 64
+critic_hidden: 128
+
+reward_scale: 1.0
+shared_reward: false
+update_epochs: 1
+entropy_coef: 0.005
+epsilon_start: 0.3
+epsilon_final: 0.05
+epsilon_decay_steps: 200000
+
+env_kwargs:
+  N: 6
+  local_ratio: 0.5
+  max_cycles: 50

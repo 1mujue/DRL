@@ -1,0 +1,31 @@
+env: rware
+algorithm: coma
+
+seed: 0
+device: cuda
+
+total_steps: 500000
+rollout_steps: 1024
+
+lr_actor: 0.0005
+lr_critic: 0.001
+
+gamma: 0.99
+tau: 0.005
+
+actor_hidden: 64
+critic_hidden: 128
+
+reward_scale: 1.0
+shared_reward: true
+update_epochs: 4
+entropy_coef: 0.02
+epsilon_start: 1.0
+epsilon_final: 0.10
+epsilon_decay_steps: 300000
+
+env_kwargs:
+  n_agents: 4
+  shelf_columns: 3
+  column_height: 4
+  sensor_range: 1
