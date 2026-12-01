@@ -12,27 +12,32 @@ from .networks import LocalQController, QMixer
 def unroll(controller, observations, actions):
     """从回合起点展开 GRU；observations：[B,T+1,N,O]，Q：[B,T+1,N,A]。"""
     batch_size, time_size, n_agents, _ = observations.shape
-    if not controller.use_rnn:
-        # 前馈网络没有跨步隐藏依赖，将 B、T 合并为一个 batch，保留局部上一动作。
+    previous = None
+    if controller.use_last_action:
         previous = observations.new_zeros(batch_size, time_size, n_agents, controller.max_actions)
         if time_size > 1:
             previous[:, 1:] = F.one_hot(
                 actions[:, :time_size - 1], controller.max_actions
             ).to(observations.dtype)
+    if not controller.use_rnn:
+        # 前馈网络没有跨步隐藏依赖，将 B、T 合并为一个 batch，保留局部上一动作。
         values, _ = controller(
-            observations.flatten(0, 1), previous.flatten(0, 1),
+            observations.flatten(0, 1), None if previous is None else previous.flatten(0, 1),
             controller.initial_hidden(batch_size * time_size),
         )
         return values.reshape(batch_size, time_size, n_agents, controller.max_actions)
-    hidden = controller.initial_hidden(batch_size)
-    previous = observations.new_zeros(batch_size, n_agents, controller.max_actions)
-    outputs = []
-    for time in range(time_size):
-        values, hidden = controller(observations[:, time], previous, hidden)
-        outputs.append(values)
-        if time < actions.shape[1]:
-            previous = F.one_hot(actions[:, time], controller.max_actions).to(observations.dtype)
-    return torch.stack(outputs, dim=1)
+
+    # 输入编码和 Q 输出投影没有时间依赖，仅让 GRU 逐步处理历史。
+    inputs = controller.encode_observations(
+        observations.transpose(0, 1), None if previous is None else previous.transpose(0, 1),
+    ).flatten(1, 2)
+    hidden = controller.initial_hidden(batch_size).flatten(0, 1)
+    history = []
+    for features in inputs.unbind(dim=0):
+        hidden = controller.core(features, hidden)
+        history.append(hidden)
+    values = controller.output_layer(torch.cat(history, dim=0))
+    return values.reshape(time_size, batch_size, n_agents, controller.max_actions).transpose(0, 1)
 
 
 def td_targets(rewards, terminated, next_values, gamma):

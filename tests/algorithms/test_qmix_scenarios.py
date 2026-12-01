@@ -9,6 +9,7 @@ import yaml
 
 from teamwork.algorithms import make_algorithm
 from teamwork.environments.registry import make_env
+from teamwork.evaluation.evaluator import evaluate
 
 CONFIGS = Path(__file__).resolve().parents[2] / "configs" / "algorithms" / "qmix"
 
@@ -23,7 +24,7 @@ def test_rware_config_accounts_for_long_episodes():
     assert config["use_rnn"] is True
 
 
-@pytest.mark.parametrize("scenario", ["spread", "lbf", "lbf_partial", "rware"])
+@pytest.mark.parametrize("scenario", ["spread", "spread6", "lbf", "lbf_partial", "rware"])
 def test_qmix_scenario_trains_and_deploys_through_public_api(tmp_path, scenario):
     config = yaml.safe_load((CONFIGS / f"{scenario}.yaml").read_text(encoding="utf-8"))
     family = config["env"]
@@ -43,6 +44,8 @@ def test_qmix_scenario_trains_and_deploys_through_public_api(tmp_path, scenario)
     env = make_env(family, **config["env_kwargs"])
     try:
         observations, _ = env.reset(seed=10000)
+        if scenario == "spread6":
+            assert len(observations) == env.policy_metadata["landmark_count"] == 6
         deployed = algorithm.load_policy(checkpoint)
         checked = algorithm.load_policy(checkpoint, env, observations)
         actions = deployed.act(observations)
@@ -53,3 +56,9 @@ def test_qmix_scenario_trains_and_deploys_through_public_api(tmp_path, scenario)
         assert deployed.act(observations) == actions
     finally:
         env.close()
+
+    if scenario == "spread6":
+        result = evaluate(family, checkpoint=checkpoint, episodes=1, seed=10000)
+        assert result["training_steps"] == 7
+        assert len(result["episodes"][0]["returns"]) == 6
+        assert 0 <= result["summary"]["final_coverage"]["mean"] <= 1

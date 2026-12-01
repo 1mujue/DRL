@@ -3,7 +3,7 @@ env: spread
 algorithm: mappo_ff
 seed: 0
 device: cpu
-total_steps: 100000
+total_steps: 500000
 rollout_steps: 256
 batch_size: 64
 epochs: 4

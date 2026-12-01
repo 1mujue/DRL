@@ -3,6 +3,40 @@
 研究：**同场景比较算法，同算法跨场景验证。** 每人认领至少2个DRL算法，共用环境和固定指标。
 目前已注册 IPPO、集中 critic PPO 基线、前馈 MAPPO 和 QMIX；调用名与场景配置见下表。候选方法的研究方向见 [算法清单与认领](docs/ALGORITHMS.md)，实际接入情况以本表和注册表为准。
 
+## MAPPO 与 QMIX 快速开始
+
+以下命令在项目根目录的 PowerShell 中运行。首次使用先准备 Python 和 `uv`，再执行安装脚本创建项目 `.venv`。其他平台的解释器路径和安装说明见 [安装与运行](docs/SETUP.md)。
+
+```powershell
+python scripts/setup.py
+$py = '.\.venv\Scripts\python.exe'
+```
+
+依次从 YAML **短程训练**、加载 `model.pt` **评估并写出 JSON**，再从 `episodes.csv` **生成训练曲线**。每次执行使用新的输出目录。
+
+```powershell
+$run = "runs/quickstart-$(Get-Date -Format yyyyMMdd-HHmmss-fff)"
+foreach ($method in 'mappo', 'qmix') {
+    $out = "$run/$method"
+    & $py -m teamwork.cli train --config "configs/algorithms/$method/spread.yaml" --steps 1024 --seed 0 --out $out
+    if ($LASTEXITCODE -ne 0) { throw "训练失败：$method" }
+    & $py -m teamwork.cli evaluate --checkpoint "$out/model.pt" --episodes 3 --seed 10000 --out "$out/eval.json"
+    if ($LASTEXITCODE -ne 0) { throw "评估失败：$method" }
+    & $py -m teamwork.cli plot --csv "$out/episodes.csv" --out "$out/training_curve.png"
+    if ($LASTEXITCODE -ne 0) { throw "绘图失败：$method" }
+}
+& $py -m teamwork.cli compare "$run/mappo/eval.json" "$run/qmix/eval.json" --metric final_coverage --out "$run/comparison.json" --plot "$run/comparison.png"
+```
+
+**三人 Spread 正式实验**沿用上面的两份 `spread.yaml`，去掉 `--steps 1024` 即可按配置运行 **每个训练种子 50 万个联合交互步**。使用独立输出目录和训练种子，评估使用 `--episodes 100 --seed 10000`。短程示例用于检查流程。正式对比方法见 [实验协议](docs/EXPERIMENTS.md#mappo-与-qmix-的-spread-正式实验)。
+
+| 查找内容 | 入口 |
+|---|---|
+| 算法与认领 | [算法清单](docs/ALGORITHMS.md)、[可运行配置](#算法与场景配置) |
+| 环境与场景 | [场景与环境适配](docs/references/ENVIRONMENTS.md) |
+| 实验协议 | [固定指标与比较规则](docs/EXPERIMENTS.md) |
+| 开发指南 | [MAPPO 与 QMIX 的配置、实现和测试](docs/DEVELOPMENT.md) |
+
 ## 算法与场景配置
 
 场景栏填写已有的配置入口；**空白表示尚未提供场景设计或配置，留给其他成员补充，不代表算法在理论上不适用。** 未接入的候选方法仅预留算法名，注册名、场景和调用栏保持空白，接入后再填写。
@@ -70,9 +104,11 @@ src/teamwork/
 │   ├── base.py                 # Algorithm / Policy 公共合同
 │   ├── registry.py             # 新算法在这里注册
 │   ├── baselines.py            # 随机与规则对照
-│   └── ppo/                    # 现有 IPPO / 集中 critic PPO
-│       ├── algorithm.py        # 接口、策略动作与模型加载
-│       └── trainer.py          # 网络、采样、损失与参数更新
+│   ├── ppo/                    # 现有 IPPO / 集中 critic PPO
+│   │   ├── algorithm.py        # 接口、策略动作与模型加载
+│   │   └── trainer.py          # 网络、采样、损失与参数更新
+│   ├── mappo/                  # 前馈 MAPPO（mappo_ff）
+│   └── qmix/                   # QMIX（qmix）
 ├── environments/               ← 接入或修改仿真环境
 │   ├── base.py                 # Environment 合同与空间描述
 │   ├── registry.py             # 环境工厂注册

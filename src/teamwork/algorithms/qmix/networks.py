@@ -59,14 +59,19 @@ class LocalQController(nn.Module):
     def initial_hidden(self, batch_size):
         return self.agent_ids.new_zeros(batch_size, len(self.spec.agents), self.hidden_size)
 
-    def forward(self, observations, previous_actions, hidden):
+    def encode_observations(self, observations, previous_actions):
+        """对每个时刻和每个 agent 独立编码，保留任意前导批次维度。"""
         parts = [observations]
         if self.use_last_action:
             parts.append(previous_actions)
         if self.use_agent_id:
-            parts.append(self.agent_ids.expand(observations.shape[0], -1, -1))
+            parts.append(self.agent_ids.expand(*observations.shape[:-1], -1))
         inputs = torch.cat(parts, dim=-1)
-        features = F.relu(self.input_layer(inputs.flatten(0, 1)))
+        features = F.relu(self.input_layer(inputs.flatten(0, -2)))
+        return features.reshape(*observations.shape[:-1], self.hidden_size)
+
+    def forward(self, observations, previous_actions, hidden):
+        features = self.encode_observations(observations, previous_actions).flatten(0, 1)
         if self.use_rnn:
             next_hidden = self.core(features, hidden.flatten(0, 1))
         else:

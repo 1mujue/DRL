@@ -35,6 +35,13 @@ RWARE 2.0 支持 INDIVIDUAL/GLOBAL 交付计数，拒绝不能从奖励区分交
 - 改指标含义需递增版本并重新评估；旧模型可加载，旧评估 JSON 不直接混用。
 - 本次目录重排更新了源码校验值。指标数值定义仍为 v1.0.0，已有模型可重新评估，再与当前目录版本的结果比较。
 
+## MAPPO 与 QMIX 的 Spread 正式实验
+
+- 使用 [MAPPO Spread 配置](../configs/algorithms/mappo/spread.yaml) 和 [QMIX Spread 配置](../configs/algorithms/qmix/spread.yaml)。两者固定 3 个智能体、3 个目标、单回合最多 50 步、`local_ratio: 0.5`，训练采用团队平均奖励 `reward_aggregation: mean`。
+- 每个算法、每个训练种子的预算为 **500,000 个联合交互步**。三名智能体提交一组动作并调用一次环境 `step` 计一步。正式训练使用 YAML 里的 `total_steps`，旧 10 万步实验与新预算分别汇总。
+- 按 [README 快速开始](../README.md#mappo-与-qmix-快速开始) 使用同一套 CLI。正式训练去掉短程 `--steps` 覆盖，用 `--seed` 指定训练种子 0–4，输出目录按算法和种子区分。评估各自的 `model.pt` 时统一使用 `--episodes 100 --seed 10000`，再把同一预算下所有训练种子的评估 JSON 交给 `compare`。
+- 六人 Spread、Tag、LBF 和 RWARE 的实测结果及优化对比见 [MAPPO 与 QMIX 实验结果](MAPPO_QMIX_RESULTS.md)。
+
 ## 命令示例
 
 ```powershell

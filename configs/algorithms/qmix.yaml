@@ -3,7 +3,7 @@ env: spread
 algorithm: qmix
 seed: 0
 device: cpu
-total_steps: 100000
+total_steps: 500000
 
 hidden_size: 64
 mixing_size: 32
