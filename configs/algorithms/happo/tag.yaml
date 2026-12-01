@@ -1,0 +1,36 @@
+# HAPPO 的 Tag 配置：3 名追捕者 + 1 名逃避者 + 2 个障碍，双方一起训练。
+# 关键：Tag 必须用 reward_aggregation=individual —— 追捕方与逃避方是相反目标，
+# 不能压成单一团队平均奖励（happo/trainer.py 对 tag 强制要求 individual）。
+# 逃避方不再由脚本策略扮演，它与追捕方在同一轮训练里各自学自己的策略。
+# 评估时用 --team predators --opponent random|rule 分别对两种脚本逃避者测。
+algorithm: happo
+env: tag
+env_kwargs:
+  num_good: 1
+  num_adversaries: 3
+  num_obstacles: 2
+  max_cycles: 50
+seed: 0
+device: cpu
+total_steps: 500000
+reward_aggregation: individual
+gamma: 0.99
+checkpoint_interval: 10000
+
+# 异构 actor：追捕者与逃避者的观测/角色不同，必须各自一套 actor。
+share_policy: false
+actor_order:
+hidden_size: 64
+hidden_layers: 2
+feature_normalization: true
+value_normalization: true
+rollout_steps: 256
+batch_size: 64
+epochs: 4
+actor_lr: 0.0003
+critic_lr: 0.0003
+gae_lambda: 0.95
+clip: 0.2
+value_clip: 0.2
+entropy_coef: 0.01
+max_grad_norm: 0.5
