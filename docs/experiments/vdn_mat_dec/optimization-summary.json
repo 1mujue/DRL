@@ -1,0 +1,5619 @@
+{
+  "training_seeds": [
+    0,
+    1,
+    2
+  ],
+  "splits": {
+    "selection": {
+      "seed": 52000,
+      "episodes": 100
+    },
+    "holdout": {
+      "seed": 60000,
+      "episodes": 100
+    }
+  },
+  "verified": {
+    "models": 30,
+    "evaluations": 240,
+    "baseline_files": 306
+  },
+  "checkpoints": [
+    "candidate/spread3/training/vdn-seed0/model.pt",
+    "candidate/spread3/training/vdn-seed1/model.pt",
+    "candidate/spread3/training/vdn-seed2/model.pt",
+    "candidate/spread3/training/mat_dec-seed0/model.pt",
+    "candidate/spread3/training/mat_dec-seed1/model.pt",
+    "candidate/spread3/training/mat_dec-seed2/model.pt",
+    "candidate/spread6/training/vdn-seed0/model.pt",
+    "candidate/spread6/training/vdn-seed1/model.pt",
+    "candidate/spread6/training/vdn-seed2/model.pt",
+    "candidate/spread6/training/mat_dec-seed0/model.pt",
+    "candidate/spread6/training/mat_dec-seed1/model.pt",
+    "candidate/spread6/training/mat_dec-seed2/model.pt",
+    "candidate/tag/training/vdn-seed0/model.pt",
+    "candidate/tag/training/vdn-seed1/model.pt",
+    "candidate/tag/training/vdn-seed2/model.pt",
+    "candidate/tag/training/mat_dec-seed0/model.pt",
+    "candidate/tag/training/mat_dec-seed1/model.pt",
+    "candidate/tag/training/mat_dec-seed2/model.pt",
+    "candidate/lbf/training/vdn-seed0/model.pt",
+    "candidate/lbf/training/vdn-seed1/model.pt",
+    "candidate/lbf/training/vdn-seed2/model.pt",
+    "candidate/lbf/training/mat_dec-seed0/model.pt",
+    "candidate/lbf/training/mat_dec-seed1/model.pt",
+    "candidate/lbf/training/mat_dec-seed2/model.pt",
+    "candidate/rware/training/vdn-seed0/model.pt",
+    "candidate/rware/training/vdn-seed1/model.pt",
+    "candidate/rware/training/vdn-seed2/model.pt",
+    "candidate/rware/training/mat_dec-seed0/model.pt",
+    "candidate/rware/training/mat_dec-seed1/model.pt",
+    "candidate/rware/training/mat_dec-seed2/model.pt"
+  ],
+  "scenarios": {
+    "spread3": {
+      "scene": "spread3",
+      "overrides": {
+        "vdn": {
+          "double_q": true
+        },
+        "mat_dec": {
+          "lr": 0.0001
+        }
+      },
+      "training_steps": 500000,
+      "evaluation_files": 24,
+      "comparisons": {
+        "selection/greedy/task/final_coverage": {
+          "env": "spread3",
+          "metric": {
+            "name": "final_coverage"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.09555555555555555,
+              "std_across_training_seeds": 0.015030832509409654,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.11,
+                0.07999999999999999,
+                0.09666666666666666
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.15777777777777777,
+              "std_across_training_seeds": 0.045501322732096144,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.11666666666666665,
+                0.15,
+                0.20666666666666664
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.39888888888888896,
+              "std_across_training_seeds": 0.3130909227779144,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.6933333333333335,
+                0.43333333333333335,
+                0.07
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.5488888888888888,
+              "std_across_training_seeds": 0.08500544644860075,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.46333333333333326,
+                0.6333333333333333,
+                0.5499999999999998
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.062222222222222213,
+              "std_across_training_seeds": 0.05210388483419268,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.006666666666666654,
+                0.07,
+                0.10999999999999997
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.14999999999999986,
+              "std_across_training_seeds": 0.35763109484495337,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.2300000000000002,
+                0.19999999999999996,
+                0.4799999999999998
+              ]
+            }
+          }
+        },
+        "selection/greedy/task/final_mean_landmark_distance": {
+          "env": "spread3",
+          "metric": {
+            "name": "final_mean_landmark_distance"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.2972709801356283,
+              "std_across_training_seeds": 0.0536415207941918,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.23565216685789825,
+                0.32262565114415415,
+                0.33353512240483246
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.25347272241733787,
+              "std_across_training_seeds": 0.05663636955504208,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.3029124000267356,
+                0.2658266892546879,
+                0.1916790779705902
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.2079015814794131,
+              "std_across_training_seeds": 0.17988827548266764,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.08432293125977716,
+                0.12510173146347076,
+                0.41428008171499137
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.1045168641018639,
+              "std_across_training_seeds": 0.013628958721700387,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.11843306715754792,
+                0.0911945670064312,
+                0.10392295814161255
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": -0.0437982577182904,
+              "std_across_training_seeds": 0.10516257947269972,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.06726023316883734,
+                -0.05679896188946626,
+                -0.14185604443424227
+              ]
+            },
+            "mat_dec": {
+              "mean": -0.1033847173775492,
+              "std_across_training_seeds": 0.18244114388415167,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.03411013589777076,
+                -0.03390716445703956,
+                -0.3103571235733788
+              ]
+            }
+          }
+        },
+        "selection/greedy/task/success": {
+          "env": "spread3",
+          "metric": {
+            "name": "success"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.0033333333333333335,
+              "std_across_training_seeds": 0.005773502691896258,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.01
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.15,
+              "std_across_training_seeds": 0.18734993995195193,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.36,
+                0.09,
+                0.0
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.19,
+              "std_across_training_seeds": 0.08888194417315588,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.12,
+                0.29,
+                0.16
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.0033333333333333335,
+              "std_across_training_seeds": 0.005773502691896258,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.01
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.04,
+              "std_across_training_seeds": 0.24331050121192876,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.24,
+                0.19999999999999998,
+                0.16
+              ]
+            }
+          }
+        },
+        "selection/greedy/task/ever_success": {
+          "env": "spread3",
+          "metric": {
+            "name": "ever_success"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.006666666666666667,
+              "std_across_training_seeds": 0.011547005383792516,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.02,
+                0.0,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.023333333333333334,
+              "std_across_training_seeds": 0.025166114784235832,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.02,
+                0.05
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.29666666666666663,
+              "std_across_training_seeds": 0.36909799963334033,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.71,
+                0.18,
+                0.0
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.41333333333333333,
+              "std_across_training_seeds": 0.15044378795195673,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.27,
+                0.57,
+                0.4
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.016666666666666666,
+              "std_across_training_seeds": 0.035118845842842465,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.02,
+                0.02,
+                0.05
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.11666666666666668,
+              "std_across_training_seeds": 0.4821134029803914,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.43999999999999995,
+                0.38999999999999996,
+                0.4
+              ]
+            }
+          }
+        },
+        "selection/greedy/task/collision_pairs_per_step": {
+          "env": "spread3",
+          "metric": {
+            "name": "collision_pairs_per_step"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.05419999999999999,
+              "std_across_training_seeds": 0.00573759531511242,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.051399999999999994,
+                0.05039999999999999,
+                0.06079999999999999
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.06453333333333333,
+              "std_across_training_seeds": 0.0059374517541899525,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.057999999999999996,
+                0.0696,
+                0.066
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.06193333333333333,
+              "std_across_training_seeds": 0.021507518065395952,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0784,
+                0.0698,
+                0.0376
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.07413333333333333,
+              "std_across_training_seeds": 0.006429100507328626,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0768,
+                0.0788,
+                0.06680000000000001
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.010333333333333338,
+              "std_across_training_seeds": 0.0077105987662005404,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.006600000000000002,
+                0.019200000000000002,
+                0.00520000000000001
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.0122,
+              "std_across_training_seeds": 0.015647363995254928,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.0016000000000000042,
+                0.008999999999999994,
+                0.02920000000000001
+              ]
+            }
+          }
+        },
+        "holdout/greedy/task/final_coverage": {
+          "env": "spread3",
+          "metric": {
+            "name": "final_coverage"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.11555555555555554,
+              "std_across_training_seeds": 0.04947876461824958,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.16999999999999996,
+                0.10333333333333332,
+                0.07333333333333332
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.12555555555555553,
+              "std_across_training_seeds": 0.0359526437496965,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.1,
+                0.11,
+                0.16666666666666663
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.3644444444444444,
+              "std_across_training_seeds": 0.3316178076798204,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.7133333333333333,
+                0.32666666666666666,
+                0.05333333333333333
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.5355555555555556,
+              "std_across_training_seeds": 0.07259731655075392,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.47666666666666674,
+                0.6166666666666667,
+                0.5133333333333333
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.010000000000000014,
+              "std_across_training_seeds": 0.08171767114754172,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.06999999999999995,
+                0.006666666666666682,
+                0.09333333333333331
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.17111111111111116,
+              "std_across_training_seeds": 0.3632313822304413,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.23666666666666653,
+                0.29000000000000004,
+                0.45999999999999996
+              ]
+            }
+          }
+        },
+        "holdout/greedy/task/final_mean_landmark_distance": {
+          "env": "spread3",
+          "metric": {
+            "name": "final_mean_landmark_distance"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.30219078629876295,
+              "std_across_training_seeds": 0.05311660286469572,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.24677513832486453,
+                0.3071345383825898,
+                0.35266268218883456
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.2687947912936675,
+              "std_across_training_seeds": 0.0510874261324751,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.3118701148273124,
+                0.28216146286376703,
+                0.2123527961899231
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.21494054278340424,
+              "std_across_training_seeds": 0.1794373507574675,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.08147881924425425,
+                0.14441711824712994,
+                0.4189256908588285
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.10805345798202615,
+              "std_across_training_seeds": 0.009909532484192563,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.1158894127069026,
+                0.09691417919826971,
+                0.11135678204090613
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": -0.03339599500509546,
+              "std_across_training_seeds": 0.10296115075262495,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.06509497650244789,
+                -0.024973075518822774,
+                -0.14030988599891148
+              ]
+            },
+            "mat_dec": {
+              "mean": -0.1068870848013781,
+              "std_across_training_seeds": 0.1785563008411743,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.03441059346264835,
+                -0.04750293904886023,
+                -0.3075689088179224
+              ]
+            }
+          }
+        },
+        "holdout/greedy/task/success": {
+          "env": "spread3",
+          "metric": {
+            "name": "success"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.0033333333333333335,
+              "std_across_training_seeds": 0.005773502691896258,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.01
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.15,
+              "std_across_training_seeds": 0.2260530911091463,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.41,
+                0.04,
+                0.0
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.15666666666666668,
+              "std_across_training_seeds": 0.06350852961085884,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.12,
+                0.23,
+                0.12
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": -0.0033333333333333335,
+              "std_across_training_seeds": 0.005773502691896258,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                -0.01
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.006666666666666672,
+              "std_across_training_seeds": 0.25929391302792537,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.29,
+                0.19,
+                0.12
+              ]
+            }
+          }
+        },
+        "holdout/greedy/task/ever_success": {
+          "env": "spread3",
+          "metric": {
+            "name": "ever_success"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.02,
+              "std_across_training_seeds": 0.01,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.02,
+                0.01,
+                0.03
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.023333333333333334,
+              "std_across_training_seeds": 0.020816659994661327,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.03,
+                0.0,
+                0.04
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.26,
+              "std_across_training_seeds": 0.3439476704383968,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.65,
+                0.13,
+                0.0
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.42,
+              "std_across_training_seeds": 0.14177446878757824,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.37,
+                0.58,
+                0.31
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.0033333333333333335,
+              "std_across_training_seeds": 0.011547005383792516,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.009999999999999998,
+                -0.01,
+                0.010000000000000002
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.15999999999999998,
+              "std_across_training_seeds": 0.3874274125562103,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.28,
+                0.44999999999999996,
+                0.31
+              ]
+            }
+          }
+        },
+        "holdout/greedy/task/collision_pairs_per_step": {
+          "env": "spread3",
+          "metric": {
+            "name": "collision_pairs_per_step"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.0558,
+              "std_across_training_seeds": 0.007830708780180756,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.055,
+                0.048400000000000006,
+                0.064
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.07526666666666666,
+              "std_across_training_seeds": 0.005913825608972027,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0748,
+                0.0696,
+                0.0814
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.07773333333333333,
+              "std_across_training_seeds": 0.03601906902368985,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.10040000000000003,
+                0.09659999999999998,
+                0.0362
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.09053333333333334,
+              "std_across_training_seeds": 0.014929612631724019,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.09280000000000001,
+                0.1042,
+                0.0746
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.019466666666666663,
+              "std_across_training_seeds": 0.0019218047073866064,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.019800000000000005,
+                0.02119999999999999,
+                0.0174
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.012799999999999999,
+              "std_across_training_seeds": 0.023436723320464408,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.007600000000000023,
+                0.007600000000000023,
+                0.0384
+              ]
+            }
+          }
+        }
+      }
+    },
+    "spread6": {
+      "scene": "spread6",
+      "overrides": {
+        "vdn": {
+          "gamma": 0.95
+        },
+        "mat_dec": {
+          "rollout_steps": 512
+        }
+      },
+      "training_steps": 500000,
+      "evaluation_files": 24,
+      "comparisons": {
+        "selection/greedy/task/final_coverage": {
+          "env": "spread6",
+          "metric": {
+            "name": "final_coverage"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.027777777777777776,
+              "std_across_training_seeds": 0.0009622504486493764,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.028333333333333332,
+                0.026666666666666665,
+                0.028333333333333332
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.04111111111111111,
+              "std_across_training_seeds": 0.005091750772173157,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.04,
+                0.03666666666666667,
+                0.04666666666666667
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.03611111111111111,
+              "std_across_training_seeds": 0.012509255832441892,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.03666666666666666,
+                0.02333333333333333,
+                0.04833333333333333
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.027777777777777776,
+              "std_across_training_seeds": 0.0009622504486493764,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.028333333333333332,
+                0.026666666666666665,
+                0.028333333333333332
+              ]
+            },
+            "mat_dec": {
+              "mean": -0.0050000000000000044,
+              "std_across_training_seeds": 0.007637626158259732,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.003333333333333341,
+                -0.013333333333333336,
+                0.0016666666666666635
+              ]
+            }
+          }
+        },
+        "selection/greedy/task/final_mean_landmark_distance": {
+          "env": "spread6",
+          "metric": {
+            "name": "final_mean_landmark_distance"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 6.582366951215314,
+              "std_across_training_seeds": 1.2754860935069627,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                6.358635464472064,
+                5.4335491731949155,
+                7.9549162159789635
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.5486427265825102,
+              "std_across_training_seeds": 0.0013143871007938995,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.5500200207514443,
+                0.5485062651823005,
+                0.547401893813786
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.4399750721095392,
+              "std_across_training_seeds": 0.03347175608390019,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.41116693638710344,
+                0.4766934166224525,
+                0.43206486331906163
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.4448137877769339,
+              "std_across_training_seeds": 0.018729773942942677,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.44177146458483363,
+                0.46487848285907674,
+                0.42779141588689135
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": -6.033724224632804,
+              "std_across_training_seeds": 1.2762135327746036,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -5.80861544372062,
+                -4.885042908012615,
+                -7.407514322165177
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.004838715667394707,
+              "std_across_training_seeds": 0.022630208252073916,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.030604528197730185,
+                -0.011814933763375779,
+                -0.004273447432170285
+              ]
+            }
+          }
+        },
+        "selection/greedy/task/success": {
+          "env": "spread6",
+          "metric": {
+            "name": "success"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "selection/greedy/task/ever_success": {
+          "env": "spread6",
+          "metric": {
+            "name": "ever_success"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "selection/greedy/task/collision_pairs_per_step": {
+          "env": "spread6",
+          "metric": {
+            "name": "collision_pairs_per_step"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.08586666666666667,
+              "std_across_training_seeds": 0.011377756076368206,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.079,
+                0.09900000000000002,
+                0.07959999999999999
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.32153333333333334,
+              "std_across_training_seeds": 0.023083616123418207,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.3369999999999999,
+                0.295,
+                0.33260000000000006
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.4427333333333333,
+              "std_across_training_seeds": 0.06440507226401763,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.39599999999999996,
+                0.41600000000000004,
+                0.5162
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.33039999999999997,
+              "std_across_training_seeds": 0.028084871372324224,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.355,
+                0.29980000000000007,
+                0.33639999999999987
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.23566666666666664,
+              "std_across_training_seeds": 0.03444318994131255,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.2579999999999999,
+                0.19599999999999995,
+                0.25300000000000006
+              ]
+            },
+            "mat_dec": {
+              "mean": -0.11233333333333335,
+              "std_across_training_seeds": 0.06948074073679225,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.04099999999999998,
+                -0.11619999999999997,
+                -0.17980000000000013
+              ]
+            }
+          }
+        },
+        "holdout/greedy/task/final_coverage": {
+          "env": "spread6",
+          "metric": {
+            "name": "final_coverage"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.032777777777777774,
+              "std_across_training_seeds": 0.004194352464039303,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.028333333333333332,
+                0.03666666666666666,
+                0.03333333333333333
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.03333333333333333,
+              "std_across_training_seeds": 0.001666666666666667,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.03166666666666666,
+                0.034999999999999996,
+                0.03333333333333333
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.04666666666666666,
+              "std_across_training_seeds": 0.008660254037844385,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.051666666666666666,
+                0.03666666666666667,
+                0.05166666666666666
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.032777777777777774,
+              "std_across_training_seeds": 0.004194352464039303,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.028333333333333332,
+                0.03666666666666666,
+                0.03333333333333333
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.013333333333333334,
+              "std_across_training_seeds": 0.01013793755049703,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.020000000000000004,
+                0.0016666666666666705,
+                0.018333333333333326
+              ]
+            }
+          }
+        },
+        "holdout/greedy/task/final_mean_landmark_distance": {
+          "env": "spread6",
+          "metric": {
+            "name": "final_mean_landmark_distance"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 6.611092012452942,
+              "std_across_training_seeds": 1.213835728706415,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                6.245519813112829,
+                5.622056922014858,
+                7.965699302231139
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.5488229049340826,
+              "std_across_training_seeds": 0.015506145009463037,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.5607723167605806,
+                0.5543958914658659,
+                0.5313005065758012
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.4271794391211601,
+              "std_across_training_seeds": 0.0262207323602467,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.4077737875279112,
+                0.4570091702981148,
+                0.4167553595374543
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.42300297201368686,
+              "std_across_training_seeds": 0.019949101957693255,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.42312442277087586,
+                0.44289107131735433,
+                0.4029934219528304
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": -6.062269107518859,
+              "std_across_training_seeds": 1.2277026665151947,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -5.684747496352249,
+                -5.067661030548992,
+                -7.434398795655337
+              ]
+            },
+            "mat_dec": {
+              "mean": -0.004176467107473232,
+              "std_across_training_seeds": 0.016911904309934524,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.01535063524296465,
+                -0.01411809898076044,
+                -0.013761937584623907
+              ]
+            }
+          }
+        },
+        "holdout/greedy/task/success": {
+          "env": "spread6",
+          "metric": {
+            "name": "success"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "holdout/greedy/task/ever_success": {
+          "env": "spread6",
+          "metric": {
+            "name": "ever_success"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "holdout/greedy/task/collision_pairs_per_step": {
+          "env": "spread6",
+          "metric": {
+            "name": "collision_pairs_per_step"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.09046666666666665,
+              "std_across_training_seeds": 0.010016652800877825,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.08279999999999997,
+                0.1018,
+                0.0868
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.3245333333333333,
+              "std_across_training_seeds": 0.023460889440371457,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.3197999999999999,
+                0.3038,
+                0.35
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.4243333333333333,
+              "std_across_training_seeds": 0.08325414904575831,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.3825999999999999,
+                0.3702,
+                0.5202
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.3285333333333334,
+              "std_across_training_seeds": 0.029250868932962217,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.3488000000000001,
+                0.29500000000000004,
+                0.3418
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.23406666666666665,
+              "std_across_training_seeds": 0.030705265563634725,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.23699999999999993,
+                0.202,
+                0.2632
+              ]
+            },
+            "mat_dec": {
+              "mean": -0.0957999999999999,
+              "std_across_training_seeds": 0.07446851683765439,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.033799999999999775,
+                -0.07519999999999993,
+                -0.1784
+              ]
+            }
+          }
+        }
+      },
+      "trajectories": {
+        "baseline-vdn-seed0": [
+          {
+            "seed": 60000,
+            "mean_agent_radius_start": 0.719136878648348,
+            "mean_agent_radius_end": 9.195580369536192,
+            "max_agent_radius_end": 9.976010928444461,
+            "final_landmark_distance": 7.578622134757711
+          },
+          {
+            "seed": 60001,
+            "mean_agent_radius_start": 0.906671907593459,
+            "mean_agent_radius_end": 7.710014264138336,
+            "max_agent_radius_end": 9.861583917529869,
+            "final_landmark_distance": 4.488607231455582
+          },
+          {
+            "seed": 60002,
+            "mean_agent_radius_start": 0.857531454221028,
+            "mean_agent_radius_end": 9.077722229978788,
+            "max_agent_radius_end": 9.95811540218915,
+            "final_landmark_distance": 7.52070353201702
+          }
+        ],
+        "baseline-vdn-seed1": [
+          {
+            "seed": 60000,
+            "mean_agent_radius_start": 0.719136878648348,
+            "mean_agent_radius_end": 7.617809160287657,
+            "max_agent_radius_end": 9.706858167736137,
+            "final_landmark_distance": 5.795401342485223
+          },
+          {
+            "seed": 60001,
+            "mean_agent_radius_start": 0.906671907593459,
+            "mean_agent_radius_end": 8.08963323314348,
+            "max_agent_radius_end": 9.405772737958127,
+            "final_landmark_distance": 5.869727396388506
+          },
+          {
+            "seed": 60002,
+            "mean_agent_radius_start": 0.857531454221028,
+            "mean_agent_radius_end": 7.294872970648785,
+            "max_agent_radius_end": 9.585120629006965,
+            "final_landmark_distance": 5.4378640357106685
+          }
+        ],
+        "baseline-vdn-seed2": [
+          {
+            "seed": 60000,
+            "mean_agent_radius_start": 0.719136878648348,
+            "mean_agent_radius_end": 9.59388362199069,
+            "max_agent_radius_end": 11.077595784991203,
+            "final_landmark_distance": 8.350243472219313
+          },
+          {
+            "seed": 60001,
+            "mean_agent_radius_start": 0.906671907593459,
+            "mean_agent_radius_end": 9.106168956368824,
+            "max_agent_radius_end": 9.928036710197,
+            "final_landmark_distance": 7.989065074229061
+          },
+          {
+            "seed": 60002,
+            "mean_agent_radius_start": 0.857531454221028,
+            "mean_agent_radius_end": 8.97923231093194,
+            "max_agent_radius_end": 9.731636433361444,
+            "final_landmark_distance": 7.624194107773363
+          }
+        ],
+        "candidate-vdn-seed0": [
+          {
+            "seed": 60000,
+            "mean_agent_radius_start": 0.719136878648348,
+            "mean_agent_radius_end": 1.0545033180112167,
+            "max_agent_radius_end": 1.5833842398962241,
+            "final_landmark_distance": 0.6545136485370658
+          },
+          {
+            "seed": 60001,
+            "mean_agent_radius_start": 0.906671907593459,
+            "mean_agent_radius_end": 1.9280597139173237,
+            "max_agent_radius_end": 3.3094279711820427,
+            "final_landmark_distance": 0.7953191419944042
+          },
+          {
+            "seed": 60002,
+            "mean_agent_radius_start": 0.857531454221028,
+            "mean_agent_radius_end": 0.9618190544645607,
+            "max_agent_radius_end": 1.2528132500309859,
+            "final_landmark_distance": 0.39210998518607787
+          }
+        ],
+        "candidate-vdn-seed1": [
+          {
+            "seed": 60000,
+            "mean_agent_radius_start": 0.719136878648348,
+            "mean_agent_radius_end": 1.4647026031866357,
+            "max_agent_radius_end": 2.4164341539247096,
+            "final_landmark_distance": 0.8246737072093256
+          },
+          {
+            "seed": 60001,
+            "mean_agent_radius_start": 0.906671907593459,
+            "mean_agent_radius_end": 0.7718924199939012,
+            "max_agent_radius_end": 1.2434343818691311,
+            "final_landmark_distance": 0.5706822635456222
+          },
+          {
+            "seed": 60002,
+            "mean_agent_radius_start": 0.857531454221028,
+            "mean_agent_radius_end": 1.0574348415677808,
+            "max_agent_radius_end": 1.4104505019356666,
+            "final_landmark_distance": 0.6097543620961795
+          }
+        ],
+        "candidate-vdn-seed2": [
+          {
+            "seed": 60000,
+            "mean_agent_radius_start": 0.719136878648348,
+            "mean_agent_radius_end": 0.7949918256205514,
+            "max_agent_radius_end": 1.2098496936694703,
+            "final_landmark_distance": 0.29712015690642196
+          },
+          {
+            "seed": 60001,
+            "mean_agent_radius_start": 0.906671907593459,
+            "mean_agent_radius_end": 0.9062873237423131,
+            "max_agent_radius_end": 1.8697893112161765,
+            "final_landmark_distance": 0.4562759562518251
+          },
+          {
+            "seed": 60002,
+            "mean_agent_radius_start": 0.857531454221028,
+            "mean_agent_radius_end": 1.7240697754457799,
+            "max_agent_radius_end": 2.3365560018902136,
+            "final_landmark_distance": 0.8701372893957001
+          }
+        ]
+      }
+    },
+    "tag": {
+      "scene": "tag",
+      "overrides": {
+        "vdn": {
+          "replay_capacity": 10000
+        },
+        "mat_dec": {
+          "clip": 0.1
+        }
+      },
+      "training_steps": 100000,
+      "evaluation_files": 120,
+      "comparisons": {
+        "selection/greedy/joint/capture_success": {
+          "env": "tag",
+          "metric": {
+            "name": "capture_success"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.15,
+              "std_across_training_seeds": 0.03,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.18,
+                0.12,
+                0.15
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.13,
+              "std_across_training_seeds": 0.019999999999999997,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.13,
+                0.15,
+                0.11
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.74,
+              "std_across_training_seeds": 0.14,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.74,
+                0.88,
+                0.6
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.7233333333333334,
+              "std_across_training_seeds": 0.07767453465154031,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.81,
+                0.66,
+                0.7
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": -0.019999999999999993,
+              "std_across_training_seeds": 0.04358898943540673,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.04999999999999999,
+                0.03,
+                -0.039999999999999994
+              ]
+            },
+            "mat_dec": {
+              "mean": -0.016666666666666646,
+              "std_across_training_seeds": 0.1767295485574875,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.07000000000000006,
+                -0.21999999999999997,
+                0.09999999999999998
+              ]
+            }
+          }
+        },
+        "selection/greedy/joint/prey_outside_rate": {
+          "env": "tag",
+          "metric": {
+            "name": "prey_outside_rate"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.0338,
+              "std_across_training_seeds": 0.02409232242852482,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.048600000000000004,
+                0.046799999999999994,
+                0.006000000000000001
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.028533333333333334,
+              "std_across_training_seeds": 0.01053059036015234,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.040600000000000004,
+                0.0212,
+                0.023799999999999998
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.05586666666666667,
+              "std_across_training_seeds": 0.029486494083450027,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.08,
+                0.0646,
+                0.023
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.08673333333333333,
+              "std_across_training_seeds": 0.022501851775650228,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0614,
+                0.0944,
+                0.1044
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": -0.005266666666666666,
+              "std_across_training_seeds": 0.02182872724950617,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.008,
+                -0.025599999999999994,
+                0.017799999999999996
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.030866666666666664,
+              "std_across_training_seeds": 0.05000853260527981,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.0186,
+                0.029799999999999993,
+                0.0814
+              ]
+            }
+          }
+        },
+        "selection/greedy/rule/capture_success": {
+          "env": "tag",
+          "metric": {
+            "name": "capture_success"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.08666666666666667,
+              "std_across_training_seeds": 0.04509249752822894,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.09,
+                0.04,
+                0.13
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.06666666666666667,
+              "std_across_training_seeds": 0.025166114784235832,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.07,
+                0.09,
+                0.04
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.41333333333333333,
+              "std_across_training_seeds": 0.13051181300301265,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.55,
+                0.4,
+                0.29
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.44,
+              "std_across_training_seeds": 0.11532562594670796,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.53,
+                0.31,
+                0.48
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": -0.019999999999999997,
+              "std_across_training_seeds": 0.06999999999999999,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.01999999999999999,
+                0.049999999999999996,
+                -0.09
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.026666666666666655,
+              "std_across_training_seeds": 0.1457166199626293,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.020000000000000018,
+                -0.09000000000000002,
+                0.19
+              ]
+            }
+          }
+        },
+        "selection/greedy/rule/prey_outside_rate": {
+          "env": "tag",
+          "metric": {
+            "name": "prey_outside_rate"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.18833333333333332,
+              "std_across_training_seeds": 0.03465563927174525,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.22819999999999996,
+                0.1714,
+                0.1654
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.17200000000000001,
+              "std_across_training_seeds": 0.007917070165155797,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.1726,
+                0.16380000000000003,
+                0.17960000000000004
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.2655333333333334,
+              "std_across_training_seeds": 0.008947252837230725,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.2594000000000001,
+                0.2614,
+                0.27580000000000005
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.2584,
+              "std_across_training_seeds": 0.016293557008830187,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.24000000000000005,
+                0.2642,
+                0.271
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": -0.016333333333333293,
+              "std_across_training_seeds": 0.03571012928194651,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.055599999999999955,
+                -0.007599999999999968,
+                0.014200000000000046
+              ]
+            },
+            "mat_dec": {
+              "mean": -0.007133333333333362,
+              "std_across_training_seeds": 0.011282434725418681,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.01940000000000003,
+                0.002799999999999969,
+                -0.0048000000000000265
+              ]
+            }
+          }
+        },
+        "selection/greedy/random/capture_success": {
+          "env": "tag",
+          "metric": {
+            "name": "capture_success"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.13333333333333333,
+              "std_across_training_seeds": 0.025166114784235832,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.16,
+                0.13,
+                0.11
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.11666666666666667,
+              "std_across_training_seeds": 0.04725815626252609,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.08,
+                0.1,
+                0.17
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.5333333333333333,
+              "std_across_training_seeds": 0.06110100926607786,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.52,
+                0.6,
+                0.48
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.5266666666666666,
+              "std_across_training_seeds": 0.056862407030773256,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.59,
+                0.48,
+                0.51
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": -0.016666666666666663,
+              "std_across_training_seeds": 0.07094598884597589,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.08,
+                -0.03,
+                0.06000000000000001
+              ]
+            },
+            "mat_dec": {
+              "mean": -0.006666666666666672,
+              "std_across_training_seeds": 0.10016652800877811,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.06999999999999995,
+                -0.12,
+                0.030000000000000027
+              ]
+            }
+          }
+        },
+        "selection/greedy/random/prey_outside_rate": {
+          "env": "tag",
+          "metric": {
+            "name": "prey_outside_rate"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.3584666666666667,
+              "std_across_training_seeds": 0.0013316656236958709,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.35960000000000003,
+                0.35700000000000004,
+                0.3588
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.36506666666666665,
+              "std_across_training_seeds": 0.005401234426807746,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.35960000000000003,
+                0.3704,
+                0.36519999999999997
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.37540000000000007,
+              "std_across_training_seeds": 0.009406380813043892,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.3818000000000001,
+                0.3798,
+                0.36460000000000004
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.3726,
+              "std_across_training_seeds": 0.0056320511361315296,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.3768000000000001,
+                0.36619999999999997,
+                0.37479999999999997
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.0065999999999999765,
+              "std_across_training_seeds": 0.0067022384320464,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.013399999999999967,
+                0.006399999999999961
+              ]
+            },
+            "mat_dec": {
+              "mean": -0.0028000000000000433,
+              "std_across_training_seeds": 0.012051555916146253,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.0050000000000000044,
+                -0.013600000000000056,
+                0.010199999999999931
+              ]
+            }
+          }
+        },
+        "selection/greedy/pursuers_fixed_evader/capture_success": {
+          "env": "tag",
+          "metric": {
+            "name": "capture_success"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.15,
+              "std_across_training_seeds": 0.03,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.18,
+                0.12,
+                0.15
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.12333333333333334,
+              "std_across_training_seeds": 0.02081665999466133,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.14,
+                0.1,
+                0.13
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.74,
+              "std_across_training_seeds": 0.14,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.74,
+                0.88,
+                0.6
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.66,
+              "std_across_training_seeds": 0.052915026221291794,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.64,
+                0.72,
+                0.62
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": -0.026666666666666655,
+              "std_across_training_seeds": 0.011547005383792509,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.03999999999999998,
+                -0.01999999999999999,
+                -0.01999999999999999
+              ]
+            },
+            "mat_dec": {
+              "mean": -0.08,
+              "std_across_training_seeds": 0.09165151389911683,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.09999999999999998,
+                -0.16000000000000003,
+                0.020000000000000018
+              ]
+            }
+          }
+        },
+        "selection/greedy/pursuers_fixed_evader/prey_outside_rate": {
+          "env": "tag",
+          "metric": {
+            "name": "prey_outside_rate"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.0338,
+              "std_across_training_seeds": 0.02409232242852482,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.048600000000000004,
+                0.046799999999999994,
+                0.006000000000000001
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.0818,
+              "std_across_training_seeds": 0.04907911979650817,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.10520000000000002,
+                0.11479999999999999,
+                0.0254
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.05586666666666667,
+              "std_across_training_seeds": 0.029486494083450027,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.08,
+                0.0646,
+                0.023
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.06506666666666668,
+              "std_across_training_seeds": 0.043315740018304356,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.1,
+                0.0786,
+                0.0166
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.048,
+              "std_across_training_seeds": 0.025415743152620976,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.05660000000000001,
+                0.06799999999999999,
+                0.019399999999999997
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.009200000000000002,
+              "std_across_training_seeds": 0.013839075113604956,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.020000000000000004,
+                0.013999999999999999,
+                -0.0063999999999999994
+              ]
+            }
+          }
+        },
+        "selection/greedy/evader_fixed_pursuers/capture_success": {
+          "env": "tag",
+          "metric": {
+            "name": "capture_success"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.15,
+              "std_across_training_seeds": 0.03,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.18,
+                0.12,
+                0.15
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.17333333333333334,
+              "std_across_training_seeds": 0.04163331998932265,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.16,
+                0.14,
+                0.22
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.74,
+              "std_across_training_seeds": 0.14,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.74,
+                0.88,
+                0.6
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.6166666666666667,
+              "std_across_training_seeds": 0.09504384952922167,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.71,
+                0.62,
+                0.52
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.023333333333333345,
+              "std_across_training_seeds": 0.04509249752822894,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.01999999999999999,
+                0.020000000000000018,
+                0.07
+              ]
+            },
+            "mat_dec": {
+              "mean": -0.12333333333333334,
+              "std_across_training_seeds": 0.12096831541082703,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.030000000000000027,
+                -0.26,
+                -0.07999999999999996
+              ]
+            }
+          }
+        },
+        "selection/greedy/evader_fixed_pursuers/prey_outside_rate": {
+          "env": "tag",
+          "metric": {
+            "name": "prey_outside_rate"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.0338,
+              "std_across_training_seeds": 0.02409232242852482,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.048600000000000004,
+                0.046799999999999994,
+                0.006000000000000001
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.11146666666666667,
+              "std_across_training_seeds": 0.07207255603441114,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.11520000000000001,
+                0.1816,
+                0.0376
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.05586666666666667,
+              "std_across_training_seeds": 0.029486494083450027,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.08,
+                0.0646,
+                0.023
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.06293333333333334,
+              "std_across_training_seeds": 0.015210960960219875,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.04540000000000001,
+                0.0726,
+                0.0708
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.07766666666666668,
+              "std_across_training_seeds": 0.052482505021514886,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0666,
+                0.13480000000000003,
+                0.0316
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.007066666666666668,
+              "std_across_training_seeds": 0.041207928039799974,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.03459999999999999,
+                0.007999999999999993,
+                0.0478
+              ]
+            }
+          }
+        },
+        "holdout/greedy/joint/capture_success": {
+          "env": "tag",
+          "metric": {
+            "name": "capture_success"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.19,
+              "std_across_training_seeds": 0.026457513110645904,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.22,
+                0.17,
+                0.18
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.21,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.21,
+                0.21,
+                0.21
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.6866666666666666,
+              "std_across_training_seeds": 0.14011899704655797,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.68,
+                0.83,
+                0.55
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.6866666666666666,
+              "std_across_training_seeds": 0.06658328118479392,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.73,
+                0.61,
+                0.72
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.01999999999999999,
+              "std_across_training_seeds": 0.026457513110645904,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.010000000000000009,
+                0.03999999999999998,
+                0.03
+              ]
+            },
+            "mat_dec": {
+              "mean": -3.700743415417188e-17,
+              "std_across_training_seeds": 0.19974984355438175,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.04999999999999993,
+                -0.21999999999999997,
+                0.16999999999999993
+              ]
+            }
+          }
+        },
+        "holdout/greedy/joint/prey_outside_rate": {
+          "env": "tag",
+          "metric": {
+            "name": "prey_outside_rate"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.0246,
+              "std_across_training_seeds": 0.021371944226017438,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0386,
+                0.0352,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.01946666666666667,
+              "std_across_training_seeds": 0.024158090432261685,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.047200000000000006,
+                0.0030000000000000005,
+                0.0082
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.09093333333333334,
+              "std_across_training_seeds": 0.059331048645151506,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.15940000000000001,
+                0.05879999999999999,
+                0.05460000000000001
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.05733333333333333,
+              "std_across_training_seeds": 0.004346646216720808,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.056600000000000004,
+                0.06199999999999999,
+                0.053399999999999996
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": -0.005133333333333332,
+              "std_across_training_seeds": 0.023441274140569523,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.008600000000000003,
+                -0.0322,
+                0.0082
+              ]
+            },
+            "mat_dec": {
+              "mean": -0.033600000000000005,
+              "std_across_training_seeds": 0.05996932549228814,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.1028,
+                0.0032000000000000015,
+                -0.0012000000000000136
+              ]
+            }
+          }
+        },
+        "holdout/greedy/rule/capture_success": {
+          "env": "tag",
+          "metric": {
+            "name": "capture_success"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.13666666666666666,
+              "std_across_training_seeds": 0.015275252316519468,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.15,
+                0.14,
+                0.12
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.15333333333333332,
+              "std_across_training_seeds": 0.005773502691896263,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.15,
+                0.16,
+                0.15
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.41000000000000003,
+              "std_across_training_seeds": 0.060827625302982184,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.45,
+                0.44,
+                0.34
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.48666666666666664,
+              "std_across_training_seeds": 0.08144527815247075,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.58,
+                0.45,
+                0.43
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.016666666666666663,
+              "std_across_training_seeds": 0.015275252316519465,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.01999999999999999,
+                0.03
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.07666666666666665,
+              "std_across_training_seeds": 0.06110100926607784,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.12999999999999995,
+                0.010000000000000009,
+                0.08999999999999997
+              ]
+            }
+          }
+        },
+        "holdout/greedy/rule/prey_outside_rate": {
+          "env": "tag",
+          "metric": {
+            "name": "prey_outside_rate"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.18786666666666668,
+              "std_across_training_seeds": 0.037630484096452095,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.23000000000000004,
+                0.17600000000000002,
+                0.15760000000000002
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.1650666666666667,
+              "std_across_training_seeds": 0.007841768508017394,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.166,
+                0.15680000000000002,
+                0.17240000000000003
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.25993333333333335,
+              "std_across_training_seeds": 0.0011015141094572385,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.2588,
+                0.261,
+                0.26
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.2553333333333333,
+              "std_across_training_seeds": 0.01458400950813367,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.23959999999999998,
+                0.26839999999999997,
+                0.258
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": -0.022800000000000004,
+              "std_across_training_seeds": 0.03952315776857919,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.06400000000000003,
+                -0.019199999999999995,
+                0.014800000000000008
+              ]
+            },
+            "mat_dec": {
+              "mean": -0.004600000000000011,
+              "std_across_training_seeds": 0.013489254983133778,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.019199999999999995,
+                0.007399999999999962,
+                -0.0020000000000000018
+              ]
+            }
+          }
+        },
+        "holdout/greedy/random/capture_success": {
+          "env": "tag",
+          "metric": {
+            "name": "capture_success"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.18,
+              "std_across_training_seeds": 0.009999999999999995,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.19,
+                0.18,
+                0.17
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.20333333333333334,
+              "std_across_training_seeds": 0.023094010767585035,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.19,
+                0.19,
+                0.23
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.4666666666666667,
+              "std_across_training_seeds": 0.05507570547286104,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.47,
+                0.52,
+                0.41
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.5,
+              "std_across_training_seeds": 0.034641016151377574,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.54,
+                0.48,
+                0.48
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.023333333333333334,
+              "std_across_training_seeds": 0.03214550253664318,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.010000000000000009,
+                0.06
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.03333333333333335,
+              "std_across_training_seeds": 0.06350852961085887,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.07000000000000006,
+                -0.040000000000000036,
+                0.07
+              ]
+            }
+          }
+        },
+        "holdout/greedy/random/prey_outside_rate": {
+          "env": "tag",
+          "metric": {
+            "name": "prey_outside_rate"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.37566666666666665,
+              "std_across_training_seeds": 0.004544593857907807,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.37639999999999996,
+                0.37079999999999996,
+                0.37979999999999997
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.3684666666666666,
+              "std_across_training_seeds": 0.0016165807537309182,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.3693999999999999,
+                0.3666,
+                0.36939999999999995
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.38386666666666663,
+              "std_across_training_seeds": 0.011000606043911051,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.384,
+                0.3947999999999999,
+                0.37279999999999996
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.3913333333333333,
+              "std_across_training_seeds": 0.010651447475969335,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.4008,
+                0.37979999999999997,
+                0.39339999999999997
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": -0.0072000000000000215,
+              "std_across_training_seeds": 0.003104834939252022,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.007000000000000062,
+                -0.0041999999999999815,
+                -0.01040000000000002
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.007466666666666695,
+              "std_across_training_seeds": 0.019549254035214004,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.01679999999999998,
+                -0.014999999999999902,
+                0.020600000000000007
+              ]
+            }
+          }
+        },
+        "holdout/greedy/pursuers_fixed_evader/capture_success": {
+          "env": "tag",
+          "metric": {
+            "name": "capture_success"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.19,
+              "std_across_training_seeds": 0.026457513110645904,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.22,
+                0.17,
+                0.18
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.19,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.19,
+                0.19,
+                0.19
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.6866666666666666,
+              "std_across_training_seeds": 0.14011899704655797,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.68,
+                0.83,
+                0.55
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.67,
+              "std_across_training_seeds": 0.019999999999999962,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.69,
+                0.67,
+                0.65
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.026457513110645904,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.03,
+                0.01999999999999999,
+                0.010000000000000009
+              ]
+            },
+            "mat_dec": {
+              "mean": -0.01666666666666668,
+              "std_across_training_seeds": 0.13203534880225568,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.009999999999999898,
+                -0.15999999999999992,
+                0.09999999999999998
+              ]
+            }
+          }
+        },
+        "holdout/greedy/pursuers_fixed_evader/prey_outside_rate": {
+          "env": "tag",
+          "metric": {
+            "name": "prey_outside_rate"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.0246,
+              "std_across_training_seeds": 0.021371944226017438,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0386,
+                0.0352,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.08933333333333333,
+              "std_across_training_seeds": 0.06281698284169125,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.132,
+                0.11879999999999999,
+                0.017200000000000003
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.09093333333333334,
+              "std_across_training_seeds": 0.059331048645151506,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.15940000000000001,
+                0.05879999999999999,
+                0.05460000000000001
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.10133333333333334,
+              "std_across_training_seeds": 0.05302163080605249,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.16240000000000002,
+                0.0746,
+                0.067
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.06473333333333334,
+              "std_across_training_seeds": 0.04145567914451931,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.09340000000000001,
+                0.08359999999999998,
+                0.017200000000000003
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.010400000000000001,
+              "std_across_training_seeds": 0.006630233781700311,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0030000000000000027,
+                0.01580000000000001,
+                0.012399999999999994
+              ]
+            }
+          }
+        },
+        "holdout/greedy/evader_fixed_pursuers/capture_success": {
+          "env": "tag",
+          "metric": {
+            "name": "capture_success"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.19,
+              "std_across_training_seeds": 0.026457513110645904,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.22,
+                0.17,
+                0.18
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.18666666666666668,
+              "std_across_training_seeds": 0.035118845842842465,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.22,
+                0.15,
+                0.19
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.6866666666666666,
+              "std_across_training_seeds": 0.14011899704655797,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.68,
+                0.83,
+                0.55
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.61,
+              "std_across_training_seeds": 0.16522711641858304,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.72,
+                0.69,
+                0.42
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": -0.003333333333333336,
+              "std_across_training_seeds": 0.01527525231651948,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                -0.020000000000000018,
+                0.010000000000000009
+              ]
+            },
+            "mat_dec": {
+              "mean": -0.07666666666666672,
+              "std_across_training_seeds": 0.10115993936995676,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.039999999999999925,
+                -0.14,
+                -0.13000000000000006
+              ]
+            }
+          }
+        },
+        "holdout/greedy/evader_fixed_pursuers/prey_outside_rate": {
+          "env": "tag",
+          "metric": {
+            "name": "prey_outside_rate"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.0246,
+              "std_across_training_seeds": 0.021371944226017438,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0386,
+                0.0352,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.097,
+              "std_across_training_seeds": 0.07449751673713695,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.09260000000000002,
+                0.1736,
+                0.024800000000000003
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.09093333333333334,
+              "std_across_training_seeds": 0.059331048645151506,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.15940000000000001,
+                0.05879999999999999,
+                0.05460000000000001
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.060399999999999995,
+              "std_across_training_seeds": 0.020636860226303802,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.08379999999999999,
+                0.0526,
+                0.04479999999999999
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.0724,
+              "std_across_training_seeds": 0.05899288092643043,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.05400000000000001,
+                0.1384,
+                0.024800000000000003
+              ]
+            },
+            "mat_dec": {
+              "mean": -0.030533333333333346,
+              "std_across_training_seeds": 0.03907036387510788,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.07560000000000003,
+                -0.00619999999999999,
+                -0.009800000000000017
+              ]
+            }
+          }
+        }
+      }
+    },
+    "lbf": {
+      "scene": "lbf",
+      "overrides": {
+        "vdn": {
+          "epsilon_decay_steps": 80000
+        },
+        "mat_dec": {
+          "entropy_coef": 0.02
+        }
+      },
+      "training_steps": 100000,
+      "evaluation_files": 36,
+      "comparisons": {
+        "selection/greedy/task/success": {
+          "env": "lbf",
+          "metric": {
+            "name": "success"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.09000000000000001,
+              "std_across_training_seeds": 0.15588457268119896,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.27,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.01,
+              "std_across_training_seeds": 0.01,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.02,
+                0.0,
+                0.01
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec": {
+              "mean": -0.08,
+              "std_across_training_seeds": 0.14730919862656236,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.25,
+                0.0,
+                0.01
+              ]
+            }
+          }
+        },
+        "selection/greedy/task/food_collected_fraction": {
+          "env": "lbf",
+          "metric": {
+            "name": "food_collected_fraction"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.09000000000000001,
+              "std_across_training_seeds": 0.15588457268119896,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.27,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.01,
+              "std_across_training_seeds": 0.01,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.02,
+                0.0,
+                0.01
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec": {
+              "mean": -0.08,
+              "std_across_training_seeds": 0.14730919862656236,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.25,
+                0.0,
+                0.01
+              ]
+            }
+          }
+        },
+        "holdout/greedy/task/success": {
+          "env": "lbf",
+          "metric": {
+            "name": "success"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.08,
+              "std_across_training_seeds": 0.13856406460551018,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.24,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.013333333333333334,
+              "std_across_training_seeds": 0.011547005383792516,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.02,
+                0.0,
+                0.02
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec": {
+              "mean": -0.06666666666666667,
+              "std_across_training_seeds": 0.13316656236958785,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.22,
+                0.0,
+                0.02
+              ]
+            }
+          }
+        },
+        "holdout/greedy/task/food_collected_fraction": {
+          "env": "lbf",
+          "metric": {
+            "name": "food_collected_fraction"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.08,
+              "std_across_training_seeds": 0.13856406460551018,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.24,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.013333333333333334,
+              "std_across_training_seeds": 0.011547005383792516,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.02,
+                0.0,
+                0.02
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec": {
+              "mean": -0.06666666666666667,
+              "std_across_training_seeds": 0.13316656236958785,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.22,
+                0.0,
+                0.02
+              ]
+            }
+          }
+        },
+        "holdout/sampled/task/success": {
+          "env": "lbf",
+          "metric": {
+            "name": "success"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.32666666666666666,
+              "std_across_training_seeds": 0.5658032638058332,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.98,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.35,
+              "std_across_training_seeds": 0.3,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.65,
+                0.05,
+                0.35
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.02333333333333334,
+              "std_across_training_seeds": 0.34078341117685484,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.32999999999999996,
+                0.05,
+                0.35
+              ]
+            }
+          }
+        },
+        "holdout/sampled/task/food_collected_fraction": {
+          "env": "lbf",
+          "metric": {
+            "name": "food_collected_fraction"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.32666666666666666,
+              "std_across_training_seeds": 0.5658032638058332,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.98,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.35,
+              "std_across_training_seeds": 0.3,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.65,
+                0.05,
+                0.35
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.02333333333333334,
+              "std_across_training_seeds": 0.34078341117685484,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.32999999999999996,
+                0.05,
+                0.35
+              ]
+            }
+          }
+        }
+      },
+      "training_diagnostics": {
+        "vdn": {
+          "baseline": {
+            "0": {
+              "episodes": 2000,
+              "positive_episodes": 1,
+              "first_positive_step": 4874
+            },
+            "1": {
+              "episodes": 2000,
+              "positive_episodes": 0,
+              "first_positive_step": null
+            },
+            "2": {
+              "episodes": 2001,
+              "positive_episodes": 2,
+              "first_positive_step": 41277
+            }
+          },
+          "candidate": {
+            "0": {
+              "episodes": 2000,
+              "positive_episodes": 1,
+              "first_positive_step": 61275
+            },
+            "1": {
+              "episodes": 2000,
+              "positive_episodes": 0,
+              "first_positive_step": null
+            },
+            "2": {
+              "episodes": 2001,
+              "positive_episodes": 3,
+              "first_positive_step": 1364
+            }
+          }
+        },
+        "mat_dec": {
+          "baseline": {
+            "0": {
+              "episodes": 3232,
+              "positive_episodes": 1834,
+              "first_positive_step": 19061
+            },
+            "1": {
+              "episodes": 2004,
+              "positive_episodes": 8,
+              "first_positive_step": 4438
+            },
+            "2": {
+              "episodes": 2002,
+              "positive_episodes": 7,
+              "first_positive_step": 18574
+            }
+          },
+          "candidate": {
+            "0": {
+              "episodes": 2074,
+              "positive_episodes": 169,
+              "first_positive_step": 3486
+            },
+            "1": {
+              "episodes": 2017,
+              "positive_episodes": 39,
+              "first_positive_step": 18933
+            },
+            "2": {
+              "episodes": 2038,
+              "positive_episodes": 80,
+              "first_positive_step": 32513
+            }
+          }
+        }
+      }
+    },
+    "rware": {
+      "scene": "rware",
+      "overrides": {
+        "vdn": {
+          "n_step": 3
+        },
+        "mat_dec": {
+          "rollout_steps": 512
+        }
+      },
+      "training_steps": 100000,
+      "evaluation_files": 36,
+      "comparisons": {
+        "selection/greedy/task/deliveries": {
+          "env": "rware",
+          "metric": {
+            "name": "deliveries"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.02,
+              "std_across_training_seeds": 0.034641016151377546,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.06,
+                0.0,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.08333333333333334,
+              "std_across_training_seeds": 0.10408329997330665,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.05,
+                0.2,
+                0.0
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.06333333333333334,
+              "std_across_training_seeds": 0.11846237095944574,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.009999999999999995,
+                0.2,
+                0.0
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "selection/greedy/task/deliveries_per_100_steps": {
+          "env": "rware",
+          "metric": {
+            "name": "deliveries_per_100_steps"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.004000000000000001,
+              "std_across_training_seeds": 0.00692820323027551,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.012000000000000002,
+                0.0,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.016666666666666666,
+              "std_across_training_seeds": 0.020816659994661327,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.01,
+                0.04,
+                0.0
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.012666666666666666,
+              "std_across_training_seeds": 0.02369247419188915,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.0020000000000000018,
+                0.04,
+                0.0
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "holdout/greedy/task/deliveries": {
+          "env": "rware",
+          "metric": {
+            "name": "deliveries"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.03333333333333333,
+              "std_across_training_seeds": 0.05773502691896258,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.1,
+                0.0,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.13333333333333333,
+              "std_across_training_seeds": 0.15947831618540914,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.09,
+                0.31,
+                0.0
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.09999999999999999,
+              "std_across_training_seeds": 0.18193405398660253,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.010000000000000009,
+                0.31,
+                0.0
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "holdout/greedy/task/deliveries_per_100_steps": {
+          "env": "rware",
+          "metric": {
+            "name": "deliveries_per_100_steps"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.006666666666666668,
+              "std_across_training_seeds": 0.011547005383792518,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.020000000000000004,
+                0.0,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.02666666666666667,
+              "std_across_training_seeds": 0.03189566323708183,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.018000000000000002,
+                0.062,
+                0.0
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.02,
+              "std_across_training_seeds": 0.03638681079732051,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.0020000000000000018,
+                0.062,
+                0.0
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "holdout/sampled/task/deliveries": {
+          "env": "rware",
+          "metric": {
+            "name": "deliveries"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.2033333333333333,
+              "std_across_training_seeds": 0.31817186131607134,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.57,
+                0.04,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.33666666666666667,
+              "std_across_training_seeds": 0.2936551265231604,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.39,
+                0.6,
+                0.02
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.13333333333333333,
+              "std_across_training_seeds": 0.3827967258654824,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.17999999999999994,
+                0.5599999999999999,
+                0.02
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        },
+        "holdout/sampled/task/deliveries_per_100_steps": {
+          "env": "rware",
+          "metric": {
+            "name": "deliveries_per_100_steps"
+          },
+          "algorithms": {
+            "vdn baseline": {
+              "mean": 0.04066666666666666,
+              "std_across_training_seeds": 0.06363437226321426,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.11399999999999999,
+                0.008,
+                0.0
+              ]
+            },
+            "vdn candidate": {
+              "mean": 0.06733333333333333,
+              "std_across_training_seeds": 0.05873102530463207,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.078,
+                0.11999999999999998,
+                0.004
+              ]
+            },
+            "mat_dec baseline": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            },
+            "mat_dec candidate": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          },
+          "delta": {
+            "vdn": {
+              "mean": 0.026666666666666665,
+              "std_across_training_seeds": 0.07655934517309648,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                -0.03599999999999999,
+                0.11199999999999999,
+                0.004
+              ]
+            },
+            "mat_dec": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "training_seeds": [
+                0,
+                1,
+                2
+              ],
+              "n_models": 3,
+              "per_model_means": [
+                0.0,
+                0.0,
+                0.0
+              ]
+            }
+          }
+        }
+      },
+      "training_diagnostics": {
+        "vdn": {
+          "baseline": {
+            "0": {
+              "episodes": 200,
+              "positive_episodes": 63,
+              "first_positive_step": 2500
+            },
+            "1": {
+              "episodes": 200,
+              "positive_episodes": 27,
+              "first_positive_step": 17000
+            },
+            "2": {
+              "episodes": 200,
+              "positive_episodes": 2,
+              "first_positive_step": 95000
+            }
+          },
+          "candidate": {
+            "0": {
+              "episodes": 200,
+              "positive_episodes": 120,
+              "first_positive_step": 4000
+            },
+            "1": {
+              "episodes": 200,
+              "positive_episodes": 97,
+              "first_positive_step": 5500
+            },
+            "2": {
+              "episodes": 200,
+              "positive_episodes": 0,
+              "first_positive_step": null
+            }
+          }
+        },
+        "mat_dec": {
+          "baseline": {
+            "0": {
+              "episodes": 200,
+              "positive_episodes": 2,
+              "first_positive_step": 5500
+            },
+            "1": {
+              "episodes": 200,
+              "positive_episodes": 3,
+              "first_positive_step": 4000
+            },
+            "2": {
+              "episodes": 200,
+              "positive_episodes": 2,
+              "first_positive_step": 8000
+            }
+          },
+          "candidate": {
+            "0": {
+              "episodes": 200,
+              "positive_episodes": 9,
+              "first_positive_step": 6500
+            },
+            "1": {
+              "episodes": 200,
+              "positive_episodes": 8,
+              "first_positive_step": 500
+            },
+            "2": {
+              "episodes": 200,
+              "positive_episodes": 3,
+              "first_positive_step": 18000
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,18 @@
+selection: {seed: 52000, episodes: 100}
+holdout: {seed: 60000, episodes: 100}
+overrides:
+  spread3:
+    vdn: {double_q: true}
+    mat_dec: {lr: 0.0001}
+  spread6:
+    vdn: {gamma: 0.95}
+    mat_dec: {rollout_steps: 512}
+  tag:
+    vdn: {replay_capacity: 10000}
+    mat_dec: {clip: 0.10}
+  lbf:
+    vdn: {epsilon_decay_steps: 80000}
+    mat_dec: {entropy_coef: 0.02}
+  rware:
+    vdn: {n_step: 3}
+    mat_dec: {rollout_steps: 512}

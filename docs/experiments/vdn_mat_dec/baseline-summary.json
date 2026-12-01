@@ -1,0 +1,806 @@
+{
+  "training_seeds": [
+    0,
+    1,
+    2
+  ],
+  "evaluation": {
+    "seed": 50000,
+    "episodes": 100
+  },
+  "verified": {
+    "models": 30,
+    "evaluations": 48,
+    "plots": 12
+  },
+  "checkpoints": {
+    "spread3": {
+      "vdn": [
+        "spread3/spread3/training/vdn-seed0/model.pt",
+        "spread3/spread3/training/vdn-seed1/model.pt",
+        "spread3/spread3/training/vdn-seed2/model.pt"
+      ],
+      "mat_dec": [
+        "spread3/spread3/training/mat_dec-seed0/model.pt",
+        "spread3/spread3/training/mat_dec-seed1/model.pt",
+        "spread3/spread3/training/mat_dec-seed2/model.pt"
+      ]
+    },
+    "spread6": {
+      "vdn": [
+        "spread6/spread6/training/vdn-seed0/model.pt",
+        "spread6/spread6/training/vdn-seed1/model.pt",
+        "spread6/spread6/training/vdn-seed2/model.pt"
+      ],
+      "mat_dec": [
+        "spread6/spread6/training/mat_dec-seed0/model.pt",
+        "spread6/spread6/training/mat_dec-seed1/model.pt",
+        "spread6/spread6/training/mat_dec-seed2/model.pt"
+      ]
+    },
+    "tag": {
+      "vdn": [
+        "tag/tag/training/vdn-seed0/model.pt",
+        "tag/tag/training/vdn-seed1/model.pt",
+        "tag/tag/training/vdn-seed2/model.pt"
+      ],
+      "mat_dec": [
+        "tag/tag/training/mat_dec-seed0/model.pt",
+        "tag/tag/training/mat_dec-seed1/model.pt",
+        "tag/tag/training/mat_dec-seed2/model.pt"
+      ]
+    },
+    "lbf": {
+      "vdn": [
+        "lbf/lbf/training/vdn-seed0/model.pt",
+        "lbf/lbf/training/vdn-seed1/model.pt",
+        "lbf/lbf/training/vdn-seed2/model.pt"
+      ],
+      "mat_dec": [
+        "lbf/lbf/training/mat_dec-seed0/model.pt",
+        "lbf/lbf/training/mat_dec-seed1/model.pt",
+        "lbf/lbf/training/mat_dec-seed2/model.pt"
+      ]
+    },
+    "rware": {
+      "vdn": [
+        "rware/rware/training/vdn-seed0/model.pt",
+        "rware/rware/training/vdn-seed1/model.pt",
+        "rware/rware/training/vdn-seed2/model.pt"
+      ],
+      "mat_dec": [
+        "rware/rware/training/mat_dec-seed0/model.pt",
+        "rware/rware/training/mat_dec-seed1/model.pt",
+        "rware/rware/training/mat_dec-seed2/model.pt"
+      ]
+    }
+  },
+  "metrics": {
+    "spread3": {
+      "final_coverage": {
+        "vdn": {
+          "algorithm_variant": null,
+          "mean": 0.12666666666666665,
+          "std_across_training_seeds": 0.040960685758148346,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.1733333333333333,
+            0.09666666666666666,
+            0.11
+          ]
+        },
+        "mat_dec": {
+          "algorithm_variant": null,
+          "mean": 0.3666666666666667,
+          "std_across_training_seeds": 0.3360059523282289,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.7166666666666667,
+            0.3366666666666667,
+            0.04666666666666666
+          ]
+        },
+        "random": {
+          "algorithm_variant": null,
+          "mean": 0.019999999999999997,
+          "std_across_training_seeds": null,
+          "training_seeds": [
+            null
+          ],
+          "n_models": 1,
+          "per_model_means": [
+            0.019999999999999997
+          ]
+        },
+        "rule": {
+          "algorithm_variant": null,
+          "mean": 0.07333333333333333,
+          "std_across_training_seeds": null,
+          "training_seeds": [
+            null
+          ],
+          "n_models": 1,
+          "per_model_means": [
+            0.07333333333333333
+          ]
+        }
+      },
+      "final_mean_landmark_distance": {
+        "vdn": {
+          "algorithm_variant": null,
+          "mean": 0.3152698016607261,
+          "std_across_training_seeds": 0.06946340408618483,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.23877112222002914,
+            0.3326354506126135,
+            0.3744028321495358
+          ]
+        },
+        "mat_dec": {
+          "algorithm_variant": null,
+          "mean": 0.2196744974094037,
+          "std_across_training_seeds": 0.1891503026996797,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.08104199216409418,
+            0.14282779857568775,
+            0.4351537014884292
+          ]
+        },
+        "random": {
+          "algorithm_variant": null,
+          "mean": 0.9113571249540516,
+          "std_across_training_seeds": null,
+          "training_seeds": [
+            null
+          ],
+          "n_models": 1,
+          "per_model_means": [
+            0.9113571249540516
+          ]
+        },
+        "rule": {
+          "algorithm_variant": null,
+          "mean": 0.3260057495365292,
+          "std_across_training_seeds": null,
+          "training_seeds": [
+            null
+          ],
+          "n_models": 1,
+          "per_model_means": [
+            0.3260057495365292
+          ]
+        }
+      },
+      "success": {
+        "vdn": {
+          "algorithm_variant": null,
+          "mean": 0.0033333333333333335,
+          "std_across_training_seeds": 0.005773502691896258,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.01,
+            0.0,
+            0.0
+          ]
+        },
+        "mat_dec": {
+          "algorithm_variant": null,
+          "mean": 0.15666666666666665,
+          "std_across_training_seeds": 0.22143471573656495,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.41,
+            0.06,
+            0.0
+          ]
+        },
+        "random": {
+          "algorithm_variant": null,
+          "mean": 0.0,
+          "std_across_training_seeds": null,
+          "training_seeds": [
+            null
+          ],
+          "n_models": 1,
+          "per_model_means": [
+            0.0
+          ]
+        },
+        "rule": {
+          "algorithm_variant": null,
+          "mean": 0.0,
+          "std_across_training_seeds": null,
+          "training_seeds": [
+            null
+          ],
+          "n_models": 1,
+          "per_model_means": [
+            0.0
+          ]
+        }
+      }
+    },
+    "spread6": {
+      "final_coverage": {
+        "vdn": {
+          "algorithm_variant": null,
+          "mean": 0.0,
+          "std_across_training_seeds": 0.0,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "mat_dec": {
+          "algorithm_variant": null,
+          "mean": 0.05277777777777778,
+          "std_across_training_seeds": 0.007515416254704824,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.06,
+            0.045,
+            0.05333333333333334
+          ]
+        },
+        "random": {
+          "algorithm_variant": null,
+          "mean": 0.02,
+          "std_across_training_seeds": null,
+          "training_seeds": [
+            null
+          ],
+          "n_models": 1,
+          "per_model_means": [
+            0.02
+          ]
+        },
+        "rule": {
+          "algorithm_variant": null,
+          "mean": 0.06833333333333334,
+          "std_across_training_seeds": null,
+          "training_seeds": [
+            null
+          ],
+          "n_models": 1,
+          "per_model_means": [
+            0.06833333333333334
+          ]
+        }
+      },
+      "final_mean_landmark_distance": {
+        "vdn": {
+          "algorithm_variant": null,
+          "mean": 6.691963516203589,
+          "std_across_training_seeds": 1.2168206336705203,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            6.119778014092858,
+            5.866703367453025,
+            8.089409167064881
+          ]
+        },
+        "mat_dec": {
+          "algorithm_variant": null,
+          "mean": 0.4196478348612751,
+          "std_across_training_seeds": 0.024738693734842207,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.39285380597093555,
+            0.44162173566304647,
+            0.42446796294984324
+          ]
+        },
+        "random": {
+          "algorithm_variant": null,
+          "mean": 0.665523263519947,
+          "std_across_training_seeds": null,
+          "training_seeds": [
+            null
+          ],
+          "n_models": 1,
+          "per_model_means": [
+            0.665523263519947
+          ]
+        },
+        "rule": {
+          "algorithm_variant": null,
+          "mean": 0.3046452741627149,
+          "std_across_training_seeds": null,
+          "training_seeds": [
+            null
+          ],
+          "n_models": 1,
+          "per_model_means": [
+            0.3046452741627149
+          ]
+        }
+      },
+      "success": {
+        "vdn": {
+          "algorithm_variant": null,
+          "mean": 0.0,
+          "std_across_training_seeds": 0.0,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "mat_dec": {
+          "algorithm_variant": null,
+          "mean": 0.0,
+          "std_across_training_seeds": 0.0,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "random": {
+          "algorithm_variant": null,
+          "mean": 0.0,
+          "std_across_training_seeds": null,
+          "training_seeds": [
+            null
+          ],
+          "n_models": 1,
+          "per_model_means": [
+            0.0
+          ]
+        },
+        "rule": {
+          "algorithm_variant": null,
+          "mean": 0.0,
+          "std_across_training_seeds": null,
+          "training_seeds": [
+            null
+          ],
+          "n_models": 1,
+          "per_model_means": [
+            0.0
+          ]
+        }
+      }
+    },
+    "tag": {
+      "capture_success": {
+        "mat_dec / learned": {
+          "mean": 0.7166666666666667,
+          "std_across_training_seeds": 0.10016652800877808,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.64,
+            0.83,
+            0.68
+          ]
+        },
+        "mat_dec / rule": {
+          "mean": 0.4366666666666667,
+          "std_across_training_seeds": 0.13796134724383252,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.54,
+            0.49,
+            0.28
+          ]
+        },
+        "mat_dec / random": {
+          "mean": 0.5266666666666667,
+          "std_across_training_seeds": 0.061101009266077845,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.54,
+            0.58,
+            0.46
+          ]
+        },
+        "vdn / learned": {
+          "mean": 0.20000000000000004,
+          "std_across_training_seeds": 0.009999999999999995,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.2,
+            0.21,
+            0.19
+          ]
+        },
+        "vdn / rule": {
+          "mean": 0.18333333333333335,
+          "std_across_training_seeds": 0.04041451884327381,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.23,
+            0.16,
+            0.16
+          ]
+        },
+        "vdn / random": {
+          "mean": 0.19666666666666668,
+          "std_across_training_seeds": 0.03785938897200182,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.24,
+            0.17,
+            0.18
+          ]
+        }
+      },
+      "prey_outside_rate": {
+        "mat_dec / learned": {
+          "mean": 0.07326666666666666,
+          "std_across_training_seeds": 0.05945631449504194,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.1408,
+            0.050199999999999995,
+            0.0288
+          ]
+        },
+        "mat_dec / rule": {
+          "mean": 0.2581333333333333,
+          "std_across_training_seeds": 0.0036350149013908537,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.2552,
+            0.257,
+            0.26220000000000004
+          ]
+        },
+        "mat_dec / random": {
+          "mean": 0.31320000000000003,
+          "std_across_training_seeds": 0.00660908465674329,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.30640000000000006,
+            0.31360000000000005,
+            0.3196
+          ]
+        },
+        "vdn / learned": {
+          "mean": 0.02186666666666667,
+          "std_across_training_seeds": 0.016169518648782757,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.0174,
+            0.0398,
+            0.008400000000000001
+          ]
+        },
+        "vdn / rule": {
+          "mean": 0.18313333333333337,
+          "std_across_training_seeds": 0.04850786877748116,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.2334,
+            0.17940000000000006,
+            0.13660000000000003
+          ]
+        },
+        "vdn / random": {
+          "mean": 0.3056666666666667,
+          "std_across_training_seeds": 0.0024027761721253323,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.308,
+            0.3032,
+            0.3058
+          ]
+        }
+      }
+    },
+    "lbf": {
+      "success": {
+        "vdn": {
+          "algorithm_variant": null,
+          "mean": 0.0,
+          "std_across_training_seeds": 0.0,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "mat_dec": {
+          "algorithm_variant": null,
+          "mean": 0.06666666666666667,
+          "std_across_training_seeds": 0.11547005383792518,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.2,
+            0.0,
+            0.0
+          ]
+        },
+        "random": {
+          "algorithm_variant": null,
+          "mean": 0.01,
+          "std_across_training_seeds": null,
+          "training_seeds": [
+            null
+          ],
+          "n_models": 1,
+          "per_model_means": [
+            0.01
+          ]
+        }
+      },
+      "food_collected_fraction": {
+        "vdn": {
+          "algorithm_variant": null,
+          "mean": 0.0,
+          "std_across_training_seeds": 0.0,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "mat_dec": {
+          "algorithm_variant": null,
+          "mean": 0.06666666666666667,
+          "std_across_training_seeds": 0.11547005383792518,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.2,
+            0.0,
+            0.0
+          ]
+        },
+        "random": {
+          "algorithm_variant": null,
+          "mean": 0.01,
+          "std_across_training_seeds": null,
+          "training_seeds": [
+            null
+          ],
+          "n_models": 1,
+          "per_model_means": [
+            0.01
+          ]
+        }
+      }
+    },
+    "rware": {
+      "deliveries": {
+        "vdn": {
+          "algorithm_variant": null,
+          "mean": 0.016666666666666666,
+          "std_across_training_seeds": 0.028867513459481294,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.05,
+            0.0,
+            0.0
+          ]
+        },
+        "mat_dec": {
+          "algorithm_variant": null,
+          "mean": 0.0,
+          "std_across_training_seeds": 0.0,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "random": {
+          "algorithm_variant": null,
+          "mean": 0.06,
+          "std_across_training_seeds": null,
+          "training_seeds": [
+            null
+          ],
+          "n_models": 1,
+          "per_model_means": [
+            0.06
+          ]
+        }
+      },
+      "deliveries_per_100_steps": {
+        "vdn": {
+          "algorithm_variant": null,
+          "mean": 0.0033333333333333335,
+          "std_across_training_seeds": 0.005773502691896258,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.01,
+            0.0,
+            0.0
+          ]
+        },
+        "mat_dec": {
+          "algorithm_variant": null,
+          "mean": 0.0,
+          "std_across_training_seeds": 0.0,
+          "training_seeds": [
+            0,
+            1,
+            2
+          ],
+          "n_models": 3,
+          "per_model_means": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        },
+        "random": {
+          "algorithm_variant": null,
+          "mean": 0.012000000000000002,
+          "std_across_training_seeds": null,
+          "training_seeds": [
+            null
+          ],
+          "n_models": 1,
+          "per_model_means": [
+            0.012000000000000002
+          ]
+        }
+      }
+    }
+  }
+}

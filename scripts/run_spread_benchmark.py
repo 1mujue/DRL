@@ -53,7 +53,7 @@ def main():
     args = parser.parse_args()
 
     plan = yaml.safe_load(args.config.read_text(encoding="utf-8"))
-    algorithms = args.algorithms or list(plan["algorithms"])
+    algorithms = args.algorithms or plan.get("default_algorithms", list(plan["algorithms"]))
     seeds = plan["training_seeds"]
     if len(set(algorithms)) != len(algorithms) or set(algorithms) - plan["algorithms"].keys():
         parser.error("choose distinct algorithms from " + ", ".join(plan["algorithms"]))

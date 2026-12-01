@@ -49,7 +49,7 @@ RWARE 2.0 支持 INDIVIDUAL/GLOBAL 交付计数，拒绝不能从奖励区分交
 python scripts/run_spread_benchmark.py --out runs/spread-study-1 --workers 4
 ```
 
-默认训练并评估 QTRAN、QPLEX、QMIX 和前馈 MAPPO，使用相同的团队平均奖励。可用 `--algorithms qtran qplex` 只运行其中两种。每个算法的各训练种子各生成一份检查点和评估 JSON；输出目录还包含随机与规则基线及覆盖率、平均目标距离、全覆盖成功率的对比图。
+默认训练并评估 QTRAN、QPLEX、QMIX 和前馈 MAPPO，使用相同的团队平均奖励。可用 `--algorithms qtran qplex` 选择其中两种，或用 `--algorithms vdn mat_dec` 运行本组这两种算法。每个算法的各训练种子各生成一份检查点和评估 JSON；输出目录还包含随机与规则基线及覆盖率、平均目标距离、全覆盖成功率的对比图。
 
 每个模型固定训练 **500,000 个联合交互步**，相当于 10,000 个 50 步回合。各算法使用训练种子 0、1、2，最终评估统一用 50000–50099，避开长程训练中可能用到的回合种子。训练预算是实验控制条件，评分仍用本页的固定指标。
 
@@ -81,6 +81,31 @@ QPLEX 训练种子 0 延长到 100 万步。校准回合中，距离从 0.452 �
 | 前馈 MAPPO | 18.67% | 0.234 | 1/300 |
 | 规则基线 | 7.33% | 0.326 | 0/100 |
 | 随机基线 | 2.00% | 0.911 | 0/100 |
+
+## VDN 与 MAT-Dec 五场景实验
+
+在项目根目录运行以下命令，输出目录应为新目录。场景可选 `spread3`、`spread6`、`tag`、`lbf`、`rware` 或 `all`。脚本通过公共训练、评估和画图接口保存模型、逐回合 JSON、汇总和对比图。
+
+```bash
+python scripts/run_vdn_mat_dec_benchmark.py all --out runs/vdn-mat-dec-baseline --workers 6
+```
+
+[配置](../../configs/experiments/vdn_mat_dec.yaml)将三人与六人 Spread 都设为每个模型 50 万联合步，Tag、LBF、RWARE 各设为 10 万联合步。种子和评估回合在同一份配置中指定。命令支持 `--steps`、`--episodes` 和 `--seeds` 调整短程验证预算。
+
+Tag 使用 3 名追捕者、1 名逃避者、2 个障碍。训练时双方同局交互，各自使用本方的环境奖励更新。评估时使用同一个检查点的追捕方，分别对阵学习、规则和随机逃避者。手动评估时，省略 `--team` 和 `--opponent` 表示双方都加载检查点策略。`--team predators --opponent rule` 或 `--team predators --opponent random` 选择对应逃避者。使用 `compare --tag-evaders` 汇总这些配对结果，三种对局须使用相同的追捕检查点和评估种子。
+
+用 `--variant candidate` 应用[单项优化配置](../../configs/experiments/vdn_mat_dec_optimization.yaml)。基准和候选都从随机权重训练。对照脚本会核对预算、配置和评估协议，在两批新种子上重评两个版本，并生成逐种子汇总与图表。Tag 的交叉评估用 `--opponent-checkpoint` 固定基准对手，分别衡量追捕方和逃避方。
+
+```bash
+python scripts/run_vdn_mat_dec_benchmark.py all --variant candidate --out runs/vdn-mat-dec-candidate --workers 6
+python scripts/compare_vdn_mat_dec_optimizations.py all --baseline runs/vdn-mat-dec-baseline --candidate runs/vdn-mat-dec-candidate --out runs/vdn-mat-dec-compare --workers 4
+```
+
+短程复现时，可为上面两次训练及对照命令都加上 `--steps 512 --episodes 2 --seeds 0`，并各自使用新目录。
+
+- [基准报告](vdn_mat_dec/baseline-results.md)与[基准汇总 JSON](vdn_mat_dec/baseline-summary.json)记录首次评估。
+- [优化对照报告](vdn_mat_dec/optimization-results.md)与[逐种子汇总 JSON](vdn_mat_dec/optimization-summary.json)记录同批评估种子上的前后对照及各项优化的效果。
+- 实验服务器上留存 30 个基准和 30 个候选权重，以及原始日志、逐局评估数据和对比图。组内可从项目 `runs/vdn-mat-dec-baseline-20261202/` 与 `runs/vdn-mat-dec-optimization-20261202/` 目录取用。权重与完整数据待上传小组的 Hugging Face 存储。
 
 ## 命令示例
 

@@ -12,8 +12,11 @@ metrics:
   - final_coverage
   - final_mean_landmark_distance
   - success
+default_algorithms: [qtran, qplex, qmix, mappo_ff]
 algorithms:
   qtran: ../algorithms/qtran.yaml
   qplex: ../algorithms/qplex.yaml
   qmix: ../algorithms/qmix.yaml
   mappo_ff: ../algorithms/mappo/spread.yaml
+  vdn: ../algorithms/vdn.yaml
+  mat_dec: ../algorithms/mat_dec.yaml
