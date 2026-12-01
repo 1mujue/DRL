@@ -176,7 +176,7 @@ def train(config, out):
         env.action_space(a).seed(config["seed"] + i)
 
     # ---- 动态获取异构维度 ----
-    obs_dims = {a: int(len(obs[a])) for a in names}
+    obs_dims = {a: len(obs[a]) for a in names}
     n_acts = {a: int(env.action_space(a).n) for a in names}
     total_obs_dim = sum(obs_dims.values())
     total_act_dim = sum(n_acts.values())
