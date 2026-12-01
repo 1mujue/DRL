@@ -53,6 +53,8 @@ class AttentionCritic(nn.Module):
         self.n_heads = n_heads
         self.embed_dim = embed_dim
         self.head_dim = embed_dim // n_heads
+        if isinstance(names, int):
+            names = list(obs_dims.keys())
 
         # 为每个 Agent 单独建立 Encoder
         self.encoders = nn.ModuleDict({
@@ -73,6 +75,8 @@ class AttentionCritic(nn.Module):
         )
 
     def forward(self, obs_dict, act_dict, names):
+        if isinstance(names, int):
+            names = list(obs_dict.keys())
         B = next(iter(obs_dict.values())).shape[0]
         N = len(names)
         
@@ -98,7 +102,9 @@ class AttentionCritic(nn.Module):
 
 def maac_update(actors, critics, target_actors, target_critics,
                 opts_actor, opts_critic, batch, cfg):
-    names = cfg["_names"]
+    names = cfg.get("_names", list(batch["obs"].keys()))
+    if isinstance(names, int):
+        names = list(batch["obs"].keys())
     n_acts = cfg["_n_acts"]
     gamma = cfg["gamma"]
     tau = cfg["tau"]

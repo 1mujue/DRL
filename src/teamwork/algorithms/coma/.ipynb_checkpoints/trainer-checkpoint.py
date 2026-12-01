@@ -67,7 +67,12 @@ def _joint_actions_onehot(acts_dict, names, n_acts):
 
 def coma_update(actors, critic, target_critic, opt_actor, opt_critic, batch, cfg):
     names = cfg["_names"]
-    n_acts = cfg["_n_acts"]
+    n_acts = cfg.get("_n_acts")
+    if n_acts is None:
+        n_acts = {
+            a: actors[a].actor[-1].out_features
+            for a in names
+        }
     gamma = cfg["gamma"]
     tau = cfg["tau"]
     entropy_coef = float(cfg.get("entropy_coef", 0.0))
@@ -176,7 +181,7 @@ def train(config, out):
         env.action_space(a).seed(config["seed"] + i)
 
     # ---- 动态获取异构维度 ----
-    obs_dims = {a: int(len(obs[a])) for a in names}
+    obs_dims = {a: len(obs[a]) for a in names}
     n_acts = {a: int(env.action_space(a).n) for a in names}
     total_obs_dim = sum(obs_dims.values())
     total_act_dim = sum(n_acts.values())
