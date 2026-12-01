@@ -11,6 +11,7 @@ import importlib.metadata
 import json
 import math
 import random
+from collections import deque
 from copy import deepcopy
 from dataclasses import dataclass
 from numbers import Integral, Real
@@ -24,6 +25,7 @@ from torch import nn
 from ...environments.registry import make_env
 from ...evaluation.metrics import resolved_env_kwargs
 from ...experiments.runner import seed_all
+from ..training import learning_teams, validate_training_scope
 
 _DEFAULTS = {
     "algorithm": "vdn",
@@ -39,6 +41,8 @@ _DEFAULTS = {
     "log_frequency": 1_000,
     "lr": 3e-4,
     "gamma": 0.99,
+    "double_q": False,
+    "n_step": 1,
     "epsilon_start": 1.0,
     "epsilon_end": 0.05,
     "epsilon_decay_steps": 50_000,
@@ -63,6 +67,7 @@ class Transition:
     reward: float
     next_observations: dict[str, np.ndarray]
     terminated: bool
+    steps: int = 1
 
 
 class ReplayBuffer:
@@ -104,20 +109,13 @@ def create_q_networks(env, observations, device="cpu", hidden_size=64):
     return networks
 
 
-def _validate_task(config):
-    if config["env"] == "tag":
-        raise ValueError("VDN is a cooperative learner and is not supported for Tag")
-    if config.get("train_team", "all") != "all" or config.get("train_opponent") is not None:
-        raise ValueError("VDN requires the full cooperative team without an opponent")
-
-
 def _resolve_config(config):
     if not isinstance(config, dict):
         raise TypeError("config must be a dictionary")
     config = deepcopy({**_DEFAULTS, **config})
     if config["algorithm"] != "vdn":
         raise ValueError("Algorithm configuration does not match VDN")
-    _validate_task(config)
+    validate_training_scope(config)
     for key in (
         "total_steps",
         "hidden_size",
@@ -127,6 +125,7 @@ def _resolve_config(config):
         "target_update_frequency",
         "log_frequency",
         "epsilon_decay_steps",
+        "n_step",
     ):
         value = config[key]
         if isinstance(value, bool) or not isinstance(value, Integral) or value < 1:
@@ -154,6 +153,8 @@ def _resolve_config(config):
         raise ValueError("lr must be positive and gamma must be in [0, 1]")
     if not 0 <= config["epsilon_end"] <= config["epsilon_start"] <= 1:
         raise ValueError("Require 0 <= epsilon_end <= epsilon_start <= 1")
+    if type(config["double_q"]) is not bool:
+        raise ValueError("double_q must be a boolean")
     settings = config.get("env_kwargs", {})
     if not isinstance(settings, dict) or any(not isinstance(key, str) for key in settings):
         raise TypeError("env_kwargs must be a dictionary with string keys")
@@ -196,7 +197,7 @@ def _epsilon(config, step):
     return max(end, start - (start - end) * step / decay)
 
 
-def _optimize(networks, targets, optimizer, batch, names, gamma, device):
+def _optimize(networks, targets, optimizer, batch, names, gamma, device, *, double_q=False):
     rewards = torch.tensor([item.reward for item in batch], dtype=torch.float32, device=device)
     terminated = torch.tensor(
         [item.terminated for item in batch], dtype=torch.float32, device=device
@@ -219,8 +220,17 @@ def _optimize(networks, targets, optimizer, batch, names, gamma, device):
         )
         joint_q = joint_q + networks[agent](observations).gather(1, actions[:, None]).squeeze(1)
         with torch.no_grad():
-            joint_target = joint_target + targets[agent](next_observations).max(dim=1).values
-    expected = rewards + float(gamma) * (1.0 - terminated) * joint_target
+            target_values = targets[agent](next_observations)
+            if double_q:
+                best_actions = networks[agent](next_observations).argmax(dim=1, keepdim=True)
+                next_value = target_values.gather(1, best_actions).squeeze(1)
+            else:
+                next_value = target_values.max(dim=1).values
+            joint_target = joint_target + next_value
+    discount = torch.tensor(
+        [gamma**item.steps for item in batch], dtype=torch.float32, device=device
+    )
+    expected = rewards + discount * (1.0 - terminated) * joint_target
     loss = nn.functional.smooth_l1_loss(joint_q, expected)
     if not torch.isfinite(loss):
         raise FloatingPointError("Nonfinite VDN loss")
@@ -268,11 +278,32 @@ def _train(config, out, device, env):
         env.action_space(agent).seed(config["seed"] + index)
         targets[agent].load_state_dict(networks[agent].state_dict())
         targets[agent].eval().requires_grad_(False)
-    optimizer = torch.optim.Adam(
-        [parameter for network in networks.values() for parameter in network.parameters()],
-        lr=config["lr"],
-    )
-    replay = ReplayBuffer(config["replay_capacity"], config["seed"])
+    teams = learning_teams(env, config)
+    team_networks = {
+        team: {agent: networks[agent] for agent in members} for team, members in teams.items()
+    }
+    team_targets = {
+        team: {agent: targets[agent] for agent in members} for team, members in teams.items()
+    }
+    optimizers = {
+        team: torch.optim.Adam(
+            [
+                parameter
+                for network in team_networks[team].values()
+                for parameter in network.parameters()
+            ],
+            lr=config["lr"],
+        )
+        for team in teams
+    }
+    replays = {
+        team: ReplayBuffer(config["replay_capacity"], config["seed"] + index)
+        for index, team in enumerate(teams)
+    }
+    pending = {team: deque() for team in teams}
+    n_step = config["n_step"]
+    team_updates = dict.fromkeys(teams, 0)
+    is_tag = config["env"] == "tag"
     batch_size = config["batch_size"]
     loss_sum, updates, last_loss = 0.0, 0, None
     episode, steps, episode_seed = 0, 0, config["seed"]
@@ -305,9 +336,10 @@ def _train(config, out, device, env):
     ):
         writer = csv.DictWriter(episodes_file, fieldnames=["episode", "steps"] + names)
         writer.writeheader()
-        update_writer = csv.DictWriter(
-            updates_file, fieldnames=["steps", "update", "loss", "epsilon"]
-        )
+        update_fields = ["steps", "update", "loss", "epsilon"]
+        if is_tag:
+            update_fields.append("team")
+        update_writer = csv.DictWriter(updates_file, fieldnames=update_fields)
         update_writer.writeheader()
         while steps < config["total_steps"]:
             actions = {}
@@ -334,38 +366,66 @@ def _train(config, out, device, env):
                 raise ValueError("VDN requires final observations, including at time limits")
             # A task terminal cuts the TD target; a pure time limit still bootstraps.
             terminal = episode_end and any(terminated[agent] for agent in names)
-            replay.add(
-                Transition(
-                    previous,
-                    actions.copy(),
-                    _team_reward(rewards, names, config["team_reward"]),
-                    {a: np.asarray(next_observations[a], dtype=np.float32).copy() for a in names},
+            for team, members in teams.items():
+                transition = Transition(
+                    {agent: previous[agent] for agent in members},
+                    {agent: actions[agent] for agent in members},
+                    _team_reward(rewards, members, config["team_reward"]),
+                    {
+                        agent: np.asarray(next_observations[agent], dtype=np.float32).copy()
+                        for agent in members
+                    },
                     terminal,
                 )
-            )
+                if n_step == 1:
+                    replays[team].add(transition)
+                    continue
+                window = pending[team]
+                window.append(transition)
+                flush = episode_end or steps + 1 == config["total_steps"]
+                while len(window) == n_step or (flush and window):
+                    first, last = window[0], window[-1]
+                    discounted_reward = sum(
+                        config["gamma"] ** index * item.reward for index, item in enumerate(window)
+                    )
+                    replays[team].add(
+                        Transition(
+                            first.observations,
+                            first.actions,
+                            discounted_reward,
+                            last.next_observations,
+                            last.terminated,
+                            len(window),
+                        )
+                    )
+                    window.popleft()
             for agent in names:
                 returns[agent] += float(rewards[agent])
             observations = next_observations
             steps += 1
             if (
                 steps >= config["warmup_steps"]
-                and len(replay) >= batch_size
+                and all(len(replay) >= batch_size for replay in replays.values())
                 and steps % config["update_frequency"] == 0
             ):
-                last_loss = _optimize(
-                    networks,
-                    targets,
-                    optimizer,
-                    replay.sample(batch_size),
-                    names,
-                    config["gamma"],
-                    device,
-                )
-                updates += 1
-                loss_sum += last_loss
-                update_writer.writerow(
-                    {"steps": steps, "update": updates, "loss": last_loss, "epsilon": epsilon}
-                )
+                for team, members in teams.items():
+                    last_loss = _optimize(
+                        team_networks[team],
+                        team_targets[team],
+                        optimizers[team],
+                        replays[team].sample(batch_size),
+                        members,
+                        config["gamma"],
+                        device,
+                        double_q=config["double_q"],
+                    )
+                    updates += 1
+                    team_updates[team] += 1
+                    loss_sum += last_loss
+                    row = {"steps": steps, "update": updates, "loss": last_loss, "epsilon": epsilon}
+                    if is_tag:
+                        row["team"] = team
+                    update_writer.writerow(row)
             if steps % config["target_update_frequency"] == 0:
                 for agent in names:
                     targets[agent].load_state_dict(networks[agent].state_dict())
@@ -389,6 +449,7 @@ def _train(config, out, device, env):
             "episodes": episode,
             "updates": updates,
             "mean_loss": loss_sum / updates if updates else None,
+            **({"team_updates": team_updates} if is_tag else {}),
             "last_loss": last_loss,
             "team_reward": config["team_reward"],
         }
@@ -400,6 +461,7 @@ def _train(config, out, device, env):
                 "loss": summary["mean_loss"],
                 "updates": updates,
                 "agents": {agent: networks[agent].state_dict() for agent in names},
+                **({"team_updates": team_updates} if is_tag else {}),
             },
             out / "model.pt",
         )
@@ -410,8 +472,7 @@ def load_checkpoint(checkpoint, env, observations):
     data = torch.load(checkpoint, map_location="cpu", weights_only=True)
     if data["config"].get("algorithm") != "vdn":
         raise ValueError("Checkpoint does not contain a VDN model")
-    if data["config"]["env"] == "tag":
-        raise ValueError("VDN does not support adversarial Tag checkpoints")
+    validate_training_scope(data["config"])
     if set(data["agents"]) != set(env.possible_agents):
         raise ValueError("VDN checkpoint agents do not match the environment")
     networks = create_q_networks(env, observations, "cpu", data["config"].get("hidden_size", 64))

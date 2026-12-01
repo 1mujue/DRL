@@ -11,7 +11,7 @@ from .algorithms.baselines import SCRIPTED_HANDOVER_POLICY, SCRIPTED_LIFT_POLICI
 from .algorithms.names import canonical_algorithm_name
 from .algorithms.registry import available_algorithms
 from .environments.registry import available_environments
-from .evaluation.compare import compare_results
+from .evaluation.compare import compare_results, compare_tag_evaders
 from .evaluation.evaluator import evaluate, save_result
 from .evaluation.metrics import protocol_description, resolved_env_kwargs
 from .evaluation.plots import (
@@ -35,6 +35,11 @@ def main():
     comp.add_argument("--metric", required=True)
     comp.add_argument("--out", required=True)
     comp.add_argument("--plot")
+    comp.add_argument(
+        "--tag-evaders",
+        action="store_true",
+        help="Compare learned, rule and random evaders with matched Tag pursuers",
+    )
     tr = sub.add_parser("train")
     tr.add_argument("--config", required=True)
     tr.add_argument("--out", required=True)
@@ -62,13 +67,17 @@ def main():
         "--pot-mass-scale", type=float, help="Override pot mass only for TwoArmLift evaluation"
     )
     ev.add_argument(
-        "--record-trace", action="store_true", help="Include per-step robotic task facts in JSON"
+        "--record-trace",
+        action="store_true",
+        help="Include per-step Spread or robotic task facts in JSON",
     )
     ev.add_argument("--lift-timing", choices=LIFT_TIMING_MODES)
     ev.add_argument("--gripper-delay-steps", type=int, default=0)
     ev.add_argument("--delayed-arm", choices=("arm_0", "arm_1"), default="arm_1")
     ev.add_argument("--team", choices=["all", "predators", "prey"], default="all")
-    ev.add_argument("--opponent", choices=["random", "rule"])
+    opponents = ev.add_mutually_exclusive_group()
+    opponents.add_argument("--opponent", choices=["random", "rule"])
+    opponents.add_argument("--opponent-checkpoint", help="Use a learned Tag opponent")
     plot = sub.add_parser("plot")
     plot.add_argument("--csv", required=True)
     plot.add_argument("--out", required=True)
@@ -83,7 +92,8 @@ def main():
     if args.command == "metrics":
         print(json.dumps(protocol_description(args.env), ensure_ascii=False, indent=2))
     elif args.command == "compare":
-        result = compare_results(args.results, args.metric)
+        compare = compare_tag_evaders if args.tag_evaders else compare_results
+        result = compare(args.results, args.metric)
         save_result(result, args.out)
         if args.plot:
             plot_comparison(result, args.plot)
@@ -155,7 +165,9 @@ def main():
         if args.checkpoint:
             config = torch.load(args.checkpoint, map_location="cpu", weights_only=True)["config"]
             if args.config and (
-                env_name != config["env"] or env_kwargs != config.get("env_kwargs", {})
+                env_name != config["env"]
+                or resolved_env_kwargs(env_name, env_kwargs)
+                != resolved_env_kwargs(env_name, config.get("env_kwargs"))
             ):
                 parser.error("Evaluation config does not match checkpoint environment")
             env_name, env_kwargs = config["env"], config.get("env_kwargs", {})
@@ -170,6 +182,7 @@ def main():
             args.opponent,
             args.team,
             pot_mass_scale=args.pot_mass_scale,
+            opponent_checkpoint=args.opponent_checkpoint,
             record_trace=args.record_trace,
             lift_timing=args.lift_timing,
             gripper_delay_steps=args.gripper_delay_steps,

@@ -4,6 +4,7 @@ from .baselines import baseline_actions
 from .names import CENTRALIZED_PPO, canonical_algorithm_name
 
 FIXED_OPPONENT_ALGORITHMS = frozenset({"ippo", "iql", CENTRALIZED_PPO})
+JOINT_TAG_ALGORITHMS = frozenset({"vdn", "mat_dec"})
 
 
 def validate_training_scope(config, *, require_fixed_opponent=False):
@@ -29,6 +30,20 @@ def validate_training_scope(config, *, require_fixed_opponent=False):
             "Fixed-opponent training requires Tag, train_team predators/prey "
             "and train_opponent random/rule"
         )
+
+
+def learning_teams(env, config):
+    agents = list(env.possible_agents)
+    if config["env"] != "tag":
+        return {"all": agents}
+    roles = env.policy_metadata["roles"]
+    teams = {
+        "predators": [agent for agent in agents if roles[agent]],
+        "prey": [agent for agent in agents if not roles[agent]],
+    }
+    if not all(teams.values()):
+        raise ValueError("Tag requires agents on both teams")
+    return teams
 
 
 def training_agents(env, config):

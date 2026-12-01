@@ -40,7 +40,13 @@ def test_vdn_networks_use_local_observation_sizes():
         env.close()
 
 
-def test_vdn_joint_td_target_sums_utilities_and_bootstraps_only_nonterminals():
+@pytest.mark.parametrize(
+    "double_q, steps, expected_loss",
+    [(False, 1, 1.75), (True, 1, 0.75), (True, 3, 0.28515625)],
+)
+def test_vdn_joint_td_target_sums_utilities_and_bootstraps_only_nonterminals(
+    double_q, steps, expected_loss
+):
     def constant_q(values):
         network = nn.Linear(1, len(values))
         with torch.no_grad():
@@ -55,13 +61,15 @@ def test_vdn_joint_td_target_sums_utilities_and_bootstraps_only_nonterminals():
     )
     observations = {agent: np.zeros(1, dtype=np.float32) for agent in networks}
     batch = [
-        Transition(observations, {"a": 0, "b": 0}, 2.0, observations, terminated)
+        Transition(observations, {"a": 0, "b": 0}, 2.0, observations, terminated, steps)
         for terminated in (False, True)
     ]
-    loss = _optimize(networks, targets, optimizer, batch, list(networks), 0.5, "cpu")
-    # Q_tot=1+2=3; max target Q_tot=4+5=9. Targets are 6.5 and 2.
-    # Smooth L1 errors 3.5 and -1 give losses 3 and 0.5, averaged to 1.75.
-    assert loss == pytest.approx(1.75)
+    loss = _optimize(
+        networks, targets, optimizer, batch, list(networks), 0.5, "cpu", double_q=double_q
+    )
+    # Q_tot is 3. Target max utilities sum to 9; online-selected target utilities sum to 5.
+    # For three steps, the continuing target is 2 + 0.5**3 * 5; the terminal target is 2.
+    assert loss == pytest.approx(expected_loss)
     assert all(
         parameter.grad is None for model in targets.values() for parameter in model.parameters()
     )
@@ -86,9 +94,10 @@ def test_vdn_learns_a_small_additive_cooperative_payoff():
     assert VDNPolicy(networks).act(observations) == {"a": 1, "b": 0}
 
 
+@pytest.mark.parametrize("n_step", [1, 3])
 @pytest.mark.parametrize("task_terminal", [False, True])
 def test_vdn_collection_keeps_final_observation_and_distinguishes_timeouts(
-    monkeypatch, tmp_path, task_terminal
+    monkeypatch, tmp_path, task_terminal, n_step
 ):
     from teamwork.algorithms.vdn import trainer
 
@@ -115,15 +124,27 @@ def test_vdn_collection_keeps_final_observation_and_distinguishes_timeouts(
     monkeypatch.setattr(trainer, "make_env", lambda *args, **kwargs: env)
     monkeypatch.setattr(trainer.ReplayBuffer, "add", record)
     train(
-        {"env": "spread", "seed": 0, "total_steps": 4, "batch_size": 2, "warmup_steps": 2},
+        {
+            "env": "spread",
+            "seed": 0,
+            "total_steps": 4,
+            "batch_size": 2,
+            "warmup_steps": 2,
+            "n_step": n_step,
+        },
         tmp_path / "boundaries",
     )
+    assert [transition.steps for transition in transitions] == [min(2, n_step), 1] * 2
     assert [transition.terminated for transition in transitions] == [
-        False,
+        task_terminal and n_step > 1,
         task_terminal,
-        False,
-        task_terminal,
-    ]
+    ] * 2
+    if n_step > 1:
+        for index, final in enumerate(final_observations):
+            for agent in final:
+                np.testing.assert_array_equal(
+                    transitions[2 * index].next_observations[agent], final[agent]
+                )
     for transition, final in zip(transitions[1::2], final_observations):
         for agent in final:
             np.testing.assert_array_equal(transition.next_observations[agent], final[agent])
@@ -196,10 +217,17 @@ def test_vdn_trains_saves_loads_and_evaluates(tmp_path):
         run_training(config, checkpoint.parent)
 
 
-def test_vdn_rejects_adversarial_tag(tmp_path):
-    with pytest.raises(ValueError, match="cooperative learner"):
+def test_vdn_rejects_fixed_opponent_tag(tmp_path):
+    with pytest.raises(ValueError, match="fixed-opponent Tag"):
         train(
-            {"env": "tag", "algorithm": "vdn", "seed": 0, "total_steps": 1},
+            {
+                "env": "tag",
+                "algorithm": "vdn",
+                "seed": 0,
+                "total_steps": 1,
+                "train_team": "predators",
+                "train_opponent": "rule",
+            },
             tmp_path / "tag",
         )
 

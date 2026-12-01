@@ -6,6 +6,7 @@ from pathlib import Path
 import numpy as np
 
 from ..algorithms.names import canonical_algorithm_name
+from ..algorithms.training import JOINT_TAG_ALGORITHMS
 
 
 def _comparable_training_conditions(result):
@@ -103,4 +104,91 @@ def compare_results(paths, metric):
         "training_conditions": training_conditions,
         "aggregation": "equal-weight model means; sample std over independent training seeds",
         "algorithms": algorithms,
+    }
+
+
+def compare_tag_evaders(paths, metric):
+    """Compare three evaders for each matched, trained Tag pursuer policy."""
+    results = [json.loads(Path(path).read_text(encoding="utf-8")) for path in paths]
+    if not results:
+        raise ValueError("At least one Tag evaluation result is required")
+    if any(result.get("schema_version") != 2 or result["env"] != "tag" for result in results):
+        raise ValueError("Tag evader comparison requires current Tag evaluations")
+
+    first = results[0]
+    protocol = {
+        key: value for key, value in first["benchmark"].items() if key not in {"opponent", "team"}
+    }
+    definitions = {entry["name"]: entry for entry in protocol["protocol"]["metrics"]}
+    if metric not in definitions:
+        raise ValueError(f"Unknown metric {metric!r}; choose from {tuple(definitions)}")
+
+    opponents = {
+        ("all", None): "learned",
+        ("predators", "rule"): "rule",
+        ("predators", "random"): "random",
+    }
+    paired = {}
+    for result in results:
+        benchmark = result["benchmark"]
+        episode_protocol = {
+            key: value for key, value in benchmark.items() if key not in {"opponent", "team"}
+        }
+        if episode_protocol != protocol:
+            raise ValueError("Tag evaders must use the same environment and evaluation seeds")
+        if result["algorithm"] not in JOINT_TAG_ALGORITHMS or result.get("training_setup") != {
+            "team": "all",
+            "opponent": None,
+        }:
+            raise ValueError("Tag evader comparison requires a jointly trained checkpoint")
+        if _comparable_training_conditions(result) != _comparable_training_conditions(first):
+            raise ValueError("Tag evaders must use matching training conditions")
+        if result.get("training_initialization") != first.get("training_initialization"):
+            raise ValueError("Tag evaders must use matching training initialization")
+        if result["training_steps"] != first["training_steps"] or result["training_steps"] is None:
+            raise ValueError("Tag evaders must use matching training budgets")
+        if result.get("training_env_kwargs") != first.get("training_env_kwargs"):
+            raise ValueError("Tag evaders must use matching training environments")
+        matchup = (benchmark["team"], benchmark["opponent"])
+        if matchup not in opponents:
+            raise ValueError("Evaluate learned pursuers against learned, rule and random evaders")
+        seed = result["training_seed"]
+        model = paired.setdefault((result["algorithm"], seed), {})
+        opponent = opponents[matchup]
+        if opponent in model:
+            raise ValueError("Duplicate Tag evaluation for the same opponent and training seed")
+        model[opponent] = result
+
+    by_algorithm = {}
+    for (algorithm, seed), model in sorted(paired.items()):
+        if set(model) != {"learned", "rule", "random"}:
+            raise ValueError("Each Tag checkpoint needs one evaluation per evader")
+        hashes = {result["model_sha256"] for result in model.values()}
+        if len(hashes) != 1 or not all(hashes):
+            raise ValueError("Use the same trained pursuer checkpoint for each evader")
+        by_algorithm.setdefault(algorithm, {})[seed] = model
+
+    groups = {}
+    for algorithm, models in by_algorithm.items():
+        seeds = list(models)
+        for opponent in ("learned", "rule", "random"):
+            means = [models[seed][opponent]["summary"][metric]["mean"] for seed in seeds]
+            if any(value is None for value in means):
+                raise ValueError("Metric is undefined for a Tag matchup")
+            groups[f"{algorithm} / {opponent}"] = {
+                "mean": float(np.mean(means)),
+                "std_across_training_seeds": float(np.std(means, ddof=1))
+                if len(seeds) > 1
+                else None,
+                "training_seeds": seeds,
+                "n_models": len(seeds),
+                "per_model_means": means,
+            }
+    return {
+        "env": "tag",
+        "metric": definitions[metric],
+        "training_steps": first["training_steps"],
+        "benchmark": protocol,
+        "aggregation": "matched pursuer checkpoints; equal-weight model means",
+        "algorithms": groups,
     }

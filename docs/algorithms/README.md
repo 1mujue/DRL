@@ -33,8 +33,8 @@ SDK 是供其他 Python 程序调用的接口。支持时，可通过 `Algorithm
 | 集中 critic PPO 基线 | `centralized_ppo` | [基线配置](../../configs/algorithms/centralized_ppo.yaml) | 固定对手（CLI） |  |  | — |
 | DQN-based IQL | `iql` | [独立配置](../../configs/algorithms/iql.yaml) | [固定对手](IPPO_IQL.md) | [运行示例](IPPO_IQL.md) | [运行示例](IPPO_IQL.md) | 支持 |
 | COMA | `coma` | [默认配置](../../configs/algorithms/coma.yaml) |  |  |  | — |
-| VDN | `vdn` | [默认配置](../../configs/algorithms/vdn.yaml) |  | [切换场景](VDN.md) | [切换场景](VDN.md) | 支持 |
-| MAT-Dec | `mat_dec` | [默认配置](../../configs/algorithms/mat_dec.yaml) |  | [切换场景](MAT_DEC.md) | [切换场景](MAT_DEC.md) | 支持 |
+| VDN | `vdn` | [默认配置](../../configs/algorithms/vdn.yaml) | [双阵营训练](VDN.md) | [切换场景](VDN.md) | [切换场景](VDN.md) | 支持 |
+| MAT-Dec | `mat_dec` | [默认配置](../../configs/algorithms/mat_dec.yaml) | [双阵营训练](MAT_DEC.md) | [切换场景](MAT_DEC.md) | [切换场景](MAT_DEC.md) | 支持 |
 | MAAC | `maac` | [默认配置](../../configs/algorithms/maac.yaml) |  |  |  | — |
 | QTRAN | `qtran` | [默认配置](../../configs/algorithms/qtran.yaml) |  | `--env lbf` | `--env rware` | — |
 | QPLEX | `qplex` | [默认配置](../../configs/algorithms/qplex.yaml) |  | `--env lbf` | `--env rware` | — |

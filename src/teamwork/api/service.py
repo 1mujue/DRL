@@ -155,7 +155,7 @@ class AlgorithmAPI:
                 str(path),
             ]
             config = record["config"]
-            if config["env"] == "tag":
+            if config["env"] == "tag" and config.get("train_opponent"):
                 command += ["--team", config["train_team"], "--opponent", config["train_opponent"]]
             log_path = path.with_suffix(".log")
             env = dict(

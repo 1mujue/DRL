@@ -40,6 +40,26 @@ class MATDecPolicy(Policy):
         return actions
 
 
+class MATDecTagPolicy(Policy):
+    def __init__(self, models):
+        self.policies = [MATDecPolicy(model) for model in models.values()]
+        self.agents = {agent for model in models.values() for agent in model.names}
+
+    def act(self, observations, deterministic=True):
+        if not isinstance(observations, dict):
+            raise TypeError("MAT-Dec observations must map agent IDs to local vectors")
+        unknown = observations.keys() - self.agents
+        if unknown:
+            raise ValueError(f"Unknown MAT-Dec agents: {sorted(unknown)}")
+        actions = {}
+        for policy in self.policies:
+            local = {
+                agent: observations[agent] for agent in policy.model.names if agent in observations
+            }
+            actions.update(policy.act(local, deterministic=deterministic))
+        return actions
+
+
 class MATDecAlgorithm(Algorithm):
     name = "mat_dec"
 
@@ -49,5 +69,7 @@ class MATDecAlgorithm(Algorithm):
         return train(config, out)
 
     def load_policy(self, checkpoint, env, observations):
-        model, _ = load_checkpoint(checkpoint, env, observations)
+        model, data = load_checkpoint(checkpoint, env, observations)
+        if data["config"]["env"] == "tag":
+            return MATDecTagPolicy(model)
         return MATDecPolicy(model)

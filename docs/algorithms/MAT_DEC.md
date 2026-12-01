@@ -91,7 +91,7 @@ with AlgorithmAPI("runs/mat_dec_sdk") as api:
 
 默认训练奖励为 `team_reward: mean`，即 `r_team = mean_i(r_i)`，给各 agent 的价值学习使用同一团队回报。也可以明确配置 `sum`。配置、模型和 `provenance.json` 都记录奖励口径；环境原始奖励与公共评估指标保持原定义。
 
-目前支持 Spread、LBF、RWARE 合作任务。Tag 包含对抗双方，不能直接取敌我平均奖励；在没有阵营训练封装前，本实现会明确拒绝 Tag。
+支持 Spread、LBF、RWARE 合作任务和 Tag 双阵营训练。Tag 的追捕方与逃避方各有一套 actor 和 Transformer critic，在同一次环境交互中收集数据，各自使用本方奖励更新。
 
 MAT-Dec 和 VDN 的默认训练奖励都为 `mean`，两者可以作为同一合作研究轨的起点。正式比较仍需保持场景参数、交互预算、测试种子和训练奖励一致；公共 `compare` 会校验当前评估结果中的奖励聚合与缩放。与 IPPO 等方法比较也应先统一训练奖励。
 

@@ -13,7 +13,7 @@ import torch
 from ..algorithms.baselines import SCRIPTED_HANDOVER_POLICY, baseline_actions, make_baseline_policy
 from ..algorithms.names import CENTRALIZED_PPO, canonical_algorithm_name
 from ..algorithms.registry import make_algorithm
-from ..algorithms.training import validate_training_scope
+from ..algorithms.training import JOINT_TAG_ALGORITHMS, validate_training_scope
 from ..environments.registry import environment_registration, make_env
 from ..experiments.runner import seed_all
 from .metrics import make_metrics, protocol_description, resolved_env_kwargs, summarize
@@ -112,6 +112,11 @@ def _training_conditions(config, env_kwargs):
         "reward_aggregation": effective_reward,
         "configured_reward_aggregation": reward,
         "reward_divisor": reward_divisor,
+        **(
+            {"reward_scope": "per_team"}
+            if config["env"] == "tag" and algorithm in JOINT_TAG_ALGORITHMS
+            else {}
+        ),
         "mask_unavailable_actions": algorithm in {"qmix", "qtran", "qplex"}
         and config.get("mask_unavailable_actions", False),
     }
@@ -146,6 +151,7 @@ def evaluate(
     deterministic=True,
     *,
     pot_mass_scale=None,
+    opponent_checkpoint=None,
     record_trace=False,
     lift_timing=None,
     gripper_delay_steps=0,
@@ -153,9 +159,18 @@ def evaluate(
 ):
     if episodes < 1:
         raise ValueError("episodes must be positive")
+    if opponent is not None and opponent not in ("random", "rule"):
+        raise ValueError("Choose random or rule as the fixed opponent")
     if opponent and (name != "tag" or team not in {"predators", "prey"}):
         raise ValueError("opponent requires Tag and --team predators/prey")
-    if team != "all" and not opponent:
+    if opponent_checkpoint is not None and (
+        name != "tag"
+        or team not in {"predators", "prey"}
+        or opponent is not None
+        or checkpoint is None
+    ):
+        raise ValueError("A Tag opponent checkpoint requires two checkpoints and a selected team")
+    if team != "all" and not (opponent or opponent_checkpoint):
         raise ValueError("Selecting a Tag team requires a fixed opponent")
     data = None
     if checkpoint:
@@ -172,6 +187,24 @@ def evaluate(
         if env_kwargs is not None and resolved_env_kwargs(name, env_kwargs) != trained:
             raise ValueError("Evaluation settings do not match checkpoint environment")
         env_kwargs = trained
+    opponent_data = None
+    opponent_hash = None
+    if opponent_checkpoint is not None:
+        opponent_data = torch.load(opponent_checkpoint, map_location="cpu", weights_only=True)
+        opponent_config = opponent_data["config"]
+        if (
+            opponent_config["env"] != "tag"
+            or canonical_algorithm_name(opponent_config["algorithm"]) not in JOINT_TAG_ALGORITHMS
+            or canonical_algorithm_name(data["config"]["algorithm"]) not in JOINT_TAG_ALGORITHMS
+            or opponent_config.get("train_team", "all") != "all"
+            or opponent_config.get("train_opponent") is not None
+            or data["config"].get("train_team", "all") != "all"
+            or data["config"].get("train_opponent") is not None
+            or resolved_env_kwargs("tag", opponent_config.get("env_kwargs")) != env_kwargs
+        ):
+            raise ValueError("Use jointly trained Tag checkpoints with matching environments")
+        validate_training_scope(opponent_config)
+        opponent_hash = hashlib.sha256(Path(opponent_checkpoint).read_bytes()).hexdigest()
     if type(gripper_delay_steps) is not int or gripper_delay_steps < 0:
         raise ValueError("gripper_delay_steps must be a nonnegative integer")
     if lift_timing is not None and (
@@ -190,8 +223,8 @@ def evaluate(
             raise ValueError("Pot mass evaluation is only supported for two_arm_lift")
         settings.pop("pot_mass_range", None)
         settings["pot_mass_scale"] = pot_mass_scale
-    if record_trace and name not in {"two_arm_lift", "two_arm_handover"}:
-        raise ValueError("Task traces are currently supported for the two robotic environments")
+    if record_trace and name not in {"spread", "two_arm_lift", "two_arm_handover"}:
+        raise ValueError("Task traces are supported for Spread and the two robotic environments")
     if not data and policy == SCRIPTED_HANDOVER_POLICY and not settings.get("pose_feedback"):
         raise ValueError("scripted_handover requires pose_feedback in the environment config")
     seed_all(seed)
@@ -199,6 +232,7 @@ def evaluate(
     env = make_env(name, render_mode="rgb_array" if gif else None, **settings)
     rows, frames = [], []
     execution_policy = baseline
+    opponent_policy = None
     benchmark = None
     timing_trial = None
     try:
@@ -219,14 +253,19 @@ def evaluate(
                     "environment_packages": packages,
                     "evaluation_seeds": list(range(seed, seed + episodes)),
                     "deterministic": deterministic,
-                    "opponent": opponent,
+                    "opponent": "checkpoint" if opponent_checkpoint else opponent,
                     "team": team,
+                    **({"opponent_model_sha256": opponent_hash} if opponent_hash else {}),
                     "protocol_code_sha256": _code_hash(registration.benchmark_sources),
                 }
                 if data:
                     execution_policy = make_algorithm(data["config"]["algorithm"]).load_policy(
                         checkpoint, env, obs
                     )
+                if opponent_data is not None:
+                    opponent_policy = make_algorithm(
+                        opponent_data["config"]["algorithm"]
+                    ).load_policy(opponent_checkpoint, env, obs)
                 if lift_timing is not None:
                     timing_trial = LiftTimingTrial(
                         execution_policy, lift_timing, env.horizon, delayed_arm, gripper_delay_steps
@@ -238,6 +277,8 @@ def evaluate(
                 timing_trial.reset()
             elif execution_policy:
                 execution_policy.reset()
+            if opponent_policy:
+                opponent_policy.reset()
             suite = make_metrics(name)
             initial = env.task_snapshot()
             suite.reset(initial)
@@ -253,11 +294,16 @@ def evaluate(
                     actions = execution_policy.act(obs, deterministic=deterministic)
                 else:
                     actions = baseline_actions(env, obs, policy)
-                if opponent:
-                    other = baseline_actions(env, obs, opponent)
+                if opponent_policy or opponent:
+                    other = (
+                        opponent_policy.act(obs, deterministic=deterministic)
+                        if opponent_policy
+                        else baseline_actions(env, obs, opponent)
+                    )
+                    roles = env.policy_metadata["roles"]
                     actions = {
                         agent: actions[agent]
-                        if agent.startswith("adversary_") == (team == "predators")
+                        if roles[agent] == (team == "predators")
                         else other[agent]
                         for agent in env.agents
                     }
@@ -281,7 +327,11 @@ def evaluate(
                 raise ValueError("Metric suite output does not match its registered definitions")
             row = {"seed": seed + ep, "steps": steps, "returns": totals, "metrics": metrics}
             if trace is not None:
-                row["trace"] = {"control_hz": env.metadata["render_fps"], "samples": trace}
+                if name == "spread":
+                    trace = [
+                        {key: value.tolist() for key, value in sample.items()} for sample in trace
+                    ]
+                row["trace"] = {"control_hz": env.metadata.get("render_fps", 10), "samples": trace}
             rows.append(row)
         if gif:
             gif = Path(gif)
@@ -317,10 +367,11 @@ def evaluate(
         "training_conditions": _training_conditions(data["config"], trained) if data else None,
         "model_sha256": hashlib.sha256(Path(checkpoint).read_bytes()).hexdigest() if data else None,
         "checkpoint": str(checkpoint) if checkpoint else None,
+        **({"opponent_checkpoint": str(opponent_checkpoint)} if opponent_checkpoint else {}),
         "benchmark_id": benchmark_id,
         "benchmark": benchmark,
         # 双方同时更换策略，会同时改变对手强度，不允许直接作为算法排行榜。
-        "comparison_allowed": name != "tag" or bool(opponent),
+        "comparison_allowed": name != "tag" or bool(opponent or opponent_checkpoint),
         "episodes": rows,
         "summary": summarize(rows),
         "mean_returns": {a: float(np.mean([r["returns"][a] for r in rows])) for a in totals},

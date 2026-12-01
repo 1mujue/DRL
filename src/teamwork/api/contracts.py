@@ -6,7 +6,11 @@ from dataclasses import asdict, dataclass, field, fields
 
 import torch
 
-from ..algorithms.training import FIXED_OPPONENT_ALGORITHMS, validate_training_scope
+from ..algorithms.training import (
+    FIXED_OPPONENT_ALGORITHMS,
+    JOINT_TAG_ALGORITHMS,
+    validate_training_scope,
+)
 from ..environments.registry import available_environments, make_env
 from ..evaluation.metrics import resolved_env_kwargs
 from .catalog import ALGORITHMS, INTEGER_PARAMETERS, NONNEGATIVE_PARAMETERS
@@ -89,9 +93,13 @@ class TrainingRequest(Request):
             "train_opponent": self.opponent,
         }
         try:
-            validate_training_scope(scope, require_fixed_opponent=True)
+            validate_training_scope(
+                scope, require_fixed_opponent=self.algorithm not in JOINT_TAG_ALGORITHMS
+            )
         except ValueError as exc:
-            unsupported_tag = self.env == "tag" and self.algorithm not in FIXED_OPPONENT_ALGORITHMS
+            unsupported_tag = self.env == "tag" and self.algorithm not in (
+                FIXED_OPPONENT_ALGORITHMS | JOINT_TAG_ALGORITHMS
+            )
             raise invalid("env" if unsupported_tag else "team", str(exc)) from exc
         parameters = json_object(self.parameters, "parameters")
         defaults = ALGORITHMS[self.algorithm]["defaults"]

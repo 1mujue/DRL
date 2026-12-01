@@ -118,6 +118,6 @@ def test_new_algorithm_invalid_parameter_relations_fail_before_training(algorith
 
 
 @pytest.mark.parametrize("algorithm", ["vdn", "mat_dec", "happo", "hasac_discrete"])
-def test_cooperative_algorithms_reject_tag_before_task_creation(algorithm):
+def test_algorithms_reject_fixed_opponent_tag_before_task_creation(algorithm):
     with pytest.raises(AlgorithmAPIError, match="cooperative"):
         TrainingRequest(algorithm, env="tag", team="predators", opponent="rule").config()

@@ -67,14 +67,14 @@ with AlgorithmAPI("runs/backend_algorithms", max_concurrent=1) as api:
 | 字段 | 默认值 | 规则 |
 |---|---|---|
 | `algorithm` | 必填 | `teamwork.api.catalog.ALGORITHMS` 中的算法名，当前为 `ippo`、`iql`、`happo`、`hasac_discrete`、`vdn`、`mat_dec` |
-| `env` | `spread` | 以所选算法的 `catalog()` 条目 `training_environments` 为准。SDK 的 Tag 固定对手训练支持 IPPO 和 IQL。 |
+| `env` | `spread` | 以所选算法的 `catalog()` 条目 `training_environments` 为准。Tag 支持 IPPO、IQL 的固定对手训练，以及 VDN、MAT-Dec 的双阵营训练。 |
 | `steps` | `100000` | 正整数；联合环境交互步数 |
 | `seed` | `0` | 0 至 2³²−1 的整数 |
 | `device` | `cpu` | `cpu` 或本机可用的 `cuda` |
 | `parameters` | `{}` | 所选算法的参数覆盖，允许项与默认值由 catalog 返回 |
 | `env_kwargs` | `{}` | 场景参数覆盖，和公共协议默认设置合并 |
-| `team` | `all` | Tag 必须明确传入 `predators` 或 `prey` |
-| `opponent` | `None` | Tag 必须明确传入 `rule` 或 `random` |
+| `team` | `all` | Tag 固定对手训练传入 `predators` 或 `prey`，双阵营训练使用 `all` |
+| `opponent` | `None` | Tag 固定对手训练传入 `rule` 或 `random`，双阵营训练使用 `None` |
 
 未知字段、未知算法参数、非有限数值、错误的数据类型、不可用设备和无效阵营组合会在创建任务前被拒绝。
 环境参数会通过真实环境构造和 reset 校验。IQL 检查回放容量与 batch、探索率上下界；

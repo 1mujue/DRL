@@ -17,6 +17,7 @@ from torch.distributions import Categorical
 from ...environments.registry import make_env
 from ...evaluation.metrics import resolved_env_kwargs
 from ...experiments.runner import seed_all
+from ..training import learning_teams, validate_training_scope
 from .model import create_model, environment_spec
 
 REFERENCE_COMMIT = "be3ff49c8264d454c1fe2c41582aa2bfc98498c8"
@@ -62,10 +63,7 @@ def resolve_config(config):
     config = deepcopy({**_DEFAULTS, **config})
     if config["algorithm"] != "mat_dec":
         raise ValueError("Algorithm configuration does not match MAT-Dec")
-    if config["env"] == "tag":
-        raise ValueError("MAT-Dec currently supports cooperative teams; Tag is unsupported")
-    if config.get("train_team", "all") != "all" or config.get("train_opponent") is not None:
-        raise ValueError("MAT-Dec requires the full cooperative team without an opponent")
+    validate_training_scope(config)
     for key in (
         "total_steps",
         "embedding_dim",
@@ -265,9 +263,18 @@ def train(config, out):
 
 def _train(config, out, device, env):
     observations, _ = env.reset(seed=config["seed"])
-    model = create_model(env, observations, config, device)
-    names = model.names
-    optimizer = torch.optim.Adam(model.parameters(), lr=config["lr"])
+    names = tuple(env.possible_agents)
+    teams = learning_teams(env, config)
+    models = {
+        team: create_model(env, observations, config, device, agents=members)
+        for team, members in teams.items()
+    }
+    optimizers = {
+        team: torch.optim.Adam(model.parameters(), lr=config["lr"])
+        for team, model in models.items()
+    }
+    team_updates = dict.fromkeys(teams, 0)
+    is_tag = config["env"] == "tag"
     for index, agent in enumerate(names):
         env.action_space(agent).seed(config["seed"] + index)
     out.mkdir(parents=True, exist_ok=False)
@@ -285,42 +292,54 @@ def _train(config, out, device, env):
     ):
         episode_writer = csv.DictWriter(episode_file, fieldnames=["episode", "steps", *names])
         episode_writer.writeheader()
-        update_writer = csv.DictWriter(update_file, fieldnames=_UPDATE_FIELDS)
+        update_fields = [*_UPDATE_FIELDS, "team"] if is_tag else _UPDATE_FIELDS
+        update_writer = csv.DictWriter(update_file, fieldnames=update_fields)
         update_writer.writeheader()
         while steps < config["total_steps"]:
             horizon = min(config["rollout_steps"], config["total_steps"] - steps)
             observation_buffer = {agent: [] for agent in names}
             storage = {
-                key: []
-                for key in (
-                    "actions",
-                    "log_probs",
-                    "values",
-                    "next_values",
-                    "rewards",
-                    "terminated",
-                    "episode_end",
-                )
+                team: {
+                    key: []
+                    for key in (
+                        "actions",
+                        "log_probs",
+                        "values",
+                        "next_values",
+                        "rewards",
+                        "terminated",
+                        "episode_end",
+                    )
+                }
+                for team in teams
             }
-            model.eval()
+            for model in models.values():
+                model.eval()
             for _ in range(horizon):
                 local = _local_tensors(observations, names, device)
+                actions, team_values = {}, {}
                 with torch.no_grad():
-                    values = model.values(local)
-                    distributions = [
-                        Categorical(logits=model.local_logits(agent, local[agent]))
-                        for agent in names
-                    ]
-                    action_tensor = torch.stack(
-                        [distribution.sample() for distribution in distributions]
-                    )
-                    log_probs = torch.stack(
-                        [
-                            distribution.log_prob(action_tensor[index])
-                            for index, distribution in enumerate(distributions)
+                    for team, model in models.items():
+                        team_values[team] = model.values(local)
+                        distributions = [
+                            Categorical(logits=model.local_logits(agent, local[agent]))
+                            for agent in model.names
                         ]
-                    )
-                actions = {agent: int(action_tensor[index]) for index, agent in enumerate(names)}
+                        sampled = torch.stack(
+                            [distribution.sample() for distribution in distributions]
+                        )
+                        storage[team]["actions"].append(sampled)
+                        storage[team]["log_probs"].append(
+                            torch.stack(
+                                [
+                                    distribution.log_prob(action)
+                                    for distribution, action in zip(
+                                        distributions, sampled, strict=True
+                                    )
+                                ]
+                            )
+                        )
+                        actions.update(zip(model.names, sampled.tolist(), strict=True))
                 next_observations, rewards, terminated, truncated, _ = env.step(actions)
                 endings = [terminated[agent] or truncated[agent] for agent in names]
                 end = all(endings)
@@ -331,31 +350,30 @@ def _train(config, out, device, env):
                         "MAT-Dec requires final observations, including at time limits"
                     )
                 terminal = end and any(terminated[agent] for agent in names)
-                with torch.no_grad():
-                    next_values = (
-                        torch.zeros_like(values)
-                        if terminal
-                        else model.values(_local_tensors(next_observations, names, device))
-                    )
-                individual_rewards = [float(rewards[agent]) for agent in names]
-                team_reward = float(
-                    np.mean(individual_rewards)
-                    if config["team_reward"] == "mean"
-                    else np.sum(individual_rewards)
-                )
+                next_local = {} if terminal else _local_tensors(next_observations, names, device)
                 for agent in names:
                     observation_buffer[agent].append(local[agent])
                     episode_returns[agent] += float(rewards[agent])
-                for key, value in (
-                    ("actions", action_tensor),
-                    ("log_probs", log_probs),
-                    ("values", values),
-                    ("next_values", next_values),
-                    ("rewards", team_reward),
-                    ("terminated", float(terminal)),
-                    ("episode_end", float(end)),
-                ):
-                    storage[key].append(value)
+                for team, model in models.items():
+                    values = team_values[team]
+                    with torch.no_grad():
+                        next_values = (
+                            torch.zeros_like(values) if terminal else model.values(next_local)
+                        )
+                    rewards_in_team = [float(rewards[agent]) for agent in model.names]
+                    team_reward = float(
+                        np.mean(rewards_in_team)
+                        if config["team_reward"] == "mean"
+                        else np.sum(rewards_in_team)
+                    )
+                    for key, value in (
+                        ("values", values),
+                        ("next_values", next_values),
+                        ("rewards", team_reward),
+                        ("terminated", float(terminal)),
+                        ("episode_end", float(end)),
+                    ):
+                        storage[team][key].append(value)
                 observations = next_observations
                 steps += 1
                 if end:
@@ -368,22 +386,25 @@ def _train(config, out, device, env):
                     episode_seed += 1
                     if steps < config["total_steps"]:
                         observations, _ = env.reset(seed=episode_seed)
-            batch = {
-                key: torch.stack(values)
-                if isinstance(values[0], torch.Tensor)
-                else torch.tensor(values, dtype=torch.float32, device=device)
-                for key, values in storage.items()
-            }
-            batch["rewards"] = batch["rewards"][:, None].expand(-1, len(names))
-            joint_observations = {
-                agent: torch.stack(values) for agent, values in observation_buffer.items()
-            }
             rollouts += 1
-            for stats in _optimize(model, optimizer, joint_observations, batch, config):
-                updates += 1
-                update_writer.writerow(
-                    {"steps": steps, "rollout": rollouts, "update": updates, **stats}
-                )
+            for team, model in models.items():
+                batch = {
+                    key: torch.stack(values)
+                    if isinstance(values[0], torch.Tensor)
+                    else torch.tensor(values, dtype=torch.float32, device=device)
+                    for key, values in storage[team].items()
+                }
+                batch["rewards"] = batch["rewards"][:, None].expand(-1, len(model.names))
+                joint_observations = {
+                    agent: torch.stack(observation_buffer[agent]) for agent in model.names
+                }
+                for stats in _optimize(model, optimizers[team], joint_observations, batch, config):
+                    updates += 1
+                    team_updates[team] += 1
+                    row = {"steps": steps, "rollout": rollouts, "update": updates, **stats}
+                    if is_tag:
+                        row["team"] = team
+                    update_writer.writerow(row)
             update_file.flush()
             print(
                 f"steps={steps} algorithm=mat_dec episodes={episodes} rollouts={rollouts} "
@@ -397,6 +418,7 @@ def _train(config, out, device, env):
         "updates": updates,
         "team_reward": config["team_reward"],
         "last_update": stats,
+        **({"team_updates": team_updates} if is_tag else {}),
     }
     (out / "mat_dec_training.json").write_text(json.dumps(summary, indent=2), encoding="utf-8")
     torch.save(
@@ -405,8 +427,17 @@ def _train(config, out, device, env):
             "steps": steps,
             "updates": updates,
             "rollouts": rollouts,
-            "spec": model.spec,
-            "model": model.state_dict(),
+            **(
+                {
+                    "teams": {
+                        team: {"spec": model.spec, "model": model.state_dict()}
+                        for team, model in models.items()
+                    },
+                    "team_updates": team_updates,
+                }
+                if is_tag
+                else {"spec": models["all"].spec, "model": models["all"].state_dict()}
+            ),
         },
         out / "model.pt",
     )
@@ -416,8 +447,18 @@ def _train(config, out, device, env):
 def load_checkpoint(checkpoint, env, observations):
     data = torch.load(checkpoint, map_location="cpu", weights_only=True)
     config = resolve_config(data["config"])
-    if environment_spec(env, observations) != data["spec"]:
-        raise ValueError("MAT-Dec checkpoint spaces or agent order do not match the environment")
-    model = create_model(env, observations, config)
-    model.load_state_dict(data["model"])
-    return model.eval(), data
+    teams = learning_teams(env, config)
+    records = data["teams"] if config["env"] == "tag" else {"all": data}
+    if set(teams) != set(records):
+        raise ValueError("MAT-Dec checkpoint teams do not match the environment")
+    models = {}
+    for team, members in teams.items():
+        record = records[team]
+        if environment_spec(env, observations, members) != record["spec"]:
+            raise ValueError(
+                "MAT-Dec checkpoint spaces or agent order do not match the environment"
+            )
+        model = create_model(env, observations, config, agents=members)
+        model.load_state_dict(record["model"])
+        models[team] = model.eval()
+    return (models if config["env"] == "tag" else models["all"]), data

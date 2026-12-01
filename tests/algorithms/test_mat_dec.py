@@ -232,7 +232,7 @@ def test_mat_dec_trains_updates_saves_loads_and_reproduces(tmp_path, monkeypatch
 @pytest.mark.parametrize(
     "override",
     [
-        {"env": "tag"},
+        {"env": "tag", "train_team": "predators", "train_opponent": "rule"},
         {"total_steps": 0},
         {"num_heads": 3},
         {"rollout_steps": 0},

@@ -35,10 +35,16 @@ def _actor(observation_size, actions, width):
     )
 
 
-def environment_spec(env, observations):
+def environment_spec(env, observations, agents=None):
     """Read spaces and local observations only; never read hidden state."""
-    names = list(env.possible_agents)
-    if not names or len(set(names)) != len(names) or set(env.agents) != set(names):
+    population = set(env.possible_agents)
+    names = list(env.possible_agents if agents is None else agents)
+    if (
+        not names
+        or len(set(names)) != len(names)
+        or not set(names).issubset(population)
+        or set(env.agents) != population
+    ):
         raise ValueError("MAT-Dec requires a fixed, nonempty agent population")
     sizes, actions = [], []
     for agent in names:
@@ -146,9 +152,9 @@ class MATDecModel(nn.Module):
         return torch.stack(log_probs, dim=-1), torch.stack(entropies, dim=-1)
 
 
-def create_model(env, observations, config, device="cpu"):
+def create_model(env, observations, config, device="cpu", *, agents=None):
     return MATDecModel(
-        environment_spec(env, observations),
+        environment_spec(env, observations, agents),
         embedding_dim=config.get("embedding_dim", 64),
         num_heads=config.get("num_heads", 1),
         num_blocks=config.get("num_blocks", 1),

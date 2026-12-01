@@ -16,7 +16,7 @@ loss = SmoothL1(Q_tot, y)
 
 整个联合 transition 存入同一回放池，batch 中各 agent 的数据始终来自同一时间步。联合 loss 一次反向传播到所有 utility 网络，使用 Adam 与范数 10 的梯度裁剪；目标网络按联合环境步数周期同步。纯超时截断保留最后观测并估计后续价值，真正任务终止则不再 bootstrap。
 
-训练使用线性退火的 epsilon-greedy 探索；默认从 1.0 在 5 万步降到 0.05。评估默认各 agent 独立取局部 Q 的最大值；`Policy.act(..., deterministic=False)` 使用固定 0.05 的 epsilon-greedy。策略不读取其他 agent 的观测、`env.state()` 或 `task_snapshot()`。这是一版前馈 VDN，没有循环网络、Double DQN 或完整续训支持。
+训练使用线性退火的 epsilon-greedy 探索；默认从 1.0 在 5 万步降到 0.05。评估默认各 agent 独立取局部 Q 的最大值；`Policy.act(..., deterministic=False)` 使用固定 0.05 的 epsilon-greedy。策略不读取其他 agent 的观测、`env.state()` 或 `task_snapshot()`。这版 VDN 使用前馈网络。完整 YAML 可设置 `double_q: true`，用在线网络选动作、目标网络计算该动作的 Q 值，也可设置 `n_step` 累积多步折扣回报。默认沿用单步 TD 和原有估值方式。
 
 ## 训练与评估
 
@@ -68,7 +68,7 @@ with AlgorithmAPI("runs/vdn_sdk") as api:
     evaluation = api.evaluate(record["run_id"], {"episodes": 5})
 ```
 
-`api.submit_training(...)` 提交后台任务后，可用 `api.status(run_id)` 查询进度；VDN 按 `log_frequency` 和最终步数输出进度。SDK 的 `parameters` 接受目录中列出的数值超参数；`team_reward` 等字符串选项使用算法默认值，需要调整时使用上面的完整配置调用。
+`api.submit_training(...)` 提交后台任务后，可用 `api.status(run_id)` 查询进度；VDN 按 `log_frequency` 和最终步数输出进度。SDK 的 `parameters` 接受目录中列出的数值超参数；`team_reward` 等字符串选项使用算法默认值，需要调整时使用上面的完整配置调用。SDK 可调整整数 `n_step`，布尔开关 `double_q` 通过完整 YAML 设置。
 
 完整配置的种子范围为 `0` 到 `2**32 - 1`，设备支持 `cpu` 或本机可用的 `cuda`／`cuda:N`，数值超参数不接受布尔值或数字字符串。`Policy.act` 会拒绝非有限值和维度不匹配的局部观测。
 
@@ -80,7 +80,7 @@ with AlgorithmAPI("runs/vdn_sdk") as api:
 
 Spread 默认奖励包含个体碰撞项；LBF/RWARE 也可能使用个体奖励，不能直接假定它们天然共享奖励。VDN 在这里通过明确的聚合构造合作目标。正式和其他算法比较前，必须先由全组统一训练奖励约定；公共 `compare` 会检查当前评估结果中的奖励聚合与缩放。
 
-支持现有 Spread、LBF、RWARE 的固定 agent、向量观测、离散动作模式。Tag 含有敌我双方，当前 VDN 会拒绝，不能把双方合成一个共享奖励团队。自定义合作环境需提供每个 agent 的最终观测，并让所有 agent 同时结束回合。当前 LBF/RWARE 公共适配器尚不支持生成 GIF，行为动画请使用 Spread。
+支持现有 Spread、LBF、RWARE 的固定 agent、向量观测、离散动作模式。Tag 在同一场环境交互中训练追捕方和逃避方，双方分别维护经验回放、目标网络和优化器。每个阵营只聚合本方的奖励。自定义合作环境需提供每个 agent 的最终观测，并让所有 agent 同时结束回合。当前 LBF/RWARE 公共适配器尚不支持生成 GIF，行为动画请使用 Spread。
 
 ### 输出与检查
 
