@@ -73,7 +73,7 @@ class AttentionCritic(nn.Module):
         )
 
     def forward(self, obs_dict, act_dict, names):
-        B = list(obs_dict.values())[0].shape[0]
+        B = next(iter(obs_dict.values())).shape[0]
         N = len(names)
         
         # 编码每个 Agent 的特征
@@ -188,9 +188,9 @@ def train(config, out):
         env.action_space(a).seed(config["seed"] + i)
 
     # ---- 动态获取异构维度 ----
-    obs_dims = {a: int(len(obs[a])) for a in names}
+    obs_dims = {a: len(obs[a]) for a in names}
     n_acts = {a: int(env.action_space(a).n) for a in names}
-    n_agents = len(names)
+    #n_agents = len(names)
 
     actor_hidden = int(config.get("actor_hidden", 64))
     critic_hidden = int(config.get("critic_hidden", 128))
