@@ -1,0 +1,33 @@
+# HASAC 的 LBF「优化后」配置：仅把 updates_per_episode 从 1 提到 5。
+# 依据：spread 上同样的改动使覆盖率 4.22% -> 5.78%、距离 -13%、回报 +16%（runs/spread3_*）。
+# 原 lbf.yaml 保留为「优化前」对照。
+algorithm: hasac_discrete
+env: lbf
+env_kwargs:
+  sight: 8
+seed: 0
+device: cpu
+total_steps: 100000
+reward_aggregation: mean
+gamma: 0.99
+checkpoint_interval: 10000
+
+policy_family: categorical
+actor_order:
+hidden_size: 64
+hidden_layers: 2
+feature_normalization: true
+actor_output_gain: 0.01
+actor_lr: 0.0003
+critic_lr: 0.0003
+alpha_lr: 0.0003
+alpha_start: 0.2
+learn_alpha: true
+target_entropy_scale: 0.98
+tau: 0.005
+max_grad_norm: 10.0
+
+replay_capacity: 256
+batch_size: 16
+learning_starts_episodes: 16
+updates_per_episode: 5

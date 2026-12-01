@@ -1,0 +1,22 @@
+# HAPPO / 离散 HASAC 的三人 Spread 基准（3 agent、3 目标）。
+# 除算法清单外与 configs/experiments/spread.yaml 完全一致：同场景参数、同 50 万步预算、
+# 同训练种子 0-2、同评估种子 50000-50099、同指标，因此两者结果可进同一张对比表。
+# 独立成文件而不并入公共基准，是为了不改动其他人默认跑的那 4 个算法。
+env_kwargs:
+  N: 3
+  local_ratio: 0.5
+  max_cycles: 50
+total_steps: 500000
+training_seeds: [0, 1, 2]
+evaluation:
+  seed: 50000
+  episodes: 100
+metrics:
+  - final_coverage
+  - final_mean_landmark_distance
+  - success
+algorithms:
+  happo: ../algorithms/happo/spread.yaml
+  # preset 内的 algorithm 字段必须是 hasac_discrete，脚本会逐项校验。
+  # spread_dense.yaml 是阶段 1 验证过的「优化后」配置（updates_per_episode=5）。
+  hasac_discrete: ../algorithms/hasac/spread_dense.yaml

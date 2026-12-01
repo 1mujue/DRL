@@ -1,0 +1,23 @@
+# HAPPO / 离散 HASAC 的六人版 Spread（6 agent、6 目标）。
+# 与 spread_happo_hasac.yaml 只差 N=6：预算、种子、评估回合、指标全部沿用三人基准，
+# 以便直接对照「同一算法在 3 人与 6 人团队下」的表现差异。
+# 注意 N=6 时观测维度 18 -> 36、状态 54 -> 216，旧检查点不兼容。
+env_kwargs:
+  N: 6
+  local_ratio: 0.5
+  max_cycles: 50
+total_steps: 500000
+training_seeds: [0, 1, 2]
+evaluation:
+  seed: 50000
+  episodes: 100
+metrics:
+  - final_coverage
+  - final_mean_landmark_distance
+  - success
+algorithms:
+  happo: ../algorithms/happo/spread.yaml
+  # 六人版用原始预设（updates_per_episode=1），不用 spread_dense：
+  # 阶段 2（runs/_phase2 的 C1）已证明密度×5 在 N=6 上无改善，
+  # 而 N=6 + up=5 实测 22.9 ms/步，跑 50 万步需 190 分钟/种子，代价不成比例。
+  hasac_discrete: ../algorithms/hasac/spread.yaml
