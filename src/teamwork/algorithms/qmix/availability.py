@@ -21,3 +21,11 @@ def lbf_action_availability(config, env, spec):
         return available
 
     return available_actions
+
+
+def value_decomposition_availability(config, env, spec):
+    if config.get("rware_task_mask", False):
+        if getattr(env, "family", None) != "rware":
+            raise ValueError("rware_task_mask requires the RWARE environment adapter")
+        return env.task_action_availability
+    return lbf_action_availability(config, env, spec)

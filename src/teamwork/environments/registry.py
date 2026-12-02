@@ -67,6 +67,7 @@ register_environment(
         "environments/adapters/mpe.py",
         "algorithms/baselines/mpe.py",
         "environments/spread/environment.py",
+        "environments/spread/landmark_control.py",
         "algorithms/baselines/spread/policy.py",
     ),
 )

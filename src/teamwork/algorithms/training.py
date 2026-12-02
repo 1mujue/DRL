@@ -4,6 +4,7 @@ from .baselines import baseline_actions
 from .names import CENTRALIZED_PPO, canonical_algorithm_name
 
 FIXED_OPPONENT_ALGORITHMS = frozenset({"ippo", "iql", CENTRALIZED_PPO})
+TAG_TEAM_Q_ALGORITHMS = frozenset({"qtran", "qplex"})
 
 
 def validate_training_scope(config, *, require_fixed_opponent=False):
@@ -19,11 +20,14 @@ def validate_training_scope(config, *, require_fixed_opponent=False):
         return
 
     algorithm = canonical_algorithm_name(config["algorithm"])
-    if algorithm not in FIXED_OPPONENT_ALGORITHMS:
+    team_q = algorithm in TAG_TEAM_Q_ALGORITHMS and config.get("tag_self_play") is True
+    if algorithm not in FIXED_OPPONENT_ALGORITHMS and not team_q:
         raise ValueError(
             f"{algorithm} does not support fixed-opponent Tag training. "
             "Choose a cooperative environment or a supported algorithm."
         )
+    if team_q and opponent != "rule":
+        raise ValueError("Team Q fixed-opponent Tag training requires train_opponent rule")
     if team not in ("predators", "prey") or opponent not in ("rule", "random"):
         raise ValueError(
             "Fixed-opponent training requires Tag, train_team predators/prey "

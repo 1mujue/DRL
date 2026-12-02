@@ -94,6 +94,7 @@ class QPLEXLearner(ValueDecompositionLearner):
                 batch["rewards"], batch["terminated"], next_total, self.config["gamma"]
             )
         loss = masked_td_loss(total, targets, batch["filled"])
+        loss = self.add_spread_counterfactual_loss(loss, values[:, :-1], batch)
         if self.successful_action_loss_weight:
             imitation_loss = successful_action_loss(values[:, :-1], actions, current_mask, batch)
             return self.optimize(

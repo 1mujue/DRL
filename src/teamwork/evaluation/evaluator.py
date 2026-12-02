@@ -126,6 +126,27 @@ def _algorithm_variant(config):
         "positive_replay_capacity": config.get("positive_replay_capacity", 0),
         "positive_replay_samples": config.get("positive_replay_samples", 0),
     }
+    for key in (
+        "task_progress_weight", "task_demo_every", "task_demo_weight", "task_demo_updates",
+        "spread_goal_input", "spread_corrective_demo",
+        "spread_coordination_features", "spread_coverage_bonus", "spread_shared_landmark_scores",
+        "spread_goal_diversity_bonus", "spread_exploration_hold", "spread_counterfactual_weight",
+        "rware_task_mask", "rware_correction_every", "rware_demo_noop_weight", "rware_navigation_features",
+    ):
+        if config.get(key):
+            variant[key] = config[key]
+    if config.get("tag_self_play"):
+        variant["tag_self_play"] = config.get("train_team", "all") == "all"
+        variant["tag_progress_weight"] = config.get("tag_progress_weight", 0.0)
+        variant["tag_prey_boundary_guard"] = config.get("tag_prey_boundary_guard", False)
+        if config.get("tag_rule_predator_probability"):
+            variant["tag_rule_predator_probability"] = config["tag_rule_predator_probability"]
+        for key in (
+            "tag_prey_guard_mode", "tag_prey_safety_weight", "tag_prey_coach_weight",
+            "tag_predator_coach_weight", "tag_prey_demo_every", "tag_coach_updates", "tag_coach_symmetry",
+        ):
+            if config.get(key):
+                variant[key] = config[key]
     if algorithm == "qplex":
         variant["gradient_mode"] = config.get("gradient_mode", "dueling")
         variant["lbf_demo_every"] = config.get("lbf_demo_every", 0)
