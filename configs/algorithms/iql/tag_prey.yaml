@@ -1,0 +1,29 @@
+# DQN-based IQL 优化配置：Tag 逃避者专训（迎战规则追捕者，20 万联合步）
+algorithm: iql
+env: tag
+env_kwargs:
+  num_good: 1
+  num_adversaries: 3
+  num_obstacles: 2
+  max_cycles: 50
+train_team: prey
+train_opponent: rule
+seed: 0
+device: cpu
+total_steps: 200000
+hidden_size: 64
+lr: 0.0005
+gamma: 0.99
+buffer_size: 30000
+batch_size: 64
+learning_starts: 1000
+train_interval: 4
+target_update_interval: 200
+max_grad_norm: 10.0
+epsilon_start: 1.0
+epsilon_end: 0.02
+epsilon_decay_steps: 50000
+eval_epsilon: 0.02
+double_q: true
+dueling: true
+polyak_tau: 0.005

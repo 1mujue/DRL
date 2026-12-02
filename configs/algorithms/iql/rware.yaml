@@ -1,0 +1,29 @@
+# DQN-based IQL 优化配置：RWARE 机器人仓储（20 万联合步，无掩码纯 RL：计数探索 + 10步TD + 正样本回放）
+algorithm: iql
+env: rware
+env_kwargs:
+  id: rware-tiny-2ag-v2
+seed: 0
+device: cpu
+total_steps: 200000
+hidden_size: 128
+lr: 0.0005
+gamma: 0.995
+buffer_size: 80000
+batch_size: 64
+learning_starts: 1000
+train_interval: 4
+target_update_interval: 250
+max_grad_norm: 10.0
+epsilon_start: 1.0
+epsilon_end: 0.05
+epsilon_decay_steps: 60000
+eval_epsilon: 0.05
+share_policy: true
+layer_norm: true
+double_q: true
+dueling: true
+n_step: 10
+positive_replay_fraction: 0.4
+intrinsic_reward_coef: 0.005
+local_action_mask: false
