@@ -1,0 +1,26 @@
+# IPPO 优化配置：RWARE 机器人仓储（20 万联合步，纯物理动作掩码 + 自模仿回放 + 计数探索）
+algorithm: ippo
+env: rware
+env_kwargs:
+  id: rware-tiny-2ag-v2
+seed: 0
+device: cpu
+total_steps: 200000
+hidden_size: 128
+rollout_steps: 500
+batch_size: 128
+epochs: 4
+lr: 0.0005
+gamma: 0.995
+gae_lambda: 0.98
+clip: 0.2
+entropy_coef: 0.02
+share_policy: true
+obs_norm: true
+value_norm: true
+orthogonal_init: true
+lr_decay: true
+sil_coef: 1.0
+sil_updates: 16
+intrinsic_reward_coef: 0.002
+local_action_mask: true

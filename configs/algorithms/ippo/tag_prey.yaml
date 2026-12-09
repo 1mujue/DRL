@@ -1,0 +1,27 @@
+# IPPO 优化配置：Tag 逃避者专训（迎战规则追捕者，20 万联合步）
+algorithm: ippo
+env: tag
+env_kwargs:
+  num_good: 1
+  num_adversaries: 3
+  num_obstacles: 2
+  max_cycles: 50
+train_team: prey
+train_opponent: rule
+seed: 0
+device: cpu
+total_steps: 200000
+hidden_size: 128
+rollout_steps: 256
+batch_size: 64
+epochs: 8
+lr: 0.0005
+gamma: 0.99
+gae_lambda: 0.95
+clip: 0.2
+entropy_coef: 0.005
+obs_norm: true
+value_norm: true
+orthogonal_init: true
+lr_decay: true
+huber_value_loss: true

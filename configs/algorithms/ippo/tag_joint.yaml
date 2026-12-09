@@ -1,0 +1,28 @@
+# IPPO 优化配置：Tag 追逃双方同时参训（20 万联合步，历史自博弈快照池 + 价值归一化）
+algorithm: ippo
+env: tag
+env_kwargs:
+  num_good: 1
+  num_adversaries: 3
+  num_obstacles: 2
+  max_cycles: 50
+train_team: all
+seed: 0
+device: cpu
+total_steps: 200000
+hidden_size: 128
+rollout_steps: 512
+batch_size: 128
+epochs: 4
+lr: 0.0005
+gamma: 0.99
+gae_lambda: 0.95
+clip: 0.2
+entropy_coef: 0.01
+share_policy: true
+obs_norm: false
+value_norm: true
+orthogonal_init: true
+lr_decay: true
+huber_value_loss: true
+self_play_history_prob: 0.35
