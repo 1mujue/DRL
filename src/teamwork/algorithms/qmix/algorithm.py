@@ -10,8 +10,39 @@ from torch.nn import functional as F
 
 from ...environments.base import EnvironmentSpec
 from ..base import Algorithm, Policy
-from .availability import lbf_action_availability
+from .availability import value_decomposition_availability
 from .networks import LocalQController, pack_observations
+
+COOPERATIVE_FORMAT = "teamwork.qmix.v1"
+TAG_FORMAT = "teamwork.qmix.tag.v1"
+TAG_TEAM_SIZES = {"predators": 3, "prey": 1}
+
+
+def subset_spec(spec, agents):
+    indices = [spec.agents.index(agent) for agent in agents]
+    return EnvironmentSpec(
+        tuple(agents),
+        tuple(spec.observation_sizes[i] for i in indices),
+        tuple(spec.action_counts[i] for i in indices),
+        spec.state_size,
+    )
+
+
+def saved_spec(data):
+    try:
+        saved = data["spec"]
+        return EnvironmentSpec(
+            tuple(saved["agents"]),
+            tuple(saved["observation_sizes"]),
+            tuple(saved["action_counts"]),
+            saved["state_size"],
+        )
+    except (KeyError, TypeError) as error:
+        raise ValueError("Invalid QMIX checkpoint EnvironmentSpec") from error
+
+
+def select_observations(observations, spec):
+    return {agent: observations[agent] for agent in spec.agents}
 
 
 def resolve_device(device):
@@ -94,13 +125,45 @@ class QMIXPolicy(Policy):
                         else np.flatnonzero(available_actions[index])
                     )
                     actions[index] = (
-                        rng.choice(choices) if exploratory_actions is None else exploratory_actions[index]
+                        rng.choice(choices)
+                        if exploratory_actions is None
+                        else exploratory_actions[index]
                     )
         action_tensor = torch.as_tensor(actions, device=self.hidden.device)
         self.previous_actions = (
             F.one_hot(action_tensor, self.controller.max_actions).to(self.hidden.dtype).unsqueeze(0)
         )
         return dict(zip(self.controller.spec.agents, map(int, actions)))
+
+
+class QMIXTagPolicy(Policy):
+    """One local controller per opposing team, with independent recurrent state."""
+
+    def __init__(self, spec, policies):
+        self.spec = spec
+        self.policies = policies
+
+    def reset(self):
+        for policy in self.policies.values():
+            policy.reset()
+
+    def act(self, observations, deterministic=True):
+        if set(observations) != set(self.spec.agents):
+            raise ValueError("QMIX requires the saved fixed agent population")
+        actions = {}
+        for policy in self.policies.values():
+            local = select_observations(observations, policy.controller.spec)
+            actions.update(policy.act(local, deterministic=deterministic))
+        return actions
+
+
+def load_local_policy(spec, data, config, device, *, action_availability=None):
+    controller = LocalQController(spec, config).to(device)
+    controller.load_state_dict(data["controller"])
+    controller.eval()
+    return QMIXPolicy(
+        controller, config["evaluation_epsilon"], action_availability=action_availability
+    )
 
 
 class QMIXAlgorithm(Algorithm):
@@ -115,29 +178,45 @@ class QMIXAlgorithm(Algorithm):
         data = torch.load(checkpoint, map_location="cpu", weights_only=True)
         if (
             not isinstance(data, dict)
-            or data.get("format") != "teamwork.qmix.v1"
+            or data.get("format") not in {COOPERATIVE_FORMAT, TAG_FORMAT}
             or data.get("config", {}).get("algorithm") != "qmix"
         ):
             raise ValueError("Unsupported QMIX checkpoint format or algorithm")
-        try:
-            saved = data["spec"]
-            spec = EnvironmentSpec(
-                tuple(saved["agents"]),
-                tuple(saved["observation_sizes"]),
-                tuple(saved["action_counts"]),
-                saved["state_size"],
-            )
-        except (KeyError, TypeError) as error:
-            raise ValueError("Invalid QMIX checkpoint EnvironmentSpec") from error
+        spec = saved_spec(data)
         if env is not None and asdict(spec) != asdict(env.describe()):
             raise ValueError("QMIX checkpoint EnvironmentSpec does not match the environment")
         if observations is not None:
             pack_observations(observations, spec)
-        controller = LocalQController(spec, data["config"]).to(device)
-        controller.load_state_dict(data["controller"])
-        controller.eval()
-        return QMIXPolicy(
-            controller,
-            data["config"]["evaluation_epsilon"],
-            action_availability=lbf_action_availability(data["config"], env, spec),
+        config = data["config"]
+        if data["format"] == COOPERATIVE_FORMAT:
+            return load_local_policy(
+                spec,
+                data,
+                config,
+                device,
+                action_availability=value_decomposition_availability(config, env, spec),
+            )
+        teams = data.get("teams", {})
+        if set(teams) != set(TAG_TEAM_SIZES):
+            raise ValueError("QMIX Tag checkpoint must contain both opposing teams")
+        team_specs = {team: saved_spec(record) for team, record in teams.items()}
+        all_agents = [agent for team_spec in team_specs.values() for agent in team_spec.agents]
+        if sorted(all_agents) != sorted(spec.agents):
+            raise ValueError("QMIX Tag checkpoint teams must partition the full agent population")
+        for team, team_spec in team_specs.items():
+            if len(team_spec.agents) != TAG_TEAM_SIZES[team] or team_spec != subset_spec(
+                spec, team_spec.agents
+            ):
+                raise ValueError(f"Invalid QMIX Tag {team} EnvironmentSpec")
+        if env is not None:
+            from ..value_decomposition.tag import team_specs as environment_team_specs
+
+            if team_specs != environment_team_specs(env):
+                raise ValueError("QMIX Tag checkpoint team spaces do not match the environment")
+        return QMIXTagPolicy(
+            spec,
+            {
+                team: load_local_policy(team_specs[team], record, config, device)
+                for team, record in teams.items()
+            },
         )

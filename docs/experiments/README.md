@@ -60,6 +60,13 @@ python scripts/run_qtran_qplex_benchmark.py --out runs/four-scenes-500k --worker
 
 若批次退出后有未完成的任务，用同一个输出目录加 `--resume` 再运行。已完成的模型和评估会复用，未生成最终权重的训练会留存原日志并从头跑。训练完成后，逐种子指标在 `per-seed.csv`，种子均值和标准差在 `summary.csv`。
 
+## MAPPO 与 QMIX 的 Spread 正式实验
+
+- 使用 [MAPPO Spread 配置](../../configs/algorithms/mappo/spread.yaml) 和 [QMIX Spread 配置](../../configs/algorithms/qmix/spread.yaml)。两者固定 3 个智能体、3 个目标、单回合最多 50 步、`local_ratio: 0.5`，训练采用团队平均奖励 `reward_aggregation: mean`。
+- 每个算法、每个训练种子的预算为 **500,000 个联合交互步**。三名智能体提交一组动作并调用一次环境 `step` 计一步。正式训练使用 YAML 里的 `total_steps`，旧 10 万步实验与新预算分别汇总。
+- 按 [README 快速开始](../guides/DEVELOPMENT.md#mappo-与-qmix-快速开始) 使用同一套 CLI。正式训练去掉短程 `--steps` 覆盖，用 `--seed` 指定训练种子 0–4，输出目录按算法和种子区分。评估各自的 `model.pt` 时统一使用 `--episodes 100 --seed 10000`，再把同一预算下所有训练种子的评估 JSON 交给 `compare`。
+- 六人 Spread、Tag、LBF 和 RWARE 的实测结果及优化对比见 [MAPPO 与 QMIX 实验结果](../algorithms/MAPPO_QMIX.md)。
+
 ## Spread 统一基准
 
 [共享配置](../../configs/experiments/spread.yaml) 固定训练预算、种子、评估回合和场景参数。从仓库根目录运行：

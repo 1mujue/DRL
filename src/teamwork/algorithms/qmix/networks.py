@@ -68,7 +68,9 @@ class LocalQController(nn.Module):
         if self.rware_layout is not None:
             from ..value_decomposition.rware.navigation import delivery_distances
 
-            self.register_buffer("delivery_costs", delivery_distances(self.rware_layout), persistent=False)
+            self.register_buffer(
+                "delivery_costs", delivery_distances(self.rware_layout), persistent=False
+            )
             width += self.max_actions
         self.input_layer = nn.Linear(width, self.hidden_size)
         self.core = (
@@ -95,13 +97,14 @@ class LocalQController(nn.Module):
         if self.use_last_action:
             parts.append(previous_actions.unsqueeze(-1))
         if self.use_agent_id:
-            parts.append(self.agent_ids[None, :, None, :].expand(observations.shape[0], -1, count, -1))
+            parts.append(
+                self.agent_ids[None, :, None, :].expand(observations.shape[0], -1, count, -1)
+            )
         embedded = F.relu(self.core(F.relu(self.input_layer(torch.cat(parts, dim=-1)))))
         return self.output_layer(embedded).squeeze(-1), embedded.mean(dim=-2)
 
-    def forward(self, observations, previous_actions, hidden):
-        if self.spread_shared_landmark_scores:
-            return self.score_landmarks(observations, previous_actions)
+    def encode_observations(self, observations, previous_actions):
+        """Project local observations in one batch, preserving leading dimensions."""
         parts = [observations[..., :4] if self.spread_goal_input else observations]
         if self.rware_layout is not None:
             from ..value_decomposition.rware.navigation import delivery_features
@@ -114,9 +117,15 @@ class LocalQController(nn.Module):
         if self.use_last_action:
             parts.append(previous_actions)
         if self.use_agent_id:
-            parts.append(self.agent_ids.expand(observations.shape[0], -1, -1))
-        inputs = torch.cat(parts, dim=-1)
-        features = F.relu(self.input_layer(inputs.flatten(0, 1)))
+            parts.append(self.agent_ids.expand(*observations.shape[:-1], -1))
+        inputs = torch.cat(parts, dim=-1).flatten(0, -2)
+        features = F.relu(self.input_layer(inputs))
+        return features.reshape(*observations.shape[:-1], self.hidden_size)
+
+    def forward(self, observations, previous_actions, hidden):
+        if self.spread_shared_landmark_scores:
+            return self.score_landmarks(observations, previous_actions)
+        features = self.encode_observations(observations, previous_actions).flatten(0, 1)
         if self.use_rnn:
             next_hidden = self.core(features, hidden.flatten(0, 1))
         else:

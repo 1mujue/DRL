@@ -10,7 +10,7 @@ import torch
 from ..base import Policy
 from ..baselines.mpe import cardinal_action
 from ..baselines.tag.policy import tag_actions
-from ..qmix.algorithm import QMIXPolicy, resolve_device
+from ..qmix.algorithm import TAG_FORMAT, QMIXPolicy, resolve_device
 from ..qmix.networks import LocalQController, pack_observations
 from ..qmix.replay import EpisodeReplay
 from .tag_evasion.coach import EvasionCoach
@@ -50,7 +50,9 @@ class TagJointPolicy(Policy):
     def __init__(self, policies, boundary_guard=False, guard_mode="inward"):
         self.policies = policies
         self.boundary_guard = boundary_guard
-        self.boundary_mask = predictive_boundary_actions if guard_mode == "predictive" else boundary_actions
+        self.boundary_mask = (
+            predictive_boundary_actions if guard_mode == "predictive" else boundary_actions
+        )
 
     def reset(self):
         for policy in self.policies.values():
@@ -61,7 +63,9 @@ class TagJointPolicy(Policy):
         for team, policy in self.policies.items():
             spec = policy.controller.spec
             local = {a: observations[a] for a in spec.agents}
-            mask = self.boundary_mask(local, spec) if self.boundary_guard and team == "prey" else None
+            mask = (
+                self.boundary_mask(local, spec) if self.boundary_guard and team == "prey" else None
+            )
             epsilon = 0.0 if deterministic else policy.evaluation_epsilon
             actions.update(policy.sample_actions(local, epsilon, np.random, available_actions=mask))
         return actions
@@ -115,6 +119,7 @@ def train_tag(env, obs, out, config, learner_factory, device, implementation):
 
     full = env.describe()
     specs = team_specs(env)
+    qmix_tag = config["algorithm"] == "qmix"
     train_team = config.get("train_team", "all")
     # Use the same initialization order for matched seeds in joint and one-sided training.
     learners = {team: learner_factory(spec, config, device) for team, spec in specs.items()}
@@ -138,13 +143,19 @@ def train_tag(env, obs, out, config, learner_factory, device, implementation):
         team: EpisodeReplay(
             spec,
             config["replay_capacity"],
-            config["seed"] + i + 1,
+            config["seed"] + (2 * i if qmix_tag else i) + 1,
             use_action_availability=boundary_guard and team == "prey",
         )
         for i, (team, spec) in enumerate(specs.items())
         if team in learners
     }
     rng = np.random.default_rng(config["seed"])
+    # Keep the PR's independent exploration and replay streams for QMIX checkpoints.
+    team_rng = (
+        {team: np.random.default_rng(config["seed"] + 2 * i) for i, team in enumerate(specs)}
+        if qmix_tag
+        else dict.fromkeys(specs, rng)
+    )
     opponent_rng = np.random.default_rng([config["seed"], 786])
     rule_probability = config.get("tag_rule_predator_probability", 0.0)
     for i, agent in enumerate(full.agents):
@@ -154,12 +165,18 @@ def train_tag(env, obs, out, config, learner_factory, device, implementation):
     contract = {
         **training_contract(config, implementation),
         "reward_scope": (
-            "separate_predator_and_prey_teams" if train_team == "all" else train_team
+            "separate_tag_teams"
+            if qmix_tag
+            else ("separate_predator_and_prey_teams" if train_team == "all" else train_team)
         ),
         "train_team": train_team,
         "opponent_training": (
-            "fixed_rule" if train_team != "all" else (
-                "self_play_with_rule_predator_episodes" if rule_probability else "simultaneous_self_play"
+            "fixed_rule"
+            if train_team != "all"
+            else (
+                "self_play_with_rule_predator_episodes"
+                if rule_probability
+                else "simultaneous_self_play"
             )
         ),
         "tag_progress_weight": weight,
@@ -177,18 +194,20 @@ def train_tag(env, obs, out, config, learner_factory, device, implementation):
     def save(path):
         path.parent.mkdir(parents=True, exist_ok=True)
         temporary = path.with_suffix(".pt.tmp")
+        update_counts = {team: learner.updates for team, learner in learners.items()}
         torch.save(
             {
-                "format": f"teamwork.{config['algorithm']}.v1",
+                "format": TAG_FORMAT if qmix_tag else f"teamwork.{config['algorithm']}.v1",
                 "config": config,
                 "steps": steps,
-                "updates": {team: learner.updates for team, learner in learners.items()},
+                "updates": sum(update_counts.values()) if qmix_tag else update_counts,
                 "spec": asdict(full),
                 "teams": {
                     team: {
                         "spec": asdict(specs[team]),
                         "controller": learner.controller.state_dict(),
                         "mixer": learner.mixer.state_dict(),
+                        **({"updates": learner.updates} if qmix_tag else {}),
                     }
                     for team, learner in learners.items()
                 },
@@ -218,6 +237,8 @@ def train_tag(env, obs, out, config, learner_factory, device, implementation):
             "valid_transitions",
             *next(iter(learners.values())).extra_metrics,
         ]
+        if qmix_tag:
+            fields[3:3] = ["episodes", "epsilon", "replay_episodes"]
         if prey_coach_weight or predator_coach_weight:
             fields.append("coach_loss")
         updates = csv.DictWriter(update_file, fieldnames=fields)
@@ -228,7 +249,10 @@ def train_tag(env, obs, out, config, learner_factory, device, implementation):
             rule_predators = bool(rule_probability and opponent_rng.random() < rule_probability)
             active_specs = {"prey": specs["prey"]} if rule_predators else trained_specs
             fixed_agents = tuple(
-                agent for team, spec in specs.items() if team not in active_specs for agent in spec.agents
+                agent
+                for team, spec in specs.items()
+                if team not in active_specs
+                for agent in spec.agents
             )
             start_state = environment_state(env, full)
             trajectories = {}
@@ -247,7 +271,9 @@ def train_tag(env, obs, out, config, learner_factory, device, implementation):
             potential = team_potential(env) if weight else None
             demo = bool(demo_every and episodes % demo_every == 0)
             prey_agent = specs["prey"].agents[0]
-            coach = EvasionCoach(env, horizon=10, beam_width=12) if prey_coach_weight or demo else None
+            coach = (
+                EvasionCoach(env, horizon=10, beam_width=12) if prey_coach_weight or demo else None
+            )
             labels = {team: [] for team in active_specs}
             while steps < config["total_steps"]:
                 rule = tag_actions(env, obs) if fixed_agents or predator_coach_weight else {}
@@ -258,7 +284,9 @@ def train_tag(env, obs, out, config, learner_factory, device, implementation):
                     avail = trajectories[team].get("available_actions")
                     mask = avail[-1] if avail is not None else None
                     actions.update(
-                        policies[team].sample_actions(local, epsilon, rng, available_actions=mask)
+                        policies[team].sample_actions(
+                            local, epsilon, team_rng[team], available_actions=mask
+                        )
                     )
                 if coach is not None:
                     availability = trajectories["prey"].get("available_actions")
@@ -271,10 +299,19 @@ def train_tag(env, obs, out, config, learner_factory, device, implementation):
                 if predator_coach_weight and "predators" in active_specs:
                     labels["predators"].append([rule[a] for a in specs["predators"].agents])
                 obs, rewards, terminated, truncated, _ = env.step(actions)
+                agents = set(full.agents)
+                if set(terminated) != agents or set(truncated) != agents:
+                    raise ValueError("Tag requires fixed-population termination dictionaries")
+                if len(set(terminated.values())) != 1 or len(set(truncated.values())) != 1:
+                    raise ValueError("Tag requires synchronous team episode endings")
                 steps += 1
                 terminal = all(terminated.values())
                 time_limit = all(truncated.values())
                 cutoff = steps == config["total_steps"]
+                if not (terminal or time_limit) and set(env.agents) != agents:
+                    raise ValueError("Tag agent population changed during collection")
+                if set(rewards) != agents or (not terminal and set(obs) != agents):
+                    raise ValueError("Tag rewards and observations must cover the fixed population")
                 next_state = (
                     np.zeros(full.state_size, np.float32)
                     if terminal
@@ -321,13 +358,16 @@ def train_tag(env, obs, out, config, learner_factory, device, implementation):
                         buffer = replay[team]
                         learner = learners[team]
                         buffer.add({key: np.asarray(values) for key, values in trajectory.items()})
-                        coach_weight = prey_coach_weight if team == "prey" else predator_coach_weight
+                        coach_weight = (
+                            prey_coach_weight if team == "prey" else predator_coach_weight
+                        )
                         coach_loss = None
                         if coach_weight and labels[team]:
                             for update in range(coach_updates):
                                 example, targets = (
                                     coach_example(trajectory, labels[team], update)
-                                    if coach_symmetry else (trajectory, labels[team])
+                                    if coach_symmetry
+                                    else (trajectory, labels[team])
                                 )
                                 coach_loss = learner.imitate_episode(
                                     example, device, coach_weight, teacher_actions=targets
@@ -339,6 +379,12 @@ def train_tag(env, obs, out, config, learner_factory, device, implementation):
                                 metrics = learner.train_batch(
                                     buffer.sample(config["batch_size"], device)
                                 )
+                                if qmix_tag:
+                                    metrics.update(
+                                        episodes=episodes,
+                                        epsilon=epsilon,
+                                        replay_episodes=len(buffer),
+                                    )
                                 if coach_loss is not None:
                                     metrics["coach_loss"] = coach_loss
                                 updates.writerow(
@@ -353,6 +399,16 @@ def train_tag(env, obs, out, config, learner_factory, device, implementation):
                 if config["checkpoint_interval"] and steps % config["checkpoint_interval"] == 0:
                     save(out / "checkpoints" / f"step_{steps:09d}.pt")
                 if terminal or time_limit or cutoff:
+                    if qmix_tag:
+                        update_counts = {
+                            team: learner.updates for team, learner in learners.items()
+                        }
+                        replay_size = len(next(iter(replay.values())))
+                        print(
+                            f"steps={steps} episodes={episodes} updates={update_counts} "
+                            f"replay={replay_size} epsilon={epsilon:.4f}",
+                            flush=True,
+                        )
                     if not cutoff:
                         obs, _ = env.reset(seed=config["seed"] + episodes)
                     break

@@ -359,16 +359,21 @@ def test_rejects_opposing_teams_without_writing(tmp_path):
     assert not (tmp_path / "invalid").exists()
 
 
+@pytest.mark.parametrize("use_rnn", [False, True])
 @pytest.mark.parametrize(
     "use_last_action,use_agent_id", [(True, True), (True, False), (False, True)]
 )
-def test_feedforward_unroll_matches_sequential_outputs_and_gradients(use_last_action, use_agent_id):
+def test_batched_unroll_matches_sequential_outputs_and_gradients(
+    use_rnn,
+    use_last_action,
+    use_agent_id,
+):
     torch.manual_seed(19)
     spec = EnvironmentSpec(("a", "b"), (2, 3), (2, 3), 4)
     controller = LocalQController(
         spec,
         config_for(
-            use_rnn=False,
+            use_rnn=use_rnn,
             use_last_action=use_last_action,
             use_agent_id=use_agent_id,
         ),
@@ -386,13 +391,10 @@ def test_feedforward_unroll_matches_sequential_outputs_and_gradients(use_last_ac
         if time < 4:
             previous = F.one_hot(actions[:, time], 3).to(observations.dtype)
     expected = torch.stack(outputs, dim=1)
-    calls = []
-    hook = controller.register_forward_hook(lambda *_: calls.append(1))
-    try:
+    projected_batches = []
+    with controller.input_layer.register_forward_hook(lambda *_: projected_batches.append(1)):
         actual = unroll(controller, observations, actions)
-    finally:
-        hook.remove()
-    assert len(calls) == 1
+    assert len(projected_batches) == 1
     torch.testing.assert_close(actual, expected)
     weights = torch.randn_like(actual)
     (actual * weights).sum().backward()

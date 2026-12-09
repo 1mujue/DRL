@@ -11,38 +11,40 @@ from .networks import LocalQController, QMixer
 
 
 def unroll(controller, observations, actions, *, return_history=False):
-    """从回合起点展开 GRU；observations：[B,T+1,N,O]，Q：[B,T+1,N,A]。"""
+    """Project replay inputs in a batch and preserve the GRU's temporal ordering."""
     batch_size, time_size, n_agents, _ = observations.shape
-    if not controller.use_rnn:
-        # 前馈网络没有跨步隐藏依赖，将 B、T 合并为一个 batch，保留局部上一动作。
+    previous = None
+    if controller.use_last_action:
         previous = observations.new_zeros(batch_size, time_size, n_agents, controller.max_actions)
         if time_size > 1:
             previous[:, 1:] = F.one_hot(actions[:, : time_size - 1], controller.max_actions).to(
                 observations.dtype
             )
+    if not controller.use_rnn:
         values, history = controller(
             observations.flatten(0, 1),
-            previous.flatten(0, 1),
+            None if previous is None else previous.flatten(0, 1),
             controller.initial_hidden(batch_size * time_size),
         )
         values = values.reshape(batch_size, time_size, n_agents, controller.max_actions)
         if return_history:
             return values, history.reshape(batch_size, time_size, n_agents, controller.hidden_size)
         return values
-    hidden = controller.initial_hidden(batch_size)
-    previous = observations.new_zeros(batch_size, n_agents, controller.max_actions)
-    outputs = []
+
+    inputs = controller.encode_observations(
+        observations.transpose(0, 1), None if previous is None else previous.transpose(0, 1)
+    ).flatten(1, 2)
+    hidden = controller.initial_hidden(batch_size).flatten(0, 1)
     histories = []
-    for time in range(time_size):
-        values, hidden = controller(observations[:, time], previous, hidden)
-        outputs.append(values)
-        if return_history:
-            histories.append(hidden)
-        if time < actions.shape[1]:
-            previous = F.one_hot(actions[:, time], controller.max_actions).to(observations.dtype)
-    values = torch.stack(outputs, dim=1)
+    for features in inputs.unbind(dim=0):
+        hidden = controller.core(features, hidden)
+        histories.append(hidden)
+    history = torch.cat(histories, dim=0)
+    values = controller.output_layer(history)
+    values = values.reshape(time_size, batch_size, n_agents, controller.max_actions).transpose(0, 1)
     if return_history:
-        return values, torch.stack(histories, dim=1)
+        history = history.reshape(time_size, batch_size, n_agents, controller.hidden_size)
+        return values, history.transpose(0, 1)
     return values
 
 
@@ -90,14 +92,15 @@ class ValueDecompositionLearner:
         observations = torch.as_tensor(
             np.asarray(episode["observations"]), dtype=torch.float32, device=device
         )[None]
-        actions = torch.as_tensor(
-            np.asarray(episode["actions"]), dtype=torch.long, device=device
-        )[None]
+        actions = torch.as_tensor(np.asarray(episode["actions"]), dtype=torch.long, device=device)[
+            None
+        ]
         values = unroll(self.controller, observations, actions)[:, :-1]
         valid = self.controller.available_action_mask()
         logits = values.masked_fill(~valid, -torch.inf)
         labels = (
-            actions if teacher_actions is None
+            actions
+            if teacher_actions is None
             else torch.as_tensor(np.asarray(teacher_actions), dtype=torch.long, device=device)
         )
         weights = None
@@ -109,7 +112,9 @@ class ValueDecompositionLearner:
             raise FloatingPointError("Nonfinite demonstration loss")
         self.optimizer.zero_grad()
         (weight * loss).backward()
-        nn.utils.clip_grad_norm_(self.controller.parameters(), self.config["max_grad_norm"], error_if_nonfinite=True)
+        nn.utils.clip_grad_norm_(
+            self.controller.parameters(), self.config["max_grad_norm"], error_if_nonfinite=True
+        )
         self.optimizer.step()
         return float(loss.detach())
 

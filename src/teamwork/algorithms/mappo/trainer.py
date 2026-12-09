@@ -391,6 +391,12 @@ def _train_environment(config, out, env, device, observations, model):
     steps = episodes = update = 0
     returns = dict.fromkeys(names, 0.0)
     next_checkpoint = config["checkpoint_interval"]
+
+    def predict(state_tensor):
+        normalized = model.values(state_tensor)
+        value = normalizer.denormalize(normalized) if config["value_normalization"] else normalized
+        return normalized, value
+
     with (
         (out / "episodes.csv").open("w", encoding="utf-8", newline="") as episode_file,
         (out / "updates.csv").open("w", encoding="utf-8", newline="") as update_file,
@@ -423,28 +429,28 @@ def _train_environment(config, out, env, device, observations, model):
             horizon = min(config["rollout_steps"], config["total_steps"] - steps)
             if next_checkpoint:
                 horizon = min(horizon, next_checkpoint - steps)
+            # 参数和归一化统计在本 rollout 内固定。更新后重新计算下一步价值。
+            next_prediction = None
             for _ in range(horizon):
                 # 环境可能原地复用观测数组，必须在 step 之前冻结 rollout 输入。
                 local = {
                     name: values.clone()
                     for name, values in validate_observations(observations, spec, device).items()
                 }
-                global_state = torch.tensor(
-                    environment_state(env, spec), dtype=torch.float32, device=device
-                )
                 with torch.no_grad():
-                    logits = model.local_logits(local)
+                    logits = model._local_logits_from_tensors(local)
                     distributions = {name: Categorical(logits=logits[name]) for name in names}
                     actions = torch.stack([distributions[name].sample() for name in names])
                     log_probs = torch.stack(
                         [distributions[name].log_prob(actions[i]) for i, name in enumerate(names)]
                     )
-                    normalized_values = model.values(global_state)
-                    values = (
-                        normalizer.denormalize(normalized_values)
-                        if config["value_normalization"]
-                        else normalized_values
-                    )
+                    if next_prediction is None:
+                        global_state = torch.as_tensor(
+                            environment_state(env, spec), dtype=torch.float32, device=device
+                        )
+                        normalized_values, values = predict(global_state)
+                    else:
+                        global_state, normalized_values, values = next_prediction
                 next_obs, rewards, terminated, truncated, _ = env.step(
                     {name: int(actions[i]) for i, name in enumerate(names)}
                 )
@@ -459,16 +465,17 @@ def _train_environment(config, out, env, device, observations, model):
                 if not ended and (set(next_obs) != set(names) or set(env.agents) != set(names)):
                     raise ValueError("Agent population changed during a MAPPO rollout")
                 with torch.no_grad():
+                    next_prediction = None
                     if all(terminated.values()):
                         # 真终止不读取末状态；截断仍用真实末状态 bootstrap。
                         next_values = torch.zeros_like(values)
                     else:
-                        next_predictions = model.values(environment_state(env, spec))
-                        next_values = (
-                            normalizer.denormalize(next_predictions)
-                            if config["value_normalization"]
-                            else next_predictions
+                        next_state = torch.as_tensor(
+                            environment_state(env, spec), dtype=torch.float32, device=device
                         )
+                        next_normalized, next_values = predict(next_state)
+                        if not ended:
+                            next_prediction = (next_state, next_normalized, next_values)
                 training_rewards = aggregate_rewards(rewards, names, config["reward_aggregation"])
                 rows = {
                     "states": global_state,

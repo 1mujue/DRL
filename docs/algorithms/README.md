@@ -27,8 +27,8 @@ SDK 是供其他 Python 程序调用的接口。支持时，可通过 `Algorithm
 
 | 算法 | 注册名 | Spread（目标覆盖） | Tag（追捕对抗） | LBF（合作采集） | RWARE（机器人仓储） | SDK |
 |---|---|---|---|---|---|---|
-| MAPPO（前馈） | `mappo_ff` | [3 个智能体](../../configs/algorithms/mappo/spread.yaml) |  | [全场视野](../../configs/algorithms/mappo/lbf.yaml)、[局部视野](../../configs/algorithms/mappo/lbf_partial.yaml) | [2 个智能体](../../configs/algorithms/mappo/rware.yaml) | — |
-| QMIX（局部 GRU） | `qmix` | [3 个智能体](../../configs/algorithms/qmix/spread.yaml) |  | [全场视野](../../configs/algorithms/qmix/lbf.yaml)、[局部视野](../../configs/algorithms/qmix/lbf_partial.yaml) | [2 个智能体](../../configs/algorithms/qmix/rware.yaml) | — |
+| MAPPO（前馈） | `mappo_ff` | [3 个智能体](../../configs/algorithms/mappo/spread.yaml)、[6 个智能体](../../configs/algorithms/mappo/spread6.yaml) | [双方共训](../../configs/algorithms/mappo/tag.yaml) | [全场视野](../../configs/algorithms/mappo/lbf.yaml)、[局部视野](../../configs/algorithms/mappo/lbf_partial.yaml) | [2 个智能体](../../configs/algorithms/mappo/rware.yaml) | — |
+| QMIX（局部 GRU） | `qmix` | [3 个智能体](../../configs/algorithms/qmix/spread.yaml)、[6 个智能体](../../configs/algorithms/qmix/spread6.yaml) | [双方共训](../../configs/algorithms/qmix/tag.yaml) | [全场视野](../../configs/algorithms/qmix/lbf.yaml)、[局部视野](../../configs/algorithms/qmix/lbf_partial.yaml) | [2 个智能体](../../configs/algorithms/qmix/rware.yaml) | — |
 | IPPO 基线 | `ippo` | [3 个智能体](../../configs/algorithms/ippo/spread.yaml)、[6 个智能体](../../configs/algorithms/ippo/spread_6p.yaml) | [共同参训](../../configs/algorithms/ippo/tag_joint.yaml)、[逃避方](../../configs/algorithms/ippo/tag_prey.yaml) | [2 个智能体](../../configs/algorithms/ippo/lbf.yaml) | [2 个智能体](../../configs/algorithms/ippo/rware.yaml) | 支持 |
 | 集中 critic PPO 基线 | `centralized_ppo` | [基线配置](../../configs/algorithms/centralized_ppo.yaml) | 固定对手（CLI） |  |  | — |
 | DQN-based IQL | `iql` | [3 个智能体](../../configs/algorithms/iql/spread.yaml)、[6 个智能体](../../configs/algorithms/iql/spread_6p.yaml) | [共同参训](../../configs/algorithms/iql/tag_joint.yaml)、[逃避方](../../configs/algorithms/iql/tag_prey.yaml) | [2 个智能体](../../configs/algorithms/iql/lbf.yaml) | [2 个智能体](../../configs/algorithms/iql/rware.yaml) | 支持 |
@@ -53,6 +53,7 @@ Tag 固定对手训练由 `ippo`、`iql`、`centralized_ppo` 提供，SDK 开放
 
 ### 方法说明
 
+- [MAPPO 与 QMIX](MAPPO_QMIX.md)
 - [IPPO 与 IQL](IPPO_IQL.md)
 - [HAPPO 与离散 HASAC](HAPPO_HASAC.md)
 - [QTRAN-base 与 QPLEX](QTRAN_QPLEX.md)

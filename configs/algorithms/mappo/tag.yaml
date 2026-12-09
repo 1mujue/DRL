@@ -1,0 +1,31 @@
+# Tag 自博弈。三名追捕者和一名逃避者同时采样与更新，各自使用环境原始奖励。
+algorithm: mappo_ff
+env: tag
+env_kwargs:
+  num_adversaries: 3
+  num_good: 1
+  num_obstacles: 2
+  max_cycles: 50
+seed: 0
+device: cpu
+total_steps: 100000
+reward_aggregation: individual
+gamma: 0.99
+checkpoint_interval: 10000
+
+# 同尺寸观测与动作空间共享 actor。此场景两方的观测维度不同，使用不同 actor。
+share_policy: true
+hidden_size: 64
+hidden_layers: 2
+feature_normalization: true
+value_normalization: true
+rollout_steps: 256
+batch_size: 64
+epochs: 4
+actor_lr: 0.0003
+critic_lr: 0.0003
+gae_lambda: 0.95
+clip: 0.2
+value_clip: 0.2
+entropy_coef: 0.01
+max_grad_norm: 0.5

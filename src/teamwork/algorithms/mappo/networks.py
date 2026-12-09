@@ -125,6 +125,7 @@ class MAPPOModel(nn.Module):
             raise ValueError("MAPPO requires a nonempty fixed vector/discrete EnvironmentSpec")
         self.spec = spec
         self.agent_to_group = {}
+        self.group_agents = {}
         self.actors = nn.ModuleDict()
         signatures = {}
         for i, (agent, observation_size, actions) in enumerate(
@@ -137,26 +138,23 @@ class MAPPOModel(nn.Module):
                 self.actors[group] = make_mlp(
                     observation_size, actions, config, config.get("actor_output_gain", 0.01)
                 )
-            self.agent_to_group[agent] = signatures[signature]
+            group = signatures[signature]
+            self.agent_to_group[agent] = group
+            self.group_agents.setdefault(group, []).append(agent)
         self.critic = make_mlp(spec.state_size + len(spec.agents), 1, config, output_gain=1.0)
         self.register_buffer("agent_ids", torch.eye(len(spec.agents)))
 
     def local_logits(self, observations):
         """按组批量前向，返回每个 agent 的动作 logits：[action_count]。"""
+        local = validate_observations(observations, self.spec, self.agent_ids.device)
+        return self._local_logits_from_tensors(local)
+
+    def _local_logits_from_tensors(self, local):
+        """训练采样和公开策略均在进入此处前校验局部张量。"""
         result = {}
-        device = self.agent_ids.device
-        observations = validate_observations(observations, self.spec, device)
-        for group, actor in self.actors.items():
-            names = [a for a in observations if self.agent_to_group[a] == group]
-            if not names:
-                continue
-            batch = torch.stack(
-                [
-                    torch.as_tensor(observations[a], dtype=torch.float32, device=device)
-                    for a in names
-                ]
-            )
-            logits = actor(batch)
+        for group, names in self.group_agents.items():
+            batch = torch.stack([local[agent] for agent in names])
+            logits = self.actors[group](batch)
             result.update(zip(names, logits))
         return result
 

@@ -54,3 +54,43 @@ python scripts/smoke.py --skip-tests
 ```
 
 最后一条会跑短训练、模型评估和绘图，方便检查流程。正式实验的步数、种子和指标见 [实验规则](../experiments/README.md)。本地 `runs/`、缓存和 Python 环境由 Git 忽略。
+
+## MAPPO 与 QMIX 开发
+
+从 YAML 的 `algorithm` 字段找到 [注册表](../../src/teamwork/algorithms/registry.py)。CLI 按这个名称实例化算法，训练和加载策略分别进入对应目录的 `algorithm.py`。
+
+| 算法 | 场景配置 | 实现 | 测试 |
+|---|---|---|---|
+| `mappo_ff` | [MAPPO 配置目录](../../configs/algorithms/mappo/) | [接口](../../src/teamwork/algorithms/mappo/algorithm.py)、[训练循环](../../src/teamwork/algorithms/mappo/trainer.py)、[网络](../../src/teamwork/algorithms/mappo/networks.py) | [算法](../../tests/algorithms/test_mappo.py)、[场景](../../tests/algorithms/test_mappo_scenarios.py) |
+| `qmix` | [QMIX 配置目录](../../configs/algorithms/qmix/) | [接口](../../src/teamwork/algorithms/qmix/algorithm.py)、[训练循环](../../src/teamwork/algorithms/qmix/trainer.py)、[参数更新](../../src/teamwork/algorithms/qmix/learner.py)、[回放](../../src/teamwork/algorithms/qmix/replay.py) | [算法](../../tests/algorithms/test_qmix.py)、[场景](../../tests/algorithms/test_qmix_scenarios.py) |
+
+场景条件写在 `env` 和 `env_kwargs` 中。做三人 Spread 正式对比时选择两个目录里的 `spread.yaml`。顶层 `mappo.yaml` 是保留个体训练奖励的独立配置。
+
+改动后先用对应算法的测试检查更新和策略加载，再按 [快速开始](#mappo-与-qmix-快速开始) 跑 CLI。训练使用新的 `--out` 目录，评估用该次运行返回的检查点，指标口径见 [实验协议](../experiments/README.md)。
+
+前后对比数据、优化取舍、Tag 逃避方对照与复现实验命令见 [MAPPO 与 QMIX 实验结果](../algorithms/MAPPO_QMIX.md)。
+
+### MAPPO 与 QMIX 快速开始
+
+以下命令在项目根目录的 PowerShell 中运行。使用项目 `.venv` 时，先按安装指南准备 Python 和 `uv`。其他平台的解释器路径和安装说明见 [安装与运行](SETUP.md)。
+
+```powershell
+python scripts/setup.py
+$py = '.\.venv\Scripts\python.exe'
+```
+
+依次从 YAML **短程训练**、加载 `model.pt` **评估并写出 JSON**，再从 `episodes.csv` **生成训练曲线**。每次执行使用新的输出目录。
+
+```powershell
+$run = "runs/quickstart-$(Get-Date -Format yyyyMMdd-HHmmss-fff)"
+foreach ($method in 'mappo', 'qmix') {
+    $out = "$run/$method"
+    & $py -m teamwork.cli train --config "configs/algorithms/$method/spread.yaml" --steps 1024 --seed 0 --out $out
+    if ($LASTEXITCODE -ne 0) { throw "训练失败：$method" }
+    & $py -m teamwork.cli evaluate --checkpoint "$out/model.pt" --episodes 3 --seed 10000 --out "$out/eval.json"
+    if ($LASTEXITCODE -ne 0) { throw "评估失败：$method" }
+    & $py -m teamwork.cli plot --csv "$out/episodes.csv" --out "$out/training_curve.png"
+    if ($LASTEXITCODE -ne 0) { throw "绘图失败：$method" }
+}
+& $py -m teamwork.cli compare "$run/mappo/eval.json" "$run/qmix/eval.json" --metric final_coverage --out "$run/comparison.json" --plot "$run/comparison.png"
+```

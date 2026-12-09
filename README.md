@@ -58,6 +58,7 @@ python -m teamwork.cli plot --csv runs/first-spread/episodes.csv --out runs/firs
 
 - [组内分工和算法配置](docs/algorithms/README.md#分工内容)
 - [MuJoCo 双臂交接的复现步骤](docs/environments/README.md#mujoco-双臂交接)
+- [MAPPO 与 QMIX 实验结果](docs/algorithms/MAPPO_QMIX.md)
 - [文档导航](docs/README.md)
 
 ![项目流程](docs/assets/architecture.svg)

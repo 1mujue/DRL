@@ -1,7 +1,7 @@
 """QMIX、QTRAN 和 QPLEX 共用的回合采样与离策略训练循环。
 
 合作团队使用显式配置的共享奖励。回放保存回合前缀和真实截断末状态，
-GRU 从回合起点展开；QTRAN 和 QPLEX 可显式启用 Tag 双方自我对局。
+GRU 从回合起点展开。QMIX、QTRAN 和 QPLEX 可启用 Tag 双方自我对局。
 """
 
 import csv
@@ -69,13 +69,14 @@ def resolve_config(config, *, algorithm="qmix", algorithm_defaults=None):
     if not isinstance(result.get("env"), str) or not result["env"]:
         raise ValueError("QMIX config requires an environment name")
     tag_self_play = result.get("tag_self_play", False)
-    if type(tag_self_play) is not bool or (
-        (result["env"] == "tag" or tag_self_play)
-        and (result["env"] != "tag" or not tag_self_play or algorithm not in TAG_TEAM_Q_ALGORITHMS)
+    if type(tag_self_play) is not bool:
+        raise TypeError("tag_self_play must be a boolean")
+    if tag_self_play and result["env"] != "tag":
+        raise ValueError("tag_self_play is only supported in Tag")
+    if result["env"] == "tag" and (
+        not tag_self_play or (algorithm != "qmix" and algorithm not in TAG_TEAM_Q_ALGORITHMS)
     ):
-        raise ValueError(
-            "Team Q requires one cooperative team unless Tag self-play is enabled on QTRAN or QPLEX"
-        )
+        raise ValueError("Team Q requires one cooperative team unless Tag self-play is enabled")
     train_team = result.get("train_team", "all")
     if tag_self_play:
         validate_training_scope(result)
@@ -90,6 +91,14 @@ def resolve_config(config, *, algorithm="qmix", algorithm_defaults=None):
     except KeyError:
         # 自定义注册环境可以没有公共评估协议；训练仅依赖环境接口及显式参数。
         result["env_kwargs"] = result.get("env_kwargs", {})
+    if tag_self_play and algorithm == "qmix":
+        settings = result["env_kwargs"]
+        if (settings["num_adversaries"], settings["num_good"], settings["num_obstacles"]) != (
+            3,
+            1,
+            2,
+        ):
+            raise ValueError("QMIX Tag requires three predators, one prey and two obstacles")
     for key in (
         "total_steps",
         "hidden_size",
@@ -139,8 +148,10 @@ def resolve_config(config, *, algorithm="qmix", algorithm_defaults=None):
         raise ValueError("tag_rule_predator_probability must be in [0, 1)")
     if train_team != "all" and tag_rule_probability:
         raise ValueError("Tag opponent mixing applies only when both teams train")
-    if (tag_weight or tag_boundary or tag_rule_probability) and not tag_self_play:
-        raise ValueError("Tag training options require Tag self-play")
+    if (tag_weight or tag_boundary or tag_rule_probability) and (
+        not tag_self_play or algorithm == "qmix"
+    ):
+        raise ValueError("Tag shaping, guards and rule mixing require QTRAN or QPLEX Tag self-play")
     guard_mode = result.get("tag_prey_guard_mode", "inward")
     if guard_mode not in ("inward", "predictive") or (guard_mode != "inward" and not tag_boundary):
         raise ValueError("Predictive Tag masking requires tag_prey_boundary_guard")
@@ -149,19 +160,28 @@ def resolve_config(config, *, algorithm="qmix", algorithm_defaults=None):
         value = result.get(key, 0.0)
         if type(value) not in (int, float) or not math.isfinite(value) or value < 0:
             raise ValueError(f"{key} must be finite and nonnegative")
-        if value and not tag_self_play:
-            raise ValueError(f"{key} requires Tag self-play")
+        if value and (not tag_self_play or algorithm == "qmix"):
+            raise ValueError(f"{key} requires QTRAN or QPLEX Tag self-play")
     coach_symmetry = result.get("tag_coach_symmetry", False)
-    if type(coach_symmetry) is not bool or (coach_symmetry and not tag_self_play):
+    if type(coach_symmetry) is not bool or (
+        coach_symmetry and (not tag_self_play or algorithm == "qmix")
+    ):
         raise ValueError("Tag coach symmetry requires Tag self-play")
     for key, minimum in (("tag_prey_demo_every", 0), ("tag_coach_updates", 1)):
         value = result.get(key, minimum)
-        if type(value) is not int or value < minimum or (value != minimum and not tag_self_play):
+        if (
+            type(value) is not int
+            or value < minimum
+            or (value != minimum and (not tag_self_play or algorithm == "qmix"))
+        ):
             raise ValueError(f"Invalid {key}")
     if train_team == "predators":
         for key in (
-            "tag_prey_boundary_guard", "tag_prey_guard_mode", "tag_prey_safety_weight",
-            "tag_prey_coach_weight", "tag_prey_demo_every",
+            "tag_prey_boundary_guard",
+            "tag_prey_guard_mode",
+            "tag_prey_safety_weight",
+            "tag_prey_coach_weight",
+            "tag_prey_demo_every",
         ):
             result.pop(key, None)
     elif train_team == "prey":
@@ -171,7 +191,11 @@ def resolve_config(config, *, algorithm="qmix", algorithm_defaults=None):
     ):
         raise ValueError("The Tag evasion coach requires exactly one prey")
     progress_weight = result.get("task_progress_weight", 0.0)
-    if type(progress_weight) not in (float, int) or not math.isfinite(progress_weight) or progress_weight < 0:
+    if (
+        type(progress_weight) not in (float, int)
+        or not math.isfinite(progress_weight)
+        or progress_weight < 0
+    ):
         raise ValueError("task_progress_weight must be finite and nonnegative")
     if progress_weight and (
         result["env"] not in {"spread", "rware"} or algorithm not in {"qtran", "qplex"}
@@ -218,22 +242,40 @@ def resolve_config(config, *, algorithm="qmix", algorithm_defaults=None):
     coverage_bonus = result.get("spread_coverage_bonus", 0.0)
     if type(coordination) is not bool:
         raise ValueError("spread_coordination_features must be boolean")
-    if type(coverage_bonus) not in (float, int) or not math.isfinite(coverage_bonus) or coverage_bonus < 0:
+    if (
+        type(coverage_bonus) not in (float, int)
+        or not math.isfinite(coverage_bonus)
+        or coverage_bonus < 0
+    ):
         raise ValueError("spread_coverage_bonus must be finite and nonnegative")
     landmark_control = result["env"] == "spread" and result["env_kwargs"].get("landmark_control")
     diversity_bonus = result.get("spread_goal_diversity_bonus", 0.0)
-    if type(diversity_bonus) not in (float, int) or not math.isfinite(diversity_bonus) or diversity_bonus < 0:
+    if (
+        type(diversity_bonus) not in (float, int)
+        or not math.isfinite(diversity_bonus)
+        or diversity_bonus < 0
+    ):
         raise ValueError("spread_goal_diversity_bonus must be finite and nonnegative")
     if diversity_bonus and not landmark_control:
         raise ValueError("Spread goal diversity requires landmark control")
     counterfactual = result.get("spread_counterfactual_weight", 0.0)
-    if type(counterfactual) not in (float, int) or not math.isfinite(counterfactual) or counterfactual < 0:
+    if (
+        type(counterfactual) not in (float, int)
+        or not math.isfinite(counterfactual)
+        or counterfactual < 0
+    ):
         raise ValueError("spread_counterfactual_weight must be finite and nonnegative")
     if counterfactual and not landmark_control:
         raise ValueError("Spread counterfactual goal loss requires landmark control")
     exploration_hold = result.get("spread_exploration_hold", 0)
-    if type(exploration_hold) is not int or exploration_hold < 0 or (exploration_hold and not landmark_control):
-        raise ValueError("Spread exploration hold requires landmark control and a nonnegative step count")
+    if (
+        type(exploration_hold) is not int
+        or exploration_hold < 0
+        or (exploration_hold and not landmark_control)
+    ):
+        raise ValueError(
+            "Spread exploration hold requires landmark control and a nonnegative step count"
+        )
     shared_scores = result.get("spread_shared_landmark_scores", False)
     if type(shared_scores) is not bool:
         raise ValueError("spread_shared_landmark_scores must be boolean")
@@ -244,12 +286,19 @@ def resolve_config(config, *, algorithm="qmix", algorithm_defaults=None):
             raise ValueError("Spread coverage options require QTRAN or QPLEX in Spread")
         if goal_input or demo_interval or progress_weight:
             raise ValueError("Unassigned Spread options cannot use assignment or demonstrations")
-    if (goal_input or coordination) and any(result["env_kwargs"].get(key) is not None for key in (
-        "radius", "num_agent_neighbors", "num_landmark_neighbors",
-    )):
+    if (goal_input or coordination) and any(
+        result["env_kwargs"].get(key) is not None
+        for key in (
+            "radius",
+            "num_agent_neighbors",
+            "num_landmark_neighbors",
+        )
+    ):
         raise ValueError("Spread goal input requires full visibility")
     if corrective_demo and not (goal_input and demo_interval and demo_weight):
-        raise ValueError("Spread corrective demonstrations require goal input and weighted demonstrations")
+        raise ValueError(
+            "Spread corrective demonstrations require goal input and weighted demonstrations"
+        )
     for key in ("lr", "max_grad_norm", "optimizer_eps"):
         if isinstance(result[key], bool) or not math.isfinite(result[key]) or result[key] <= 0:
             raise ValueError(f"{key} must be finite and positive")
@@ -354,11 +403,22 @@ def training_contract(config, implementation="qmix_local_q_v1"):
         "resume_supported": False,
     }
     for key in (
-        "task_progress_weight", "task_demo_every", "task_demo_weight", "task_demo_updates",
-        "spread_goal_input", "spread_corrective_demo",
-        "spread_coordination_features", "spread_coverage_bonus", "spread_shared_landmark_scores",
-        "spread_goal_diversity_bonus", "spread_exploration_hold", "spread_counterfactual_weight",
-        "rware_task_mask", "rware_correction_every", "rware_demo_noop_weight", "rware_navigation_features",
+        "task_progress_weight",
+        "task_demo_every",
+        "task_demo_weight",
+        "task_demo_updates",
+        "spread_goal_input",
+        "spread_corrective_demo",
+        "spread_coordination_features",
+        "spread_coverage_bonus",
+        "spread_shared_landmark_scores",
+        "spread_goal_diversity_bonus",
+        "spread_exploration_hold",
+        "spread_counterfactual_weight",
+        "rware_task_mask",
+        "rware_correction_every",
+        "rware_demo_noop_weight",
+        "rware_navigation_features",
     ):
         if config.get(key):
             contract[key] = config[key]
@@ -423,7 +483,11 @@ def train(
 
             out.mkdir(parents=True, exist_ok=False)
             (out / "config.json").write_text(json.dumps(config, indent=2), encoding="utf-8")
-            return train_tag(env, observations, out, config, learner_factory, device, implementation)
+            if algorithm == "qmix":
+                implementation = "qmix_tag_self_play_v1"
+            return train_tag(
+                env, observations, out, config, learner_factory, device, implementation
+            )
         roles = set(env.policy_metadata.get("roles", {}).values())
         if len(roles) > 1:
             raise ValueError(
@@ -565,7 +629,9 @@ def collect_and_train(
                 elif demonstration is None:
                     if exploration_hold and len(trajectory["actions"]) % exploration_hold == 0:
                         # Independent random targets persist briefly so exploration reaches them.
-                        exploratory_actions = rng.integers(spec.action_counts[0], size=len(spec.agents))
+                        exploratory_actions = rng.integers(
+                            spec.action_counts[0], size=len(spec.agents)
+                        )
                     actions = policy.sample_actions(
                         observations,
                         epsilon,
@@ -634,8 +700,11 @@ def collect_and_train(
                     if (teacher is not None or correction is not None) and teacher_weight:
                         for _ in range(teacher_updates):
                             teacher_loss = learner.imitate_episode(
-                                trajectory, device, teacher_weight,
-                                teacher_actions=labels, noop_weight=noop_weight,
+                                trajectory,
+                                device,
+                                teacher_weight,
+                                teacher_actions=labels,
+                                noop_weight=noop_weight,
                             )
                     if ended:
                         episodes += 1
@@ -646,7 +715,9 @@ def collect_and_train(
                             batch = replay.sample(config["batch_size"], device)
                             metrics = learner.train_batch(batch)
                             if teacher_factory:
-                                metrics.update(teacher_episode=teacher is not None, teacher_loss=teacher_loss)
+                                metrics.update(
+                                    teacher_episode=teacher is not None, teacher_loss=teacher_loss
+                                )
                             if replay.positive_replay_samples:
                                 metrics["positive_replay_episodes"] = len(replay.positive_episodes)
                                 positive = (batch["rewards"] > 0).any(dim=1)
