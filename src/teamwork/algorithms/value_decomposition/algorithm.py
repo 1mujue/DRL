@@ -5,7 +5,7 @@ import torch
 from ...environments.base import EnvironmentSpec
 from ..base import Algorithm
 from ..qmix.algorithm import QMIXPolicy, resolve_device
-from ..qmix.availability import lbf_action_availability
+from ..qmix.availability import value_decomposition_availability
 from ..qmix.networks import LocalQController, pack_observations
 
 
@@ -41,13 +41,23 @@ class ValueDecompositionAlgorithm(Algorithm):
         )
         if env is not None and env.describe() != spec:
             raise ValueError("Checkpoint EnvironmentSpec does not match the environment")
+        config = data["config"]
+        if env is not None and config.get("rware_navigation_features") and (
+            getattr(env, "family", None) != "rware"
+            or env.navigation_layout() != config["rware_navigation_layout"]
+        ):
+            raise ValueError("RWARE checkpoint navigation layout does not match the environment")
         if observations is not None:
             pack_observations(observations, spec)
+        if data["config"].get("tag_self_play"):
+            from .tag import load_joint_policy
+
+            return load_joint_policy(data, env, device)
         controller = LocalQController(spec, data["config"]).to(resolve_device(device))
         controller.load_state_dict(data["controller"])
         controller.eval()
         return QMIXPolicy(
             controller,
             data["config"]["evaluation_epsilon"],
-            action_availability=lbf_action_availability(data["config"], env, spec),
+            action_availability=value_decomposition_availability(data["config"], env, spec),
         )

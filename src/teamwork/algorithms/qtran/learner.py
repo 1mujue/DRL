@@ -92,7 +92,7 @@ class QTRANLearner(ValueDecompositionLearner):
             + self.config["nopt_loss_weight"] * nopt_loss
         )
         return self.optimize(
-            loss,
+            self.add_spread_counterfactual_loss(loss, current, batch),
             total,
             targets,
             batch["filled"],

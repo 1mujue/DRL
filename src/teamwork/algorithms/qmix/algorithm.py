@@ -46,9 +46,20 @@ class QMIXPolicy(Policy):
         self.controller = controller
         self.action_availability = action_availability
         self.evaluation_epsilon = validate_epsilon(evaluation_epsilon)
+        self.spread_goals = None
+        if controller.spread_goal_input:
+            from ..value_decomposition.spread.observation import SpreadGoals
+
+            self.spread_goals = SpreadGoals(controller.spec)
         self.reset()
 
+    def pack(self, observations):
+        packed = pack_observations(observations, self.controller.spec)
+        return self.spread_goals.pack(packed) if self.spread_goals is not None else packed
+
     def reset(self):
+        if self.spread_goals is not None:
+            self.spread_goals.reset()
         self.hidden = self.controller.initial_hidden(1)
         self.previous_actions = self.hidden.new_zeros(
             1, len(self.controller.spec.agents), self.controller.max_actions
@@ -59,7 +70,9 @@ class QMIXPolicy(Policy):
         return self.sample_actions(observations, epsilon, np.random)
 
     @torch.no_grad()
-    def sample_actions(self, observations, epsilon, rng, *, available_actions=None):
+    def sample_actions(
+        self, observations, epsilon, rng, *, available_actions=None, exploratory_actions=None
+    ):
         epsilon = validate_epsilon(epsilon)
         if available_actions is None and self.action_availability is not None:
             available_actions = self.action_availability()
@@ -67,7 +80,7 @@ class QMIXPolicy(Policy):
         if available_actions is not None:
             mask = torch.as_tensor(available_actions, device=self.hidden.device, dtype=torch.bool)
         packed = torch.as_tensor(
-            pack_observations(observations, self.controller.spec),
+            self.pack(observations),
             device=self.hidden.device,
         ).unsqueeze(0)
         values, self.hidden = self.controller(packed, self.previous_actions, self.hidden)
@@ -80,7 +93,9 @@ class QMIXPolicy(Policy):
                         if available_actions is None
                         else np.flatnonzero(available_actions[index])
                     )
-                    actions[index] = rng.choice(choices)
+                    actions[index] = (
+                        rng.choice(choices) if exploratory_actions is None else exploratory_actions[index]
+                    )
         action_tensor = torch.as_tensor(actions, device=self.hidden.device)
         self.previous_actions = (
             F.one_hot(action_tensor, self.controller.max_actions).to(self.hidden.dtype).unsqueeze(0)

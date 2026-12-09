@@ -2,6 +2,7 @@
 
 from copy import deepcopy
 
+import numpy as np
 import torch
 from torch import nn
 from torch.nn import functional as F
@@ -84,6 +85,41 @@ class ValueDecompositionLearner:
     def sync_targets(self):
         self.target_controller.load_state_dict(self.controller.state_dict())
         self.target_mixer.load_state_dict(self.mixer.state_dict())
+
+    def imitate_episode(self, episode, device, weight, *, teacher_actions=None, noop_weight=1.0):
+        observations = torch.as_tensor(
+            np.asarray(episode["observations"]), dtype=torch.float32, device=device
+        )[None]
+        actions = torch.as_tensor(
+            np.asarray(episode["actions"]), dtype=torch.long, device=device
+        )[None]
+        values = unroll(self.controller, observations, actions)[:, :-1]
+        valid = self.controller.available_action_mask()
+        logits = values.masked_fill(~valid, -torch.inf)
+        labels = (
+            actions if teacher_actions is None
+            else torch.as_tensor(np.asarray(teacher_actions), dtype=torch.long, device=device)
+        )
+        weights = None
+        if noop_weight != 1.0:
+            weights = logits.new_ones(self.controller.max_actions)
+            weights[0] = noop_weight
+        loss = F.cross_entropy(logits.flatten(0, -2), labels.flatten(), weight=weights)
+        if not torch.isfinite(loss):
+            raise FloatingPointError("Nonfinite demonstration loss")
+        self.optimizer.zero_grad()
+        (weight * loss).backward()
+        nn.utils.clip_grad_norm_(self.controller.parameters(), self.config["max_grad_norm"], error_if_nonfinite=True)
+        self.optimizer.step()
+        return float(loss.detach())
+
+    def add_spread_counterfactual_loss(self, loss, local_values, batch):
+        weight = self.config.get("spread_counterfactual_weight", 0.0)
+        if weight:
+            from ..value_decomposition.spread.coverage import counterfactual_goal_loss
+
+            return loss + weight * counterfactual_goal_loss(local_values, batch)
+        return loss
 
     def optimize(self, loss, total, targets, filled, **extra_metrics):
         if not torch.isfinite(loss):

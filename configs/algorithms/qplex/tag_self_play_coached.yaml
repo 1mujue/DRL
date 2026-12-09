@@ -1,0 +1,31 @@
+env: tag
+algorithm: qplex
+seed: 0
+device: cpu
+total_steps: 50000
+reward_aggregation: mean
+hypernet_size: 64
+attention_heads: 4
+gradient_mode: dueling
+batch_size: 16
+learning_starts_episodes: 16
+env_kwargs:
+  num_good: 1
+  num_adversaries: 3
+  num_obstacles: 2
+  max_cycles: 50
+tag_self_play: true
+tag_progress_weight: 8.0
+tag_prey_boundary_guard: true
+checkpoint_interval: 10000
+tag_prey_guard_mode: predictive
+tag_prey_safety_weight: 4.0
+use_rnn: false
+hidden_size: 96
+epsilon_start: 0.5
+epsilon_finish: 0.03
+epsilon_anneal_steps: 30000
+tag_prey_coach_weight: 10.0
+tag_predator_coach_weight: 10.0
+tag_prey_demo_every: 3
+tag_coach_updates: 8

@@ -10,7 +10,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = [
   "mpe2>=1.0,<2", "pettingzoo>=1.24,<2", "gymnasium>=1.0,<2",
   "numpy>=1.26,<3", "torch==2.7.1", "pyyaml>=6,<7",
-  "imageio>=2.35,<3", "pillow>=10,<13", "matplotlib>=3.9,<4",
+  "imageio>=2.35,<3", "pillow>=10,<13", "matplotlib>=3.9,<4", "scipy>=1.13,<2",
 ]
 
 [project.optional-dependencies]
