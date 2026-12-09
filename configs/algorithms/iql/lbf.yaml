@@ -1,0 +1,28 @@
+# DQN-based IQL 优化配置：LBF 合作采集（10 万联合步，纯物理动作掩码 + 5步TD + 正样本优先回放）
+algorithm: iql
+env: lbf
+env_kwargs:
+  id: Foraging-8x8-2p-1f-coop-v3
+seed: 0
+device: cpu
+total_steps: 100000
+hidden_size: 128
+lr: 0.0005
+gamma: 0.99
+buffer_size: 50000
+batch_size: 64
+learning_starts: 500
+train_interval: 4
+target_update_interval: 200
+max_grad_norm: 10.0
+epsilon_start: 1.0
+epsilon_end: 0.05
+epsilon_decay_steps: 30000
+eval_epsilon: 0.05
+share_policy: true
+layer_norm: true
+double_q: true
+dueling: true
+n_step: 5
+positive_replay_fraction: 0.35
+local_action_mask: true

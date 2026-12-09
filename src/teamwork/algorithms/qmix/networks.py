@@ -31,7 +31,8 @@ class LocalQController(nn.Module):
     def __init__(self, spec: EnvironmentSpec, config):
         super().__init__()
         if (
-            not spec.agents or len(set(spec.agents)) != len(spec.agents)
+            not spec.agents
+            or len(set(spec.agents)) != len(spec.agents)
             or len(spec.agents) != len(spec.observation_sizes)
             or len(spec.agents) != len(spec.action_counts)
             or min((*spec.observation_sizes, *spec.action_counts, spec.state_size)) < 1
@@ -43,34 +44,87 @@ class LocalQController(nn.Module):
         self.use_last_action = config["use_last_action"]
         self.use_agent_id = config["use_agent_id"]
         self.max_actions = max(spec.action_counts)
-        width = max(spec.observation_sizes)
-        width += self.max_actions if self.use_last_action else 0
+        self.spread_goal_input = config.get("spread_goal_input", False)
+        self.spread_coordination_features = config.get("spread_coordination_features", False)
+        self.spread_shared_landmark_scores = config.get("spread_shared_landmark_scores", False)
+        count = len(spec.agents)
+        if (self.spread_coordination_features or self.spread_shared_landmark_scores) and (
+            count < 2 or any(n != 6 * count for n in spec.observation_sizes)
+        ):
+            raise ValueError("Spread coordination features require full Spread observations")
+        if self.spread_shared_landmark_scores:
+            if self.use_rnn or any(n != count for n in spec.action_counts):
+                raise ValueError("Shared landmark scores require feedforward landmark control")
+            width = 6 + count + int(self.use_last_action)
+        else:
+            width = 4 if self.spread_goal_input else max(spec.observation_sizes)
+            width += self.max_actions if self.use_last_action else 0
+        if self.spread_coordination_features:
+            width += 2 * count
         width += len(spec.agents) if self.use_agent_id else 0
+        self.rware_layout = None
+        if config.get("rware_navigation_features"):
+            self.rware_layout = config["rware_navigation_layout"]
+        if self.rware_layout is not None:
+            from ..value_decomposition.rware.navigation import delivery_distances
+
+            self.register_buffer(
+                "delivery_costs", delivery_distances(self.rware_layout), persistent=False
+            )
+            width += self.max_actions
         self.input_layer = nn.Linear(width, self.hidden_size)
         self.core = (
-            nn.GRUCell(self.hidden_size, self.hidden_size) if self.use_rnn
+            nn.GRUCell(self.hidden_size, self.hidden_size)
+            if self.use_rnn
             else nn.Linear(self.hidden_size, self.hidden_size)
         )
-        self.output_layer = nn.Linear(self.hidden_size, self.max_actions)
+        output_size = 1 if self.spread_shared_landmark_scores else self.max_actions
+        self.output_layer = nn.Linear(self.hidden_size, output_size)
         self.register_buffer("agent_ids", torch.eye(len(spec.agents)))
         counts = torch.tensor(spec.action_counts)
-        self.register_buffer("action_mask", torch.arange(self.max_actions)[None, :] < counts[:, None])
+        self.register_buffer(
+            "action_mask", torch.arange(self.max_actions)[None, :] < counts[:, None]
+        )
 
     def initial_hidden(self, batch_size):
         return self.agent_ids.new_zeros(batch_size, len(self.spec.agents), self.hidden_size)
 
+    def score_landmarks(self, observations, previous_actions):
+        from ..value_decomposition.spread.observation import landmark_action_features
+
+        count = len(self.spec.agents)
+        parts = [landmark_action_features(observations, count)]
+        if self.use_last_action:
+            parts.append(previous_actions.unsqueeze(-1))
+        if self.use_agent_id:
+            parts.append(
+                self.agent_ids[None, :, None, :].expand(observations.shape[0], -1, count, -1)
+            )
+        embedded = F.relu(self.core(F.relu(self.input_layer(torch.cat(parts, dim=-1)))))
+        return self.output_layer(embedded).squeeze(-1), embedded.mean(dim=-2)
+
     def encode_observations(self, observations, previous_actions):
-        """对每个时刻和每个 agent 独立编码，保留任意前导批次维度。"""
-        parts = [observations]
+        """Project local observations in one batch, preserving leading dimensions."""
+        parts = [observations[..., :4] if self.spread_goal_input else observations]
+        if self.rware_layout is not None:
+            from ..value_decomposition.rware.navigation import delivery_features
+
+            parts.append(delivery_features(observations, self.rware_layout, self.delivery_costs))
+        if self.spread_coordination_features:
+            from ..value_decomposition.spread.observation import coordination_features
+
+            parts.append(coordination_features(observations, len(self.spec.agents)))
         if self.use_last_action:
             parts.append(previous_actions)
         if self.use_agent_id:
             parts.append(self.agent_ids.expand(*observations.shape[:-1], -1))
-        inputs = torch.cat(parts, dim=-1)
-        features = F.relu(self.input_layer(inputs.flatten(0, -2)))
+        inputs = torch.cat(parts, dim=-1).flatten(0, -2)
+        features = F.relu(self.input_layer(inputs))
         return features.reshape(*observations.shape[:-1], self.hidden_size)
 
     def forward(self, observations, previous_actions, hidden):
+        if self.spread_shared_landmark_scores:
+            return self.score_landmarks(observations, previous_actions)
         features = self.encode_observations(observations, previous_actions).flatten(0, 1)
         if self.use_rnn:
             next_hidden = self.core(features, hidden.flatten(0, 1))
@@ -82,9 +136,14 @@ class LocalQController(nn.Module):
             next_hidden.reshape_as(hidden),
         )
 
-    def greedy_actions(self, q_values):
-        # 只屏蔽由空间尺寸补齐的动作；本接口没有动态 available-actions 输入。
-        return q_values.masked_fill(~self.action_mask, -torch.inf).argmax(dim=-1)
+    def available_action_mask(self, available_actions=None):
+        if available_actions is None:
+            return self.action_mask
+        return self.action_mask & available_actions
+
+    def greedy_actions(self, q_values, available_actions=None):
+        mask = self.available_action_mask(available_actions)
+        return q_values.masked_fill(~mask, -torch.inf).argmax(dim=-1)
 
 
 class QMixer(nn.Module):
@@ -102,7 +161,8 @@ class QMixer(nn.Module):
 
         def hypernetwork(output_size):
             return nn.Sequential(
-                nn.Linear(state_size, hypernet_size), nn.ReLU(),
+                nn.Linear(state_size, hypernet_size),
+                nn.ReLU(),
                 nn.Linear(hypernet_size, output_size),
             )
 

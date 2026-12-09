@@ -10,6 +10,7 @@ from torch.nn import functional as F
 
 from ...environments.base import EnvironmentSpec
 from ..base import Algorithm, Policy
+from .availability import value_decomposition_availability
 from .networks import LocalQController, pack_observations
 
 COOPERATIVE_FORMAT = "teamwork.qmix.v1"
@@ -31,8 +32,10 @@ def saved_spec(data):
     try:
         saved = data["spec"]
         return EnvironmentSpec(
-            tuple(saved["agents"]), tuple(saved["observation_sizes"]),
-            tuple(saved["action_counts"]), saved["state_size"],
+            tuple(saved["agents"]),
+            tuple(saved["observation_sizes"]),
+            tuple(saved["action_counts"]),
+            saved["state_size"],
         )
     except (KeyError, TypeError) as error:
         raise ValueError("Invalid QMIX checkpoint EnvironmentSpec") from error
@@ -60,20 +63,34 @@ def resolve_device(device):
 
 def validate_epsilon(epsilon):
     if (
-        isinstance(epsilon, bool) or not isinstance(epsilon, Real)
-        or not math.isfinite(epsilon) or not 0 <= epsilon <= 1
+        isinstance(epsilon, bool)
+        or not isinstance(epsilon, Real)
+        or not math.isfinite(epsilon)
+        or not 0 <= epsilon <= 1
     ):
         raise ValueError("epsilon must be finite and lie in [0, 1]")
     return float(epsilon)
 
 
 class QMIXPolicy(Policy):
-    def __init__(self, controller, evaluation_epsilon=0.05):
+    def __init__(self, controller, evaluation_epsilon=0.05, *, action_availability=None):
         self.controller = controller
+        self.action_availability = action_availability
         self.evaluation_epsilon = validate_epsilon(evaluation_epsilon)
+        self.spread_goals = None
+        if controller.spread_goal_input:
+            from ..value_decomposition.spread.observation import SpreadGoals
+
+            self.spread_goals = SpreadGoals(controller.spec)
         self.reset()
 
+    def pack(self, observations):
+        packed = pack_observations(observations, self.controller.spec)
+        return self.spread_goals.pack(packed) if self.spread_goals is not None else packed
+
     def reset(self):
+        if self.spread_goals is not None:
+            self.spread_goals.reset()
         self.hidden = self.controller.initial_hidden(1)
         self.previous_actions = self.hidden.new_zeros(
             1, len(self.controller.spec.agents), self.controller.max_actions
@@ -84,22 +101,38 @@ class QMIXPolicy(Policy):
         return self.sample_actions(observations, epsilon, np.random)
 
     @torch.no_grad()
-    def sample_actions(self, observations, epsilon, rng):
+    def sample_actions(
+        self, observations, epsilon, rng, *, available_actions=None, exploratory_actions=None
+    ):
         epsilon = validate_epsilon(epsilon)
+        if available_actions is None and self.action_availability is not None:
+            available_actions = self.action_availability()
+        mask = None
+        if available_actions is not None:
+            mask = torch.as_tensor(available_actions, device=self.hidden.device, dtype=torch.bool)
         packed = torch.as_tensor(
-            pack_observations(observations, self.controller.spec),
+            self.pack(observations),
             device=self.hidden.device,
         ).unsqueeze(0)
         values, self.hidden = self.controller(packed, self.previous_actions, self.hidden)
-        actions = self.controller.greedy_actions(values)[0].cpu().numpy().copy()
+        actions = self.controller.greedy_actions(values, mask)[0].cpu().numpy().copy()
         if epsilon > 0:
             for index, count in enumerate(self.controller.spec.action_counts):
                 if rng.random() < epsilon:
-                    actions[index] = rng.choice(count)
+                    choices = (
+                        count
+                        if available_actions is None
+                        else np.flatnonzero(available_actions[index])
+                    )
+                    actions[index] = (
+                        rng.choice(choices)
+                        if exploratory_actions is None
+                        else exploratory_actions[index]
+                    )
         action_tensor = torch.as_tensor(actions, device=self.hidden.device)
-        self.previous_actions = F.one_hot(
-            action_tensor, self.controller.max_actions
-        ).to(self.hidden.dtype).unsqueeze(0)
+        self.previous_actions = (
+            F.one_hot(action_tensor, self.controller.max_actions).to(self.hidden.dtype).unsqueeze(0)
+        )
         return dict(zip(self.controller.spec.agents, map(int, actions)))
 
 
@@ -124,11 +157,13 @@ class QMIXTagPolicy(Policy):
         return actions
 
 
-def load_local_policy(spec, data, config, device):
+def load_local_policy(spec, data, config, device, *, action_availability=None):
     controller = LocalQController(spec, config).to(device)
     controller.load_state_dict(data["controller"])
     controller.eval()
-    return QMIXPolicy(controller, config["evaluation_epsilon"])
+    return QMIXPolicy(
+        controller, config["evaluation_epsilon"], action_availability=action_availability
+    )
 
 
 class QMIXAlgorithm(Algorithm):
@@ -142,7 +177,8 @@ class QMIXAlgorithm(Algorithm):
         device = resolve_device(device)
         data = torch.load(checkpoint, map_location="cpu", weights_only=True)
         if (
-            not isinstance(data, dict) or data.get("format") not in {COOPERATIVE_FORMAT, TAG_FORMAT}
+            not isinstance(data, dict)
+            or data.get("format") not in {COOPERATIVE_FORMAT, TAG_FORMAT}
             or data.get("config", {}).get("algorithm") != "qmix"
         ):
             raise ValueError("Unsupported QMIX checkpoint format or algorithm")
@@ -153,7 +189,13 @@ class QMIXAlgorithm(Algorithm):
             pack_observations(observations, spec)
         config = data["config"]
         if data["format"] == COOPERATIVE_FORMAT:
-            return load_local_policy(spec, data, config, device)
+            return load_local_policy(
+                spec,
+                data,
+                config,
+                device,
+                action_availability=value_decomposition_availability(config, env, spec),
+            )
         teams = data.get("teams", {})
         if set(teams) != set(TAG_TEAM_SIZES):
             raise ValueError("QMIX Tag checkpoint must contain both opposing teams")
@@ -162,12 +204,19 @@ class QMIXAlgorithm(Algorithm):
         if sorted(all_agents) != sorted(spec.agents):
             raise ValueError("QMIX Tag checkpoint teams must partition the full agent population")
         for team, team_spec in team_specs.items():
-            if (
-                len(team_spec.agents) != TAG_TEAM_SIZES[team]
-                or team_spec != subset_spec(spec, team_spec.agents)
+            if len(team_spec.agents) != TAG_TEAM_SIZES[team] or team_spec != subset_spec(
+                spec, team_spec.agents
             ):
                 raise ValueError(f"Invalid QMIX Tag {team} EnvironmentSpec")
-        return QMIXTagPolicy(spec, {
-            team: load_local_policy(team_specs[team], record, config, device)
-            for team, record in teams.items()
-        })
+        if env is not None:
+            from ..value_decomposition.tag import team_specs as environment_team_specs
+
+            if team_specs != environment_team_specs(env):
+                raise ValueError("QMIX Tag checkpoint team spaces do not match the environment")
+        return QMIXTagPolicy(
+            spec,
+            {
+                team: load_local_policy(team_specs[team], record, config, device)
+                for team, record in teams.items()
+            },
+        )

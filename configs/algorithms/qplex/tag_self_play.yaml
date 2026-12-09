@@ -1,0 +1,19 @@
+env: tag
+algorithm: qplex
+seed: 0
+device: cpu
+total_steps: 50000
+reward_aggregation: mean
+hypernet_size: 64
+attention_heads: 4
+gradient_mode: dueling
+batch_size: 16
+learning_starts_episodes: 16
+env_kwargs:
+  num_good: 1
+  num_adversaries: 3
+  num_obstacles: 2
+  max_cycles: 50
+tag_self_play: true
+tag_progress_weight: 8.0
+tag_prey_boundary_guard: true

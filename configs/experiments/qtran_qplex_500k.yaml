@@ -1,0 +1,21 @@
+training:
+  steps: 500000
+  seeds: [0, 1, 2]
+  checkpoint_interval: 100000
+evaluation:
+  episodes: 100
+  seed: 4000000
+
+scenarios:
+  rware:
+    qtran: configs/algorithms/qtran/rware_delivery.yaml
+    qplex: configs/algorithms/qplex/rware_delivery.yaml
+  tag:
+    qtran: configs/algorithms/qtran/tag_self_play_coached.yaml
+    qplex: configs/algorithms/qplex/tag_self_play_coached.yaml
+  lbf:
+    qtran: configs/algorithms/qtran/lbf_positive_replay.yaml
+    qplex: configs/algorithms/qplex/lbf_guided.yaml
+  spread:
+    qtran: configs/algorithms/qtran/spread_six_learned_goals.yaml
+    qplex: configs/algorithms/qplex/spread_six_learned_goals.yaml

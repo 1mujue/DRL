@@ -31,19 +31,17 @@ def main():
         run("-m", "pytest", "-q")
     (ROOT / "runs").mkdir(exist_ok=True)
     out = Path(tempfile.mkdtemp(prefix="smoke-", dir=ROOT / "runs"))
-    for algorithm in ("ippo", "mappo"):
+    for algorithm in ("ippo", "centralized_ppo", "iql"):
         run(
             "-m",
             "teamwork.cli",
             "train",
             "--config",
-            "configs/algorithms/ppo.yaml",
-            "--algorithm",
-            algorithm,
+            f"configs/algorithms/{algorithm}.yaml",
             "--env",
             "spread",
             "--steps",
-            "64",
+            "1024",
             "--out",
             out / algorithm,
         )
@@ -65,7 +63,8 @@ def main():
         "teamwork.cli",
         "compare",
         out / "ippo.json",
-        out / "mappo.json",
+        out / "centralized_ppo.json",
+        out / "iql.json",
         "--metric",
         "final_coverage",
         "--out",

@@ -1,0 +1,21 @@
+env: rware
+algorithm: qplex
+seed: 0
+device: cpu
+total_steps: 50000
+reward_aggregation: mean
+hypernet_size: 64
+attention_heads: 4
+gradient_mode: dueling
+batch_size: 8
+learning_starts_episodes: 8
+env_kwargs:
+  id: rware-tiny-2ag-v2
+  sensor_range: 3
+  max_steps: 500
+  reward_type: INDIVIDUAL
+updates_per_episode: 1
+task_demo_every: 1
+task_demo_weight: 10.0
+task_demo_updates: 25
+use_rnn: false
