@@ -196,12 +196,18 @@ def test_vdn_trains_saves_loads_and_evaluates(tmp_path):
         run_training(config, checkpoint.parent)
 
 
-def test_vdn_rejects_adversarial_tag(tmp_path):
-    with pytest.raises(ValueError, match="cooperative learner"):
-        train(
-            {"env": "tag", "algorithm": "vdn", "seed": 0, "total_steps": 1},
-            tmp_path / "tag",
-        )
+def test_vdn_trains_both_tag_teams(tmp_path):
+    config = {
+        "env": "tag",
+        "algorithm": "vdn",
+        "seed": 0,
+        "total_steps": 4,
+        "env_kwargs": {"max_cycles": 2},
+    }
+    checkpoint = run_training(config, tmp_path / "tag")
+    result = evaluate("tag", episodes=1, checkpoint=checkpoint, team="predators", opponent="rule")
+    assert result["training_setup"] == {"team": "all", "opponent": None}
+    assert result["benchmark"]["team"] == "predators"
 
 
 @pytest.mark.parametrize(

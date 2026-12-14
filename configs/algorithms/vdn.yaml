@@ -3,7 +3,7 @@ env: spread
 algorithm: vdn
 seed: 0
 device: cpu
-total_steps: 100000
+total_steps: 500000
 # 仅用于 VDN 的训练目标；评估仍报告环境原始奖励与统一任务指标。
 team_reward: mean
 hidden_size: 64

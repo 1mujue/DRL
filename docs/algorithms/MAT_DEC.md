@@ -28,8 +28,11 @@ python -m teamwork.cli train --config configs/algorithms/mat_dec.yaml --steps 51
 python -m teamwork.cli evaluate --checkpoint runs/mat_dec_spread_check/model.pt --episodes 5 --out runs/mat_dec_spread_check/eval.json --gif runs/mat_dec_spread_check/demo.gif
 python -m teamwork.cli plot --csv runs/mat_dec_spread_check/episodes.csv --out runs/mat_dec_spread_check/training_curve.png
 
-# 正式预算的初始配置：10 万步，效果需要后续实验验证。
+# 三人正式 Spread 预算：50 万联合环境步，效果需要后续实验验证。
 python -m teamwork.cli train --config configs/algorithms/mat_dec.yaml --seed 0 --out runs/mat_dec_spread_s0
+
+# 六人、六目标 Spread：使用对应配置和 50 万联合环境步。
+python -m teamwork.cli train --config configs/algorithms/mat_dec/spread6.yaml --out runs/mat_dec_spread6_s0
 
 # 换环境重新训练；共享默认设置来自公共指标协议。
 python -m teamwork.cli train --config configs/algorithms/mat_dec.yaml --env lbf --steps 512 --out runs/mat_dec_lbf_check
@@ -85,13 +88,24 @@ with AlgorithmAPI("runs/mat_dec_sdk") as api:
 
 同官方结构一致的部分：`dec_actor=True` 的局部 MLP、集中 Transformer encoder、逐 agent PPO 概率比。项目适配的差异：单环境采样而非向量并行；PyTorch 标准多头注意力；可支持异构空间；明确的团队奖励聚合；固定 agent，未接入动作掩码、循环网络、连续动作、ValueNorm 和完整续训。默认超参数是项目起点，没有照搬官方 MPE 的 2000 万步预算或宣称完整论文复现。
 
+## Tag 双方训练
+
+`configs/algorithms/mat_dec/tag.yaml` 配置 3 名追捕者、1 名逃避者、2 个障碍和每局 50 步。两方在同一环境行动，各自按阵营奖励更新。
+
+```bash
+python -m teamwork.cli train --config configs/algorithms/mat_dec/tag.yaml --out runs/mat_dec-tag-seed0
+python -m teamwork.cli evaluate --checkpoint runs/mat_dec-tag-seed0/model.pt --team prey --opponent rule --episodes 100 --seed 10000 --out runs/mat_dec-tag-seed0/prey-rule.json
+```
+
+批量运行两种算法使用 `python scripts/run_vdn_mat_dec_benchmark.py tag --workers 2 --out runs/tag-baseline`。默认每种算法使用训练种子 0–2，每个模型训练 100,000 联合步。评估统一使用种子 50000–50099，记录固定对手对局及同一检查点双方对局。已训练追捕队固定后，可在同一种算法内比较训练、规则和随机逃避者。
+
 ## 验证与边界
 
 ### 奖励、环境与公平比较
 
 默认训练奖励为 `team_reward: mean`，即 `r_team = mean_i(r_i)`，给各 agent 的价值学习使用同一团队回报。也可以明确配置 `sum`。配置、模型和 `provenance.json` 都记录奖励口径；环境原始奖励与公共评估指标保持原定义。
 
-目前支持 Spread、LBF、RWARE 合作任务。Tag 包含对抗双方，不能直接取敌我平均奖励；在没有阵营训练封装前，本实现会明确拒绝 Tag。
+支持 Spread、LBF、RWARE 合作任务。Transformer critic 根据队伍的联合局部观测估计团队价值。
 
 MAT-Dec 和 VDN 的默认训练奖励都为 `mean`，两者可以作为同一合作研究轨的起点。正式比较仍需保持场景参数、交互预算、测试种子和训练奖励一致；公共 `compare` 会校验当前评估结果中的奖励聚合与缩放。与 IPPO 等方法比较也应先统一训练奖励。
 

@@ -1,0 +1,1079 @@
+{
+  "schema_version": 1,
+  "training_device": "cpu",
+  "evaluation": "deterministic_direct_actions",
+  "scenes": {
+    "spread3": {
+      "spread3/mat_dec/all": {
+        "training_steps": 500000,
+        "recipe": "spread3-retention-mat",
+        "source_snapshot": "spread3-retention-mat-stage",
+        "evaluation_seed": 1865346727,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "spread3-retention-mat-stage/training/spread3/mat_dec/all/spread3-retention-mat/seed-0/checkpoint/model.pt",
+            "sha256": "91806dd7f62d548cdbb7ecd0d4a326d226148d38f9b82c08704255158cf226ee",
+            "metrics": {
+              "all": {
+                "success": 0.89,
+                "final_coverage": 0.94,
+                "collision_pairs_per_step": 0.0718
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "spread3-retention-mat-stage/training/spread3/mat_dec/all/spread3-retention-mat/seed-1/checkpoint/model.pt",
+            "sha256": "67497ddf22c03c5a1ffcd69931cb4f3c750632d8976d2e9a099a1a2a7793164b",
+            "metrics": {
+              "all": {
+                "success": 0.855,
+                "final_coverage": 0.9216666666666665,
+                "collision_pairs_per_step": 0.0891
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "spread3-retention-mat-stage/training/spread3/mat_dec/all/spread3-retention-mat/seed-2/checkpoint/model.pt",
+            "sha256": "b11a60698ceb054ddf81d2972bbb21bda7525a1b73b8122bf801ea2ddf7b1bdb",
+            "metrics": {
+              "all": {
+                "success": 0.93,
+                "final_coverage": 0.9583333333333335,
+                "collision_pairs_per_step": 0.0806
+              }
+            }
+          }
+        ],
+        "metrics": {
+          "all": {
+            "success": {
+              "mean": 0.8916666666666667,
+              "std_across_training_seeds": 0.037527767497325705,
+              "n_training_seeds": 3
+            },
+            "final_coverage": {
+              "mean": 0.94,
+              "std_across_training_seeds": 0.01833333333333348,
+              "n_training_seeds": 3
+            },
+            "collision_pairs_per_step": {
+              "mean": 0.0805,
+              "std_across_training_seeds": 0.008650433515148243,
+              "n_training_seeds": 3
+            }
+          }
+        }
+      },
+      "spread3/vdn/all": {
+        "training_steps": 500000,
+        "recipe": "spread3-dueling-vdn",
+        "source_snapshot": "spread3-dueling-vdn-stage",
+        "evaluation_seed": 1865346727,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "spread3-dueling-vdn-stage/training/spread3/vdn/all/spread3-dueling-vdn/seed-0/checkpoint/model.pt",
+            "sha256": "ee7a956ff34828024c0f076caecabab8143bd5b8a1686535e0036183dfd5440a",
+            "metrics": {
+              "all": {
+                "success": 0.93,
+                "final_coverage": 0.97,
+                "collision_pairs_per_step": 0.0489
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "spread3-dueling-vdn-stage/training/spread3/vdn/all/spread3-dueling-vdn/seed-1/checkpoint/model.pt",
+            "sha256": "7b58a9fc69a0f8e12cc936e112a7f1b1a76ce58d3c5d04206b2cfcc0374f492f",
+            "metrics": {
+              "all": {
+                "success": 0.965,
+                "final_coverage": 0.9783333333333333,
+                "collision_pairs_per_step": 0.056900000000000006
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "spread3-dueling-vdn-stage/training/spread3/vdn/all/spread3-dueling-vdn/seed-2/checkpoint/model.pt",
+            "sha256": "e2071c4765e141360884b9438f192993a94420592b4670eb4d1f0a932cc86a33",
+            "metrics": {
+              "all": {
+                "success": 0.94,
+                "final_coverage": 0.9716666666666667,
+                "collision_pairs_per_step": 0.0458
+              }
+            }
+          }
+        ],
+        "metrics": {
+          "all": {
+            "success": {
+              "mean": 0.945,
+              "std_across_training_seeds": 0.018027756377319917,
+              "n_training_seeds": 3
+            },
+            "final_coverage": {
+              "mean": 0.9733333333333333,
+              "std_across_training_seeds": 0.00440958551844096,
+              "n_training_seeds": 3
+            },
+            "collision_pairs_per_step": {
+              "mean": 0.05053333333333333,
+              "std_across_training_seeds": 0.005727419430540544,
+              "n_training_seeds": 3
+            }
+          }
+        }
+      }
+    },
+    "spread6": {
+      "spread6/mat_dec/all": {
+        "training_steps": 100000,
+        "recipe": "spread6-robust-slower-cooling",
+        "source_snapshot": "spread6-robust-slower-cooling-stage",
+        "evaluation_seed": 1809087297,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "spread6-robust-slower-cooling-stage/training/spread6/mat_dec/all/spread6-robust-slower-cooling/seed-0/checkpoint/model.pt",
+            "sha256": "df923db029be0cec24489471ef547e6ccfc2e68c79f10654f3a9433f8e1c508a",
+            "metrics": {
+              "all": {
+                "success": 0.54,
+                "final_coverage": 0.8583333333333334,
+                "collision_pairs_per_step": 0.41040000000000004
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "spread6-robust-slower-cooling-stage/training/spread6/mat_dec/all/spread6-robust-slower-cooling/seed-1/checkpoint/model.pt",
+            "sha256": "c09b7f11dcf28585f6d8114f480ce0083581556b2ec0350e9d614b7e8b80a23b",
+            "metrics": {
+              "all": {
+                "success": 0.605,
+                "final_coverage": 0.89,
+                "collision_pairs_per_step": 0.3017
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "spread6-robust-slower-cooling-stage/training/spread6/mat_dec/all/spread6-robust-slower-cooling/seed-2/checkpoint/model.pt",
+            "sha256": "0ba16b95158790aa2ae5c610d75b6ac377b6a9b52fff6435e2caf7eefb49f81f",
+            "metrics": {
+              "all": {
+                "success": 0.51,
+                "final_coverage": 0.8291666666666667,
+                "collision_pairs_per_step": 0.3513
+              }
+            }
+          }
+        ],
+        "metrics": {
+          "all": {
+            "success": {
+              "mean": 0.5516666666666666,
+              "std_across_training_seeds": 0.04856267428111154,
+              "n_training_seeds": 3
+            },
+            "final_coverage": {
+              "mean": 0.8591666666666667,
+              "std_across_training_seeds": 0.03042522710588112,
+              "n_training_seeds": 3
+            },
+            "collision_pairs_per_step": {
+              "mean": 0.3544666666666667,
+              "std_across_training_seeds": 0.05441914491549214,
+              "n_training_seeds": 3
+            }
+          }
+        }
+      },
+      "spread6/vdn/all": {
+        "training_steps": 100000,
+        "recipe": "dueling-vdn-entity-relations",
+        "source_snapshot": "dueling-vdn-stage",
+        "evaluation_seed": 1809087297,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "dueling-vdn-stage/training/spread6/vdn/all/dueling-vdn-entity-relations/seed-0/checkpoint/model.pt",
+            "sha256": "009f35d3facaceef65594aa8269321935fa7ec26956134c0f906f730f9ce6907",
+            "metrics": {
+              "all": {
+                "success": 0.465,
+                "final_coverage": 0.8766666666666666,
+                "collision_pairs_per_step": 0.20840000000000003
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "dueling-vdn-stage/training/spread6/vdn/all/dueling-vdn-entity-relations/seed-1/checkpoint/model.pt",
+            "sha256": "e8377b0376be116b90c74d83e9844206a1fae2ab0ccba013dfcea7b91d803362",
+            "metrics": {
+              "all": {
+                "success": 0.71,
+                "final_coverage": 0.9391666666666666,
+                "collision_pairs_per_step": 0.20840000000000003
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "dueling-vdn-stage/training/spread6/vdn/all/dueling-vdn-entity-relations/seed-2/checkpoint/model.pt",
+            "sha256": "d82d31cf79d01b298250f8bb1af72d1ac2b4bc9a594d408b1074f2685c92b7c4",
+            "metrics": {
+              "all": {
+                "success": 0.525,
+                "final_coverage": 0.8933333333333334,
+                "collision_pairs_per_step": 0.2529
+              }
+            }
+          }
+        ],
+        "metrics": {
+          "all": {
+            "success": {
+              "mean": 0.5666666666666667,
+              "std_across_training_seeds": 0.1277040850299368,
+              "n_training_seeds": 3
+            },
+            "final_coverage": {
+              "mean": 0.9030555555555555,
+              "std_across_training_seeds": 0.032364389438141766,
+              "n_training_seeds": 3
+            },
+            "collision_pairs_per_step": {
+              "mean": 0.22323333333333337,
+              "std_across_training_seeds": 0.025692086978938336,
+              "n_training_seeds": 3
+            }
+          }
+        }
+      }
+    },
+    "lbf": {
+      "lbf/mat_dec/all": {
+        "training_steps": 100000,
+        "recipe": "outcomes",
+        "source_snapshot": ".",
+        "evaluation_seed": 1852104118,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "training/lbf/mat_dec/all/outcomes/seed-0/checkpoint/model.pt",
+            "sha256": "df77afcd551dae36e653197127ef19533ff66831e89f0b948c0712423190f9d6",
+            "metrics": {
+              "all": {
+                "success": 0.985,
+                "completion_step": 9.126903553299492
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "training/lbf/mat_dec/all/outcomes/seed-1/checkpoint/model.pt",
+            "sha256": "80eb606b88668802e28194c622c5d02caa853862eb718f8d16f6ba4af5e93815",
+            "metrics": {
+              "all": {
+                "success": 0.995,
+                "completion_step": 7.472361809045226
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "training/lbf/mat_dec/all/outcomes/seed-2/checkpoint/model.pt",
+            "sha256": "8ade8caf7215d4d99efaaf5e9fd255d71ad79480b972aae644b89885d2d1676c",
+            "metrics": {
+              "all": {
+                "success": 0.965,
+                "completion_step": 7.932642487046632
+              }
+            }
+          },
+          {
+            "seed": 3,
+            "checkpoint": "training/lbf/mat_dec/all/outcomes/seed-3/checkpoint/model.pt",
+            "sha256": "dd5a4dc18d9d501ba8496845b1023956d35351af75b52c8b80e39c728d3ac09d",
+            "metrics": {
+              "all": {
+                "success": 0.985,
+                "completion_step": 7.949238578680203
+              }
+            }
+          },
+          {
+            "seed": 4,
+            "checkpoint": "training/lbf/mat_dec/all/outcomes/seed-4/checkpoint/model.pt",
+            "sha256": "c00ad71f95d77f4a973ec7deeb1f362048e6862b0abd95bec64542f1cb16d1c3",
+            "metrics": {
+              "all": {
+                "success": 0.97,
+                "completion_step": 7.139175257731959
+              }
+            }
+          }
+        ],
+        "metrics": {
+          "all": {
+            "success": {
+              "mean": 0.98,
+              "std_across_training_seeds": 0.012247448713915901,
+              "n_training_seeds": 5
+            },
+            "completion_step": {
+              "mean": 7.9240643371607025,
+              "std_across_training_seeds": 0.7529302005971965,
+              "n_training_seeds": 5
+            }
+          }
+        }
+      },
+      "lbf/vdn/all": {
+        "training_steps": 100000,
+        "recipe": "native-feedback",
+        "source_snapshot": "lbf-vdn-native-feedback-stage",
+        "evaluation_seed": 1852104118,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "lbf-vdn-native-feedback-stage/training/lbf/vdn/all/native-feedback/seed-0/checkpoint/model.pt",
+            "sha256": "88216fb0ded44c51e376c22bc0c105217bf1789528b0c10f820d73f795a10ebd",
+            "metrics": {
+              "all": {
+                "success": 0.99,
+                "completion_step": 7.0353535353535355
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "lbf-vdn-native-feedback-stage/training/lbf/vdn/all/native-feedback/seed-1/checkpoint/model.pt",
+            "sha256": "cbc2b113de7e05a8b0d36e8efdb8bb47096f094883bfd861edc3580cb65b87af",
+            "metrics": {
+              "all": {
+                "success": 1,
+                "completion_step": 7.035
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "lbf-vdn-native-feedback-stage/training/lbf/vdn/all/native-feedback/seed-2/checkpoint/model.pt",
+            "sha256": "7291e2b7f8ddaf192e76232bfa488995dcdeb06ad40a21108a1d6267d7c3b289",
+            "metrics": {
+              "all": {
+                "success": 0.995,
+                "completion_step": 6.36180904522613
+              }
+            }
+          },
+          {
+            "seed": 3,
+            "checkpoint": "lbf-vdn-native-feedback-stage/training/lbf/vdn/all/native-feedback/seed-3/checkpoint/model.pt",
+            "sha256": "b4fbc4cbfdba4aac4eb15346d20b9082a9c743f970bc052cd3a8acf53bd2ddeb",
+            "metrics": {
+              "all": {
+                "success": 1,
+                "completion_step": 7.255
+              }
+            }
+          },
+          {
+            "seed": 4,
+            "checkpoint": "lbf-vdn-native-feedback-stage/training/lbf/vdn/all/native-feedback/seed-4/checkpoint/model.pt",
+            "sha256": "97f20764e6bfb0e86ebd17b3a7622d4ffcef44709d770ce2b4af61029852a1f3",
+            "metrics": {
+              "all": {
+                "success": 1,
+                "completion_step": 7.77
+              }
+            }
+          }
+        ],
+        "metrics": {
+          "all": {
+            "success": {
+              "mean": 0.997,
+              "std_across_training_seeds": 0.004472135954999583,
+              "n_training_seeds": 5
+            },
+            "completion_step": {
+              "mean": 7.091432516115933,
+              "std_across_training_seeds": 0.5064306571981806,
+              "n_training_seeds": 5
+            }
+          }
+        }
+      }
+    },
+    "rware": {
+      "rware/mat_dec/all": {
+        "training_steps": 500000,
+        "recipe": "warehouse-outcome-history",
+        "source_snapshot": "rware-outcome-history-stage",
+        "evaluation_seed": 1868750202,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "rware-outcome-history-stage/training/rware/mat_dec/all/warehouse-outcome-history/seed-0/checkpoint/model.pt",
+            "sha256": "194ccf7cd5253e36670895d6d29e2ea433bc7b7cb72ff2e334ef5baf50381cb0",
+            "metrics": {
+              "all": {
+                "deliveries": 17.07
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "rware-outcome-history-stage/training/rware/mat_dec/all/warehouse-outcome-history/seed-1/checkpoint/model.pt",
+            "sha256": "408addde0901df8135c2f61cc7eed13448c530c04fcb297a5a6fe374ef040c25",
+            "metrics": {
+              "all": {
+                "deliveries": 12.825
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "rware-outcome-history-stage/training/rware/mat_dec/all/warehouse-outcome-history/seed-2/checkpoint/model.pt",
+            "sha256": "2817e48f27cbe6ce510f865ab1f79a6638a238e9f83216534d0045dcf5ea591a",
+            "metrics": {
+              "all": {
+                "deliveries": 18.87
+              }
+            }
+          }
+        ],
+        "metrics": {
+          "all": {
+            "deliveries": {
+              "mean": 16.255,
+              "std_across_training_seeds": 3.103816199455117,
+              "n_training_seeds": 3
+            }
+          }
+        }
+      },
+      "rware/vdn/all": {
+        "training_steps": 500000,
+        "recipe": "warehouse-vdn-greedy-episodes",
+        "source_snapshot": "rware-vdn-greedy-episodes-stage",
+        "evaluation_seed": 1868750202,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "rware-vdn-greedy-episodes-stage/training/rware/vdn/all/warehouse-vdn-greedy-episodes/seed-0/checkpoint/model.pt",
+            "sha256": "00a013e1b4978482b43e4aab5ae4eca5c2c97614e7f5711d56a5525b14b177d8",
+            "metrics": {
+              "all": {
+                "deliveries": 5.4
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "rware-vdn-greedy-episodes-stage/training/rware/vdn/all/warehouse-vdn-greedy-episodes/seed-1/checkpoint/model.pt",
+            "sha256": "7791e23ce2d7190facbbe17e6510bb0549f18b74b39314591200eeed495dfa0d",
+            "metrics": {
+              "all": {
+                "deliveries": 8.055
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "rware-vdn-greedy-episodes-stage/training/rware/vdn/all/warehouse-vdn-greedy-episodes/seed-2/checkpoint/model.pt",
+            "sha256": "490589fd6035364452eb4a88c9558ef93f44bb7b7793ba2b927711680d2e5bf8",
+            "metrics": {
+              "all": {
+                "deliveries": 11.235
+              }
+            }
+          }
+        ],
+        "metrics": {
+          "all": {
+            "deliveries": {
+              "mean": 8.23,
+              "std_across_training_seeds": 2.9214337233625542,
+              "n_training_seeds": 3
+            }
+          }
+        }
+      }
+    },
+    "tag": {
+      "tag/mat_dec/predators": {
+        "training_steps": 100000,
+        "recipe": "outcomes",
+        "source_snapshot": ".",
+        "evaluation_seed": 1869859444,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "training/tag/mat_dec/predators/outcomes/seed-0/checkpoint/model.pt",
+            "sha256": "9b31087aa94f5b1c7a9f8f4dbdf74a81bb930c2e7763d5bdea2704d0918d0fd0",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.975,
+                "first_contact_step": 17.076923076923077,
+                "prey_outside_rate": 0
+              },
+              "random": {
+                "capture_success": 1,
+                "first_contact_step": 13.7,
+                "prey_outside_rate": 0
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "training/tag/mat_dec/predators/outcomes/seed-1/checkpoint/model.pt",
+            "sha256": "e70b22f7f15714534e616bd14a099e3da77d3578add55fe835c6b24a48748331",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.99,
+                "first_contact_step": 17.585858585858585,
+                "prey_outside_rate": 0
+              },
+              "random": {
+                "capture_success": 0.99,
+                "first_contact_step": 12.893939393939394,
+                "prey_outside_rate": 0
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "training/tag/mat_dec/predators/outcomes/seed-2/checkpoint/model.pt",
+            "sha256": "c34ae907e852c2f973bc0bc216482870e6647d56a9c3a77f33db9e039df90df4",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.99,
+                "first_contact_step": 17.994949494949495,
+                "prey_outside_rate": 0
+              },
+              "random": {
+                "capture_success": 0.995,
+                "first_contact_step": 13.256281407035177,
+                "prey_outside_rate": 0
+              }
+            }
+          },
+          {
+            "seed": 3,
+            "checkpoint": "training/tag/mat_dec/predators/outcomes/seed-3/checkpoint/model.pt",
+            "sha256": "86125d421872687d80ed0815c72664e07a95a848359c117cddb5bb81aeae3434",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.98,
+                "first_contact_step": 17.270408163265305,
+                "prey_outside_rate": 0
+              },
+              "random": {
+                "capture_success": 1,
+                "first_contact_step": 12.8,
+                "prey_outside_rate": 0
+              }
+            }
+          },
+          {
+            "seed": 4,
+            "checkpoint": "training/tag/mat_dec/predators/outcomes/seed-4/checkpoint/model.pt",
+            "sha256": "9833588fbc0255db4254940f1bc1f625f9007fb90639add388f896683a1ed808",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.98,
+                "first_contact_step": 18.107142857142858,
+                "prey_outside_rate": 0
+              },
+              "random": {
+                "capture_success": 1,
+                "first_contact_step": 12.855,
+                "prey_outside_rate": 0
+              }
+            }
+          }
+        ],
+        "metrics": {
+          "rule": {
+            "capture_success": {
+              "mean": 0.983,
+              "std_across_training_seeds": 0.006708203932499375,
+              "n_training_seeds": 5
+            },
+            "first_contact_step": {
+              "mean": 17.607056435627864,
+              "std_across_training_seeds": 0.4459176607246907,
+              "n_training_seeds": 5
+            },
+            "prey_outside_rate": {
+              "mean": 0,
+              "std_across_training_seeds": 0,
+              "n_training_seeds": 5
+            }
+          },
+          "random": {
+            "capture_success": {
+              "mean": 0.997,
+              "std_across_training_seeds": 0.004472135954999583,
+              "n_training_seeds": 5
+            },
+            "first_contact_step": {
+              "mean": 13.101044160194915,
+              "std_across_training_seeds": 0.3797711153452807,
+              "n_training_seeds": 5
+            },
+            "prey_outside_rate": {
+              "mean": 0,
+              "std_across_training_seeds": 0,
+              "n_training_seeds": 5
+            }
+          }
+        }
+      },
+      "tag/mat_dec/prey": {
+        "training_steps": 100000,
+        "recipe": "stability",
+        "source_snapshot": "tag-reflection-rule-mix-stage",
+        "evaluation_seed": 1857415043,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "tag-reflection-rule-mix-stage/training/tag/mat_dec/prey/stability/seed-0/checkpoint/model.pt",
+            "sha256": "e5d7f6bf2419d24dd0ebdb3e3b764b9c6f4176c9b69dab1069c3652f726901c9",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.28,
+                "first_contact_step": 16.535714285714285,
+                "prey_outside_rate": 0
+              },
+              "random": {
+                "capture_success": 0.085,
+                "first_contact_step": 9.294117647058824,
+                "prey_outside_rate": 0
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "tag-reflection-rule-mix-stage/training/tag/mat_dec/prey/stability/seed-1/checkpoint/model.pt",
+            "sha256": "c726ecdc65e718c1a8fe2921bedf1fc26bac87975dcf757fbe001461cdbae543",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.31,
+                "first_contact_step": 16.241935483870968,
+                "prey_outside_rate": 0
+              },
+              "random": {
+                "capture_success": 0.095,
+                "first_contact_step": 8.052631578947368,
+                "prey_outside_rate": 0
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "tag-reflection-rule-mix-stage/training/tag/mat_dec/prey/stability/seed-2/checkpoint/model.pt",
+            "sha256": "ab773bd8971e8210f7d953bf6a00a08ed1c13ee71f935017416e8abad194be68",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.255,
+                "first_contact_step": 12.431372549019608,
+                "prey_outside_rate": 0
+              },
+              "random": {
+                "capture_success": 0.08,
+                "first_contact_step": 7.0625,
+                "prey_outside_rate": 0
+              }
+            }
+          },
+          {
+            "seed": 3,
+            "checkpoint": "tag-reflection-rule-mix-stage/training/tag/mat_dec/prey/stability/seed-3/checkpoint/model.pt",
+            "sha256": "3cefed86bfa43fe938d50cff1dfc800af07cc00e8659e3cc46e36a453d3cd1f4",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.24,
+                "first_contact_step": 14.208333333333334,
+                "prey_outside_rate": 0
+              },
+              "random": {
+                "capture_success": 0.185,
+                "first_contact_step": 16.45945945945946,
+                "prey_outside_rate": 0
+              }
+            }
+          },
+          {
+            "seed": 4,
+            "checkpoint": "tag-reflection-rule-mix-stage/training/tag/mat_dec/prey/stability/seed-4/checkpoint/model.pt",
+            "sha256": "67ae341168a247b332f1e4110cff4c528659ee07415cff4cc2fc2a23356d6ee9",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.27,
+                "first_contact_step": 13.944444444444445,
+                "prey_outside_rate": 0
+              },
+              "random": {
+                "capture_success": 0.105,
+                "first_contact_step": 13.523809523809524,
+                "prey_outside_rate": 0
+              }
+            }
+          }
+        ],
+        "metrics": {
+          "rule": {
+            "capture_success": {
+              "mean": 0.271,
+              "std_across_training_seeds": 0.02655183609470351,
+              "n_training_seeds": 5
+            },
+            "first_contact_step": {
+              "mean": 14.672360019276528,
+              "std_across_training_seeds": 1.7104723728043445,
+              "n_training_seeds": 5
+            },
+            "prey_outside_rate": {
+              "mean": 0,
+              "std_across_training_seeds": 0,
+              "n_training_seeds": 5
+            }
+          },
+          "random": {
+            "capture_success": {
+              "mean": 0.11,
+              "std_across_training_seeds": 0.04301162633521313,
+              "n_training_seeds": 5
+            },
+            "first_contact_step": {
+              "mean": 10.878503641855035,
+              "std_across_training_seeds": 3.974997696170244,
+              "n_training_seeds": 5
+            },
+            "prey_outside_rate": {
+              "mean": 0,
+              "std_across_training_seeds": 0,
+              "n_training_seeds": 5
+            }
+          }
+        }
+      },
+      "tag/vdn/predators": {
+        "training_steps": 100000,
+        "recipe": "outcomes",
+        "source_snapshot": ".",
+        "evaluation_seed": 1853753581,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "training/tag/vdn/predators/outcomes/seed-0/checkpoint/model.pt",
+            "sha256": "30a5cd1e0ba15c674cef044de2330a00adae928f06d9f9fe19f8f1efde4ac80f",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.92,
+                "first_contact_step": 19.73913043478261,
+                "prey_outside_rate": 0
+              },
+              "random": {
+                "capture_success": 0.975,
+                "first_contact_step": 14.61025641025641,
+                "prey_outside_rate": 0
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "training/tag/vdn/predators/outcomes/seed-1/checkpoint/model.pt",
+            "sha256": "0ce5c002791e92a677f488a37da150fb1148986f5f162f0601b89bd2f8317393",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.94,
+                "first_contact_step": 19.319148936170212,
+                "prey_outside_rate": 0
+              },
+              "random": {
+                "capture_success": 0.99,
+                "first_contact_step": 14.858585858585858,
+                "prey_outside_rate": 0
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "training/tag/vdn/predators/outcomes/seed-2/checkpoint/model.pt",
+            "sha256": "f8fb91fb131b3bc975ea2eec4ad7579fbdb26c10f5f553f4b1d5f419cc2b8ca0",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.94,
+                "first_contact_step": 20.04255319148936,
+                "prey_outside_rate": 0
+              },
+              "random": {
+                "capture_success": 0.99,
+                "first_contact_step": 15.707070707070708,
+                "prey_outside_rate": 0
+              }
+            }
+          },
+          {
+            "seed": 3,
+            "checkpoint": "training/tag/vdn/predators/outcomes/seed-3/checkpoint/model.pt",
+            "sha256": "edf232eda21e727a76179ddae03860e982e8db1b4e32b8a44eed605639a05a2d",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.96,
+                "first_contact_step": 19.729166666666668,
+                "prey_outside_rate": 0
+              },
+              "random": {
+                "capture_success": 0.99,
+                "first_contact_step": 15.515151515151516,
+                "prey_outside_rate": 0
+              }
+            }
+          },
+          {
+            "seed": 4,
+            "checkpoint": "training/tag/vdn/predators/outcomes/seed-4/checkpoint/model.pt",
+            "sha256": "1a26f8f12cdb23f131134f2487e3bb59bccfcade492756dc48a258a95c1543d5",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.97,
+                "first_contact_step": 19.74742268041237,
+                "prey_outside_rate": 0
+              },
+              "random": {
+                "capture_success": 0.98,
+                "first_contact_step": 13.653061224489797,
+                "prey_outside_rate": 0
+              }
+            }
+          }
+        ],
+        "metrics": {
+          "rule": {
+            "capture_success": {
+              "mean": 0.946,
+              "std_across_training_seeds": 0.019493588689617907,
+              "n_training_seeds": 5
+            },
+            "first_contact_step": {
+              "mean": 19.715484381904243,
+              "std_across_training_seeds": 0.2577897337915439,
+              "n_training_seeds": 5
+            },
+            "prey_outside_rate": {
+              "mean": 0,
+              "std_across_training_seeds": 0,
+              "n_training_seeds": 5
+            }
+          },
+          "random": {
+            "capture_success": {
+              "mean": 0.985,
+              "std_across_training_seeds": 0.007071067811865481,
+              "n_training_seeds": 5
+            },
+            "first_contact_step": {
+              "mean": 14.868825143110858,
+              "std_across_training_seeds": 0.8163084501387914,
+              "n_training_seeds": 5
+            },
+            "prey_outside_rate": {
+              "mean": 0,
+              "std_across_training_seeds": 0,
+              "n_training_seeds": 5
+            }
+          }
+        }
+      },
+      "tag/vdn/prey": {
+        "training_steps": 100000,
+        "recipe": "compact-vdn",
+        "source_snapshot": "tag-vdn-compact-rule-practice-stage",
+        "evaluation_seed": 1850787868,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "tag-vdn-compact-rule-practice-stage/training/tag/vdn/prey/compact-vdn/seed-0/checkpoint/model.pt",
+            "sha256": "bd8e21eebd85c96716f3a2cb3a8faa349c78350802861570b3e14d9e4b7dc8f5",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.245,
+                "first_contact_step": 15.346938775510203,
+                "prey_outside_rate": 0
+              },
+              "random": {
+                "capture_success": 0.08,
+                "first_contact_step": 5.4375,
+                "prey_outside_rate": 0
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "tag-vdn-compact-rule-practice-stage/training/tag/vdn/prey/compact-vdn/seed-1/checkpoint/model.pt",
+            "sha256": "caf85358365d327a7b07ab9ec7cc2fbcd7d7beab560427c8c2a56e6e66fca8df",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.2,
+                "first_contact_step": 11.75,
+                "prey_outside_rate": 0
+              },
+              "random": {
+                "capture_success": 0.09,
+                "first_contact_step": 5.444444444444445,
+                "prey_outside_rate": 0
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "tag-vdn-compact-rule-practice-stage/training/tag/vdn/prey/compact-vdn/seed-2/checkpoint/model.pt",
+            "sha256": "d3f9772f2b244130ea8aafbb6dd875a1f40f977977572dc604fe4e1efc3b1839",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.29,
+                "first_contact_step": 13.39655172413793,
+                "prey_outside_rate": 0
+              },
+              "random": {
+                "capture_success": 0.075,
+                "first_contact_step": 2.933333333333333,
+                "prey_outside_rate": 0
+              }
+            }
+          },
+          {
+            "seed": 3,
+            "checkpoint": "tag-vdn-compact-rule-practice-stage/training/tag/vdn/prey/compact-vdn/seed-3/checkpoint/model.pt",
+            "sha256": "9d308dd92ed57d9cac665d2ef725ac6cc251cf7939ae6b24b7a858fad5531bea",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.245,
+                "first_contact_step": 16.102040816326532,
+                "prey_outside_rate": 0
+              },
+              "random": {
+                "capture_success": 0.1,
+                "first_contact_step": 9.45,
+                "prey_outside_rate": 0
+              }
+            }
+          },
+          {
+            "seed": 4,
+            "checkpoint": "tag-vdn-compact-rule-practice-stage/training/tag/vdn/prey/compact-vdn/seed-4/checkpoint/model.pt",
+            "sha256": "2cd917ca0201427354caa7c8c53c72e6d080eaf3c0154b53772d619a5e70a661",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.24,
+                "first_contact_step": 13.395833333333334,
+                "prey_outside_rate": 0
+              },
+              "random": {
+                "capture_success": 0.105,
+                "first_contact_step": 10.523809523809524,
+                "prey_outside_rate": 0
+              }
+            }
+          }
+        ],
+        "metrics": {
+          "rule": {
+            "capture_success": {
+              "mean": 0.244,
+              "std_across_training_seeds": 0.03189827581547315,
+              "n_training_seeds": 5
+            },
+            "first_contact_step": {
+              "mean": 13.9982729298616,
+              "std_across_training_seeds": 1.7338160172990775,
+              "n_training_seeds": 5
+            },
+            "prey_outside_rate": {
+              "mean": 0,
+              "std_across_training_seeds": 0,
+              "n_training_seeds": 5
+            }
+          },
+          "random": {
+            "capture_success": {
+              "mean": 0.09,
+              "std_across_training_seeds": 0.012747548783981962,
+              "n_training_seeds": 5
+            },
+            "first_contact_step": {
+              "mean": 6.75781746031746,
+              "std_across_training_seeds": 3.1434618162804524,
+              "n_training_seeds": 5
+            },
+            "prey_outside_rate": {
+              "mean": 0,
+              "std_across_training_seeds": 0,
+              "n_training_seeds": 5
+            }
+          }
+        }
+      }
+    }
+  },
+  "rule_controls": {
+    "lbf": {
+      "rule": {
+        "evaluation_seed": 1852104118,
+        "episodes": 200,
+        "metric": "success",
+        "mean": 0.635,
+        "std_across_episodes": 0.48263826878156096
+      },
+      "random": {
+        "evaluation_seed": 1852104118,
+        "episodes": 200,
+        "metric": "success",
+        "mean": 0,
+        "std_across_episodes": 0
+      }
+    },
+    "rware": {
+      "rule": {
+        "evaluation_seed": 1868750202,
+        "episodes": 200,
+        "metric": "deliveries",
+        "mean": 17.98,
+        "std_across_episodes": 8.585929824705875
+      },
+      "random": {
+        "evaluation_seed": 1868750202,
+        "episodes": 200,
+        "metric": "deliveries",
+        "mean": 0.01,
+        "std_across_episodes": 0.09974842727441166
+      }
+    }
+  }
+}

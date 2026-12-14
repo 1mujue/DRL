@@ -1,0 +1,45 @@
+algorithm: mat_dec
+device: cpu
+embedding_dim: 64
+num_heads: 1
+num_blocks: 1
+share_actor: true
+team_reward: mean
+rollout_steps: 500
+batch_size: 100
+epochs: 4
+lr: 0.0003
+gamma: 0.98
+gae_lambda: 0.95
+clip: 0.2
+value_clip: true
+entropy_coef: 0.012
+value_coef: 0.5
+max_grad_norm: 0.5
+env: tag
+total_steps: 100000
+train_team: predators
+env_kwargs:
+  num_good: 1
+  num_adversaries: 3
+  num_obstacles: 2
+  max_cycles: 50
+  hard_boundary: true
+opponent_pool_size: 0
+opponent_snapshot_interval: 4000
+opponent_pool_probability: 0.65
+progress_bonus: 2
+tag_contact_bonus: 5
+positive_samples: 12
+epsilon_decay_steps: 60000
+train_opponent: rule
+tag_random_opponent_probability: 0.25
+tag_training_symmetry: dihedral
+tag_survival_training: true
+tag_distance_reward: 0.25
+tag_pursuit_feedback: 0.2
+physical_action_mask: false
+outcome_training_feedback: true
+recipe: outcomes
+campaign_scene: tag
+reward_parameters: {}

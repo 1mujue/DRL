@@ -13,7 +13,7 @@ import torch
 from ..algorithms.baselines import SCRIPTED_HANDOVER_POLICY, baseline_actions, make_baseline_policy
 from ..algorithms.names import CENTRALIZED_PPO, canonical_algorithm_name
 from ..algorithms.registry import make_algorithm
-from ..algorithms.training import validate_training_scope
+from ..algorithms.training import JOINT_TAG_ALGORITHMS, validate_training_scope
 from ..environments.registry import environment_registration, make_env
 from ..experiments.runner import seed_all
 from .metrics import make_metrics, protocol_description, resolved_env_kwargs, summarize
@@ -91,6 +91,8 @@ def _training_conditions(config, env_kwargs):
         reward_divisor = config.get("reward_scale", 10.0)
     elif algorithm in {"vdn", "mat_dec"}:
         reward = config.get("team_reward", "mean")
+        if config["env"] == "tag" and config.get("train_team", "all") == "all":
+            reward = "per_team_" + reward
     elif algorithm == "mappo_ff":
         reward = config.get("reward_aggregation", "individual")
     elif algorithm in {"qmix", "qtran", "qplex", "happo", "hasac_discrete"}:
@@ -119,6 +121,65 @@ def _training_conditions(config, env_kwargs):
 
 def _algorithm_variant(config):
     algorithm = config["algorithm"]
+    if algorithm in {"vdn", "mat_dec"}:
+        keys = (
+            "physical_action_mask",
+            "progress_bonus",
+            "exploration_bonus",
+            "tag_contact_bonus",
+            "tag_distance_reward",
+            "tag_boundary_weight",
+            "tag_prey_progress_bonus",
+            "tag_prey_distance_cap",
+            "tag_prey_boundary_weight",
+            "tag_prey_capture_penalty",
+            "tag_safety_reward",
+            "warehouse_pickup_bonus",
+            "warehouse_route_bonus",
+            "local_reward_weight",
+            "warehouse_requested_drop_penalty",
+            "warehouse_local_td_weight",
+            "warehouse_load_heads",
+            "tag_action_scorer",
+            "tag_survival_training",
+            "tag_prey_pressure_features",
+            "tag_training_symmetry",
+            "tag_pursuit_scorer",
+            "tag_pursuit_feedback",
+            "tag_evasion_encoder",
+            "tag_directional_policy",
+            "spread_directional_movement",
+            "spread_coverage_bonus",
+            "spread_full_coverage_bonus",
+            "spread_distinct_choice_bonus",
+            "spread_collision_penalty",
+            "spread_stability_bonus",
+            "action_failure_penalty",
+            "repeated_pose_penalty",
+            "warehouse_traffic_penalty",
+            "lbf_ready_load_bonus",
+            "grid_exploration_bias",
+            "grid_exploration_steps",
+            "grid_exploration_hold_steps",
+            "warehouse_return_bonus",
+            "warehouse_return_step_cost",
+            "warehouse_aisle_progress",
+            "warehouse_stall_penalty",
+            "landmark_scorer",
+            "spread_landmark_context",
+            "share_q_network",
+            "lbf_relative_observation",
+            "exploration_hold_steps",
+            "double_q",
+            "n_step",
+            "positive_samples",
+            "tag_rule_opponent_probability",
+            "tag_random_opponent_probability",
+            "opponent_pool_size",
+            "opponent_snapshot_interval",
+            "opponent_pool_probability",
+        )
+        return {key: config[key] for key in keys if key in config} or None
     if algorithm not in {"qmix", "qtran", "qplex"}:
         return None
     variant = {
@@ -127,11 +188,22 @@ def _algorithm_variant(config):
         "positive_replay_samples": config.get("positive_replay_samples", 0),
     }
     for key in (
-        "task_progress_weight", "task_demo_every", "task_demo_weight", "task_demo_updates",
-        "spread_goal_input", "spread_corrective_demo",
-        "spread_coordination_features", "spread_coverage_bonus", "spread_shared_landmark_scores",
-        "spread_goal_diversity_bonus", "spread_exploration_hold", "spread_counterfactual_weight",
-        "rware_task_mask", "rware_correction_every", "rware_demo_noop_weight", "rware_navigation_features",
+        "task_progress_weight",
+        "task_demo_every",
+        "task_demo_weight",
+        "task_demo_updates",
+        "spread_goal_input",
+        "spread_corrective_demo",
+        "spread_coordination_features",
+        "spread_coverage_bonus",
+        "spread_shared_landmark_scores",
+        "spread_goal_diversity_bonus",
+        "spread_exploration_hold",
+        "spread_counterfactual_weight",
+        "rware_task_mask",
+        "rware_correction_every",
+        "rware_demo_noop_weight",
+        "rware_navigation_features",
     ):
         if config.get(key):
             variant[key] = config[key]
@@ -142,8 +214,13 @@ def _algorithm_variant(config):
         if config.get("tag_rule_predator_probability"):
             variant["tag_rule_predator_probability"] = config["tag_rule_predator_probability"]
         for key in (
-            "tag_prey_guard_mode", "tag_prey_safety_weight", "tag_prey_coach_weight",
-            "tag_predator_coach_weight", "tag_prey_demo_every", "tag_coach_updates", "tag_coach_symmetry",
+            "tag_prey_guard_mode",
+            "tag_prey_safety_weight",
+            "tag_prey_coach_weight",
+            "tag_predator_coach_weight",
+            "tag_prey_demo_every",
+            "tag_coach_updates",
+            "tag_coach_symmetry",
         ):
             if config.get(key):
                 variant[key] = config[key]
@@ -185,10 +262,13 @@ def evaluate(
             raise ValueError("Checkpoint environment mismatch")
         validate_training_scope(data["config"])
         trained_team = data["config"].get("train_team", "all")
-        if trained_team != "all" and (
-            team != trained_team or opponent != data["config"].get("train_opponent")
-        ):
-            raise ValueError("Evaluation team and opponent must match fixed-opponent training")
+        if trained_team != "all":
+            algorithm = canonical_algorithm_name(data["config"]["algorithm"])
+            if algorithm in JOINT_TAG_ALGORITHMS:
+                if team != trained_team:
+                    raise ValueError("Evaluation team must match the trained Tag team")
+            elif team != trained_team or opponent != data["config"].get("train_opponent"):
+                raise ValueError("Evaluation team and opponent must match fixed-opponent training")
         trained = resolved_env_kwargs(name, data["config"].get("env_kwargs"))
         if env_kwargs is not None and resolved_env_kwargs(name, env_kwargs) != trained:
             raise ValueError("Evaluation settings do not match checkpoint environment")
@@ -216,13 +296,12 @@ def evaluate(
     if not data and policy == SCRIPTED_HANDOVER_POLICY and not settings.get("pose_feedback"):
         raise ValueError("scripted_handover requires pose_feedback in the environment config")
     seed_all(seed)
-    baseline = None if data else make_baseline_policy(name, policy)
     env = make_env(name, render_mode="rgb_array" if gif else None, **settings)
     rows, frames = [], []
-    execution_policy = baseline
     benchmark = None
     timing_trial = None
     try:
+        execution_policy = None if data else make_baseline_policy(name, policy, env)
         for ep in range(episodes):
             obs, _ = env.reset(seed=seed + ep)
             if ep == 0:
@@ -320,6 +399,9 @@ def evaluate(
         "algorithm": canonical_algorithm_name(data["config"]["algorithm"]) if data else policy,
         "algorithm_variant": _algorithm_variant(data["config"]) if data else None,
         "training_seed": data["config"]["seed"] if data else None,
+        "training_episode_seed_start": (
+            data["config"].get("episode_seed_start", data["config"]["seed"]) if data else None
+        ),
         "training_steps": data.get("steps") if data else None,
         "training_setup": {
             "team": data["config"].get("train_team", "all"),

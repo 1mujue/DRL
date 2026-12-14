@@ -1,0 +1,52 @@
+algorithm: vdn
+device: cpu
+hidden_size: 96
+team_reward: mean
+batch_size: 64
+warmup_steps: 256
+replay_capacity: 50000
+update_frequency: 2
+target_update_frequency: 500
+log_frequency: 1000
+lr: 0.0003
+gamma: 0.99
+epsilon_start: 1
+epsilon_end: 0.035
+epsilon_decay_steps: 240000
+double_q: true
+n_step: 6
+positive_samples: 20
+exploration_hold_steps: 1
+share_q_network: true
+warehouse_local_td_weight: 0.75
+warehouse_load_heads: true
+env: rware
+total_steps: 500000
+env_kwargs:
+  id: rware-tiny-2ag-v2
+  sensor_range: 1
+  max_steps: 500
+  reward_type: INDIVIDUAL
+  native_observation_history: true
+progress_bonus: 0.18
+exploration_bonus: 0.007
+warehouse_pickup_bonus: 0.12
+warehouse_route_bonus: 0.05
+warehouse_requested_drop_penalty: 0.05
+outcome_training_feedback: true
+physical_action_mask: false
+recipe: warehouse-vdn-greedy-episodes
+campaign_scene: rware
+request_curriculum: true
+grid_exploration_bias: 2.5
+grid_exploration_steps: 220000
+warehouse_mirror_replay: true
+warehouse_greedy_episodes: true
+reward_parameters:
+  action_failure_penalty: 0.025
+  repeated_pose_penalty: 0.004
+  warehouse_return_bonus: 0.38
+  warehouse_return_step_cost: 0.01
+  warehouse_traffic_penalty: 0.035
+  warehouse_aisle_progress: 0.15
+  warehouse_stall_penalty: 0.08

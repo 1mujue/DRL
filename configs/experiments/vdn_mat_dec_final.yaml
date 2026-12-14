@@ -1,0 +1,132 @@
+# Reproduction plan for the frozen direct-policy experiments.
+scenarios:
+  spread3:
+    runs:
+    - config: ../algorithms/vdn/spread3_final.yaml
+      source_snapshot: spread3-dueling-vdn-stage
+      evaluation:
+        seed: 1865346727
+        episodes: 200
+      episode_seed_starts:
+        0: 1742000000
+        1: 1742600000
+        2: 1743200000
+    - config: ../algorithms/mat_dec/spread3_final.yaml
+      source_snapshot: spread3-retention-mat-stage
+      evaluation:
+        seed: 1865346727
+        episodes: 200
+      episode_seed_starts:
+        0: 1751000000
+        1: 1751600000
+        2: 1752200000
+  spread6:
+    runs:
+    - config: ../algorithms/vdn/spread6_final.yaml
+      source_snapshot: dueling-vdn-stage
+      evaluation:
+        seed: 1809087297
+        episodes: 200
+      episode_seed_starts:
+        0: 1574300000
+        1: 1574900000
+        2: 1575500000
+    - config: ../algorithms/mat_dec/spread6_final.yaml
+      source_snapshot: spread6-robust-slower-cooling-stage
+      evaluation:
+        seed: 1809087297
+        episodes: 200
+      episode_seed_starts:
+        0: 950500000
+        1: 951100000
+        2: 951700000
+  tag:
+    runs:
+    - config: ../algorithms/mat_dec/tag_predators_final.yaml
+      source_snapshot: .
+      evaluation:
+        seed: 1869859444
+        episodes: 200
+      episode_seed_starts:
+        0: 1380000000
+        1: 1380600000
+        2: 1381200000
+        3: 1381800000
+        4: 1382400000
+    - config: ../algorithms/vdn/tag_predators_final.yaml
+      source_snapshot: .
+      evaluation:
+        seed: 1853753581
+        episodes: 200
+      episode_seed_starts:
+        0: 1360000000
+        1: 1360600000
+        2: 1361200000
+        3: 1361800000
+        4: 1362400000
+    - config: ../algorithms/vdn/tag_prey_final.yaml
+      source_snapshot: tag-vdn-compact-rule-practice-stage
+      evaluation:
+        seed: 1850787868
+        episodes: 200
+      episode_seed_starts:
+        0: 725000000
+        1: 725240000
+        2: 725480000
+        3: 725720000
+        4: 725960000
+    - config: ../algorithms/mat_dec/tag_prey_final.yaml
+      source_snapshot: tag-reflection-rule-mix-stage
+      evaluation:
+        seed: 1857415043
+        episodes: 200
+      episode_seed_starts:
+        0: 1588000000
+        1: 1588600000
+        2: 1589200000
+        3: 1589800000
+        4: 1590400000
+  lbf:
+    runs:
+    - config: ../algorithms/vdn/lbf_final.yaml
+      source_snapshot: lbf-vdn-native-feedback-stage
+      evaluation:
+        seed: 1852104118
+        episodes: 200
+      episode_seed_starts:
+        0: 616000000
+        1: 616300000
+        2: 616600000
+        3: 616900000
+        4: 617200000
+    - config: ../algorithms/mat_dec/lbf_final.yaml
+      source_snapshot: .
+      evaluation:
+        seed: 1852104118
+        episodes: 200
+      episode_seed_starts:
+        0: 1300000000
+        1: 1300600000
+        2: 1301200000
+        3: 1301800000
+        4: 1302400000
+  rware:
+    runs:
+    - config: ../algorithms/vdn/rware_final.yaml
+      source_snapshot: rware-vdn-greedy-episodes-stage
+      evaluation:
+        seed: 1868750202
+        episodes: 200
+      episode_seed_starts:
+        0: 1558000000
+        1: 1558600000
+        2: 1559200000
+    - config: ../algorithms/mat_dec/rware_final.yaml
+      source_snapshot: rware-outcome-history-stage
+      evaluation:
+        seed: 1868750202
+        episodes: 200
+      episode_seed_starts:
+        0: 1578000000
+        1: 1578600000
+        2: 1579200000

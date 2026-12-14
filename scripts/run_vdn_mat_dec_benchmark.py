@@ -1,0 +1,150 @@
+"""Train and evaluate VDN and MAT-Dec on the five coursework scenarios."""
+
+import argparse
+import os
+from concurrent.futures import ProcessPoolExecutor
+from functools import partial
+from multiprocessing import get_context
+from pathlib import Path
+
+import yaml
+
+from teamwork.evaluation.compare import compare_results
+from teamwork.evaluation.evaluator import evaluate, save_result
+from teamwork.evaluation.plots import plot_comparison
+from teamwork.experiments.runner import run_training
+from teamwork.experiments.vdn_mat_dec_outputs import artifact_stem, create_run_directory
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG_DIR = ROOT / "configs" / "experiments"
+BASELINE_PLAN = CONFIG_DIR / "vdn_mat_dec_baseline.yaml"
+FINAL_PLAN = CONFIG_DIR / "vdn_mat_dec_final.yaml"
+
+
+def run_baseline_trial(config, *, output, evaluation):
+    algorithm = config["algorithm"]
+    seed = config["seed"]
+    name = artifact_stem(algorithm, seed)
+    checkpoint = run_training(config, output / "training" / name)
+    env = config["env"]
+    matchups = (
+        (("all", None), ("predators", "rule"), ("predators", "random"))
+        if env == "tag"
+        else (("all", None),)
+    )
+    paths = []
+    for team, opponent in matchups:
+        result = evaluate(env, checkpoint=checkpoint, team=team, opponent=opponent, **evaluation)
+        matchup = (opponent or "learned") if env == "tag" else None
+        filename = artifact_stem(algorithm, seed, team=team, opponent=matchup)
+        path = output / "evals" / f"{filename}.json"
+        save_result(result, path)
+        paths.append(path)
+    return paths
+
+
+def positive_int(value):
+    number = int(value)
+    if number < 1:
+        raise argparse.ArgumentTypeError("use a positive integer")
+    return number
+
+
+def main():
+    plan = yaml.safe_load(BASELINE_PLAN.read_text(encoding="utf-8"))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("scenario", choices=["all", *plan["scenarios"]])
+    parser.add_argument(
+        "--out", type=Path, help="Output directory (default: a dated run in runs/vdn-mat-dec/)"
+    )
+    parser.add_argument("--variant", choices=["baseline", "final"], default="baseline")
+    parser.add_argument("--workers", type=positive_int, default=1)
+    parser.add_argument("--steps", type=positive_int)
+    parser.add_argument("--episodes", type=positive_int)
+    parser.add_argument("--seeds", type=int, nargs="+")
+    parser.add_argument(
+        "--archive", type=Path, help="Unpacked source and weights for the final plan"
+    )
+    parser.add_argument(
+        "--evaluate-only", action="store_true", help="Load frozen final checkpoints"
+    )
+    args = parser.parse_args()
+    if args.seeds is not None and (
+        len(args.seeds) != len(set(args.seeds)) or any(not 0 <= seed < 2**32 for seed in args.seeds)
+    ):
+        parser.error("use distinct training seeds between 0 and 2**32 - 1")
+
+    os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
+    os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
+    os.environ.setdefault("OMP_NUM_THREADS", "1")
+    os.environ.setdefault("MKL_NUM_THREADS", "1")
+    scenarios = plan["scenarios"] if args.scenario == "all" else (args.scenario,)
+    if args.variant == "final":
+        from teamwork.experiments.vdn_mat_dec import run_final
+
+        if args.archive is None:
+            parser.error("--variant final requires --archive")
+        if args.evaluate_only and args.steps is not None:
+            parser.error("--steps applies only when training")
+        run_final(args, FINAL_PLAN, plan, scenarios)
+        return
+    if args.archive is not None or args.evaluate_only:
+        parser.error("--archive and --evaluate-only require --variant final")
+
+    args.seeds = args.seeds if args.seeds is not None else plan["training_seeds"]
+    presets = [
+        yaml.safe_load((CONFIG_DIR / preset).read_text(encoding="utf-8"))
+        for preset in plan["algorithms"].values()
+    ]
+    evaluation = {**plan["evaluation"], "episodes": args.episodes or plan["evaluation"]["episodes"]}
+    run_directory = create_run_directory(ROOT, "baseline", args.out)
+    with ProcessPoolExecutor(max_workers=args.workers, mp_context=get_context("spawn")) as pool:
+        for scenario in scenarios:
+            settings = plan["scenarios"][scenario]
+            output = run_directory / scenario
+            configs = [
+                {
+                    **preset,
+                    "env": settings["env"],
+                    "env_kwargs": settings.get("env_kwargs", {}),
+                    "total_steps": args.steps or settings["total_steps"],
+                    "seed": seed,
+                }
+                for preset in presets
+                for seed in args.seeds
+            ]
+            save_result(
+                {
+                    "scenario": scenario,
+                    "variant": args.variant,
+                    "training": configs,
+                    "evaluation": evaluation,
+                },
+                output / "experiment.json",
+            )
+            job = partial(run_baseline_trial, output=output, evaluation=evaluation)
+            paths = [path for batch in pool.map(job, configs) for path in batch]
+            for policy in settings.get("baselines", ()):
+                result = evaluate(
+                    settings["env"],
+                    policy=policy,
+                    env_kwargs=settings.get("env_kwargs"),
+                    **evaluation,
+                )
+                path = output / "evals" / f"{policy}.json"
+                save_result(result, path)
+                paths.append(path)
+            compare = compare_results
+            if scenario == "tag":
+                from teamwork.experiments.tag_comparison import compare_tag_evaders
+
+                compare = compare_tag_evaders
+            for metric in settings["metrics"]:
+                result = compare(paths, metric)
+                save_result(result, output / f"{metric}.json")
+                plot_comparison(result, output / f"{metric}.png")
+            print(f"Results: {output}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

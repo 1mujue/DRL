@@ -4,7 +4,7 @@ env: spread
 algorithm: mat_dec
 seed: 0
 device: cpu
-total_steps: 100000
+total_steps: 500000
 team_reward: mean
 embedding_dim: 64
 num_heads: 1

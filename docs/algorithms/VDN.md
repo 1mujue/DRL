@@ -30,8 +30,11 @@ python -m teamwork.cli train --config configs/algorithms/vdn.yaml --steps 512 --
 python -m teamwork.cli evaluate --checkpoint runs/vdn_spread_check/model.pt --episodes 5 --out runs/vdn_spread_check/eval.json --gif runs/vdn_spread_check/demo.gif
 python -m teamwork.cli plot --csv runs/vdn_spread_check/episodes.csv --out runs/vdn_spread_check/training_curve.png
 
-# 正式预算起点：10 万联合环境步；是否足够收敛需实际实验判断。
+# 三人正式 Spread 预算：50 万联合环境步；是否足够收敛需实际实验判断。
 python -m teamwork.cli train --config configs/algorithms/vdn.yaml --seed 0 --out runs/vdn_spread_s0
+
+# 六人、六目标 Spread：使用对应配置和 50 万联合环境步。
+python -m teamwork.cli train --config configs/algorithms/vdn/spread6.yaml --out runs/vdn_spread6_s0
 
 # 更换合作场景：在新环境中重新训练。
 python -m teamwork.cli train --config configs/algorithms/vdn.yaml --env lbf --steps 512 --out runs/vdn_lbf_check
@@ -72,6 +75,17 @@ with AlgorithmAPI("runs/vdn_sdk") as api:
 
 完整配置的种子范围为 `0` 到 `2**32 - 1`，设备支持 `cpu` 或本机可用的 `cuda`／`cuda:N`，数值超参数不接受布尔值或数字字符串。`Policy.act` 会拒绝非有限值和维度不匹配的局部观测。
 
+## Tag 双方训练
+
+`configs/algorithms/vdn/tag.yaml` 配置 3 名追捕者、1 名逃避者、2 个障碍和每局 50 步。两方在同一环境行动，各自按阵营奖励更新。
+
+```bash
+python -m teamwork.cli train --config configs/algorithms/vdn/tag.yaml --out runs/vdn-tag-seed0
+python -m teamwork.cli evaluate --checkpoint runs/vdn-tag-seed0/model.pt --team prey --opponent rule --episodes 100 --seed 10000 --out runs/vdn-tag-seed0/prey-rule.json
+```
+
+批量运行两种算法使用 `python scripts/run_vdn_mat_dec_benchmark.py tag --workers 2 --out runs/tag-baseline`。默认每种算法使用训练种子 0–2，每个模型训练 100,000 联合步。评估统一使用种子 50000–50099，记录固定对手对局及同一检查点双方对局。已训练追捕队固定后，可在同一种算法内比较训练、规则和随机逃避者。
+
 ## 验证与边界
 
 ### 团队奖励与比较边界
@@ -80,7 +94,7 @@ with AlgorithmAPI("runs/vdn_sdk") as api:
 
 Spread 默认奖励包含个体碰撞项；LBF/RWARE 也可能使用个体奖励，不能直接假定它们天然共享奖励。VDN 在这里通过明确的聚合构造合作目标。正式和其他算法比较前，必须先由全组统一训练奖励约定；公共 `compare` 会检查当前评估结果中的奖励聚合与缩放。
 
-支持现有 Spread、LBF、RWARE 的固定 agent、向量观测、离散动作模式。Tag 含有敌我双方，当前 VDN 会拒绝，不能把双方合成一个共享奖励团队。自定义合作环境需提供每个 agent 的最终观测，并让所有 agent 同时结束回合。当前 LBF/RWARE 公共适配器尚不支持生成 GIF，行为动画请使用 Spread。
+支持 Spread、LBF、RWARE 的合作团队训练。自定义合作环境需提供每个 agent 的最终观测，并让所有 agent 同时结束回合。当前 LBF/RWARE 公共适配器尚不支持生成 GIF，行为动画请使用 Spread。
 
 ### 输出与检查
 

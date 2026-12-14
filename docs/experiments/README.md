@@ -108,6 +108,14 @@ QPLEX 训练种子 0 延长到 100 万步。校准回合中，距离从 0.452 �
 | 规则基线 | 7.33% | 0.326 | 0/100 |
 | 随机基线 | 2.00% | 0.911 | 0/100 |
 
+## VDN 与 MAT-Dec 五场景实验
+
+[最终结果与复现说明](vdn_mat_dec/final-results.md)覆盖三人 Spread、六人 Spread、Tag、LBF 和 RWARE。
+
+```bash
+python scripts/run_vdn_mat_dec_benchmark.py all --variant baseline --workers 2
+```
+
 ## 命令示例
 
 ```powershell
