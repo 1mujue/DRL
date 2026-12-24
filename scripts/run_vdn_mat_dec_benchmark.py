@@ -96,11 +96,13 @@ def main():
         yaml.safe_load((CONFIG_DIR / preset).read_text(encoding="utf-8"))
         for preset in plan["algorithms"].values()
     ]
-    evaluation = {**plan["evaluation"], "episodes": args.episodes or plan["evaluation"]["episodes"]}
     run_directory = create_run_directory(ROOT, "baseline", args.out)
     with ProcessPoolExecutor(max_workers=args.workers, mp_context=get_context("spawn")) as pool:
         for scenario in scenarios:
             settings = plan["scenarios"][scenario]
+            evaluation = {**plan["evaluation"], **settings.get("evaluation", {})}
+            if args.episodes is not None:
+                evaluation["episodes"] = args.episodes
             output = run_directory / scenario
             configs = [
                 {

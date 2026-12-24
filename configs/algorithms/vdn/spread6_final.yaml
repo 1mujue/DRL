@@ -25,7 +25,7 @@ env_kwargs:
   N: 6
   local_ratio: 0.5
   max_cycles: 50
-total_steps: 100000
+total_steps: 500000
 outcome_training_feedback: true
 spread_stability_bonus: 0
 spread_local_td_weight: 0.95

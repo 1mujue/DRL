@@ -135,45 +135,51 @@
     },
     "spread6": {
       "spread6/mat_dec/all": {
-        "training_steps": 100000,
         "recipe": "spread6-robust-slower-cooling",
         "source_snapshot": "spread6-robust-slower-cooling-stage",
+        "training_steps": 500000,
         "evaluation_seed": 1809087297,
         "episodes_per_model": 200,
         "models": [
           {
             "seed": 0,
-            "checkpoint": "spread6-robust-slower-cooling-stage/training/spread6/mat_dec/all/spread6-robust-slower-cooling/seed-0/checkpoint/model.pt",
-            "sha256": "df923db029be0cec24489471ef547e6ccfc2e68c79f10654f3a9433f8e1c508a",
+            "checkpoint": "retrained/spread6-500k/training/mat_dec-seed0/model.pt",
+            "evaluation": "retrained/spread6-500k/evals/mat_dec-seed0.json",
+            "sha256": "614514bb76498abaa4781e4efc378e2012a59b7e7e665f9f59f041625bc71053",
             "metrics": {
               "all": {
-                "success": 0.54,
-                "final_coverage": 0.8583333333333334,
-                "collision_pairs_per_step": 0.41040000000000004
+                "success": 0.675,
+                "final_coverage": 0.8975,
+                "final_mean_landmark_distance": 0.05841287964742322,
+                "collision_pairs_per_step": 0.3682000000000001
               }
             }
           },
           {
             "seed": 1,
-            "checkpoint": "spread6-robust-slower-cooling-stage/training/spread6/mat_dec/all/spread6-robust-slower-cooling/seed-1/checkpoint/model.pt",
-            "sha256": "c09b7f11dcf28585f6d8114f480ce0083581556b2ec0350e9d614b7e8b80a23b",
+            "checkpoint": "retrained/spread6-500k/training/mat_dec-seed1/model.pt",
+            "evaluation": "retrained/spread6-500k/evals/mat_dec-seed1.json",
+            "sha256": "bf4132b0e248b02d7df0b9853c85da13417ff4b6870ddc4b0d19ecc45484493b",
             "metrics": {
               "all": {
-                "success": 0.605,
-                "final_coverage": 0.89,
-                "collision_pairs_per_step": 0.3017
+                "success": 0.435,
+                "final_coverage": 0.85,
+                "final_mean_landmark_distance": 0.08941853367121035,
+                "collision_pairs_per_step": 0.30560000000000004
               }
             }
           },
           {
             "seed": 2,
-            "checkpoint": "spread6-robust-slower-cooling-stage/training/spread6/mat_dec/all/spread6-robust-slower-cooling/seed-2/checkpoint/model.pt",
-            "sha256": "0ba16b95158790aa2ae5c610d75b6ac377b6a9b52fff6435e2caf7eefb49f81f",
+            "checkpoint": "retrained/spread6-500k/training/mat_dec-seed2/model.pt",
+            "evaluation": "retrained/spread6-500k/evals/mat_dec-seed2.json",
+            "sha256": "5fc781b8a6b79a94a069695dc610916ca9d68f7423b12b61c6067f12ab4857b0",
             "metrics": {
               "all": {
-                "success": 0.51,
-                "final_coverage": 0.8291666666666667,
-                "collision_pairs_per_step": 0.3513
+                "success": 0.615,
+                "final_coverage": 0.89,
+                "final_mean_landmark_distance": 0.05980128723432534,
+                "collision_pairs_per_step": 0.3574
               }
             }
           }
@@ -181,63 +187,74 @@
         "metrics": {
           "all": {
             "success": {
-              "mean": 0.5516666666666666,
-              "std_across_training_seeds": 0.04856267428111154,
+              "mean": 0.575,
+              "std_across_training_seeds": 0.12489995996796799,
               "n_training_seeds": 3
             },
             "final_coverage": {
-              "mean": 0.8591666666666667,
-              "std_across_training_seeds": 0.03042522710588112,
+              "mean": 0.8791666666666667,
+              "std_across_training_seeds": 0.025535922410074272,
+              "n_training_seeds": 3
+            },
+            "final_mean_landmark_distance": {
+              "mean": 0.06921090018431963,
+              "std_across_training_seeds": 0.01751408739450109,
               "n_training_seeds": 3
             },
             "collision_pairs_per_step": {
-              "mean": 0.3544666666666667,
-              "std_across_training_seeds": 0.05441914491549214,
+              "mean": 0.3437333333333334,
+              "std_across_training_seeds": 0.03346301440894609,
               "n_training_seeds": 3
             }
           }
         }
       },
       "spread6/vdn/all": {
-        "training_steps": 100000,
         "recipe": "dueling-vdn-entity-relations",
         "source_snapshot": "dueling-vdn-stage",
+        "training_steps": 500000,
         "evaluation_seed": 1809087297,
         "episodes_per_model": 200,
         "models": [
           {
             "seed": 0,
-            "checkpoint": "dueling-vdn-stage/training/spread6/vdn/all/dueling-vdn-entity-relations/seed-0/checkpoint/model.pt",
-            "sha256": "009f35d3facaceef65594aa8269321935fa7ec26956134c0f906f730f9ce6907",
+            "checkpoint": "retrained/spread6-500k/training/vdn-seed0/model.pt",
+            "evaluation": "retrained/spread6-500k/evals/vdn-seed0.json",
+            "sha256": "44ab082167c94c82549db73fcaa104686821026fddcfabab3aeac4a3cf34d087",
             "metrics": {
               "all": {
-                "success": 0.465,
-                "final_coverage": 0.8766666666666666,
-                "collision_pairs_per_step": 0.20840000000000003
+                "success": 0.79,
+                "final_coverage": 0.9591666666666667,
+                "final_mean_landmark_distance": 0.04187165919971844,
+                "collision_pairs_per_step": 0.1814
               }
             }
           },
           {
             "seed": 1,
-            "checkpoint": "dueling-vdn-stage/training/spread6/vdn/all/dueling-vdn-entity-relations/seed-1/checkpoint/model.pt",
-            "sha256": "e8377b0376be116b90c74d83e9844206a1fae2ab0ccba013dfcea7b91d803362",
+            "checkpoint": "retrained/spread6-500k/training/vdn-seed1/model.pt",
+            "evaluation": "retrained/spread6-500k/evals/vdn-seed1.json",
+            "sha256": "3ec0e4e2e8a96fddc1469a7264deeb13c2794cba6663896a85a5e2d0e38dd841",
             "metrics": {
               "all": {
-                "success": 0.71,
-                "final_coverage": 0.9391666666666666,
-                "collision_pairs_per_step": 0.20840000000000003
+                "success": 0.815,
+                "final_coverage": 0.9616666666666667,
+                "final_mean_landmark_distance": 0.046409217016115854,
+                "collision_pairs_per_step": 0.1516
               }
             }
           },
           {
             "seed": 2,
-            "checkpoint": "dueling-vdn-stage/training/spread6/vdn/all/dueling-vdn-entity-relations/seed-2/checkpoint/model.pt",
-            "sha256": "d82d31cf79d01b298250f8bb1af72d1ac2b4bc9a594d408b1074f2685c92b7c4",
+            "checkpoint": "retrained/spread6-500k/training/vdn-seed2/model.pt",
+            "evaluation": "retrained/spread6-500k/evals/vdn-seed2.json",
+            "sha256": "5a3a33da4beb09206b5ed424d1ac99166751e72fbc7c99fa298ed335931b1424",
             "metrics": {
               "all": {
-                "success": 0.525,
-                "final_coverage": 0.8933333333333334,
-                "collision_pairs_per_step": 0.2529
+                "success": 0.805,
+                "final_coverage": 0.96,
+                "final_mean_landmark_distance": 0.04521674470490293,
+                "collision_pairs_per_step": 0.21650000000000003
               }
             }
           }
@@ -245,18 +262,23 @@
         "metrics": {
           "all": {
             "success": {
-              "mean": 0.5666666666666667,
-              "std_across_training_seeds": 0.1277040850299368,
+              "mean": 0.8033333333333333,
+              "std_across_training_seeds": 0.012583057392117876,
               "n_training_seeds": 3
             },
             "final_coverage": {
-              "mean": 0.9030555555555555,
-              "std_across_training_seeds": 0.032364389438141766,
+              "mean": 0.9602777777777778,
+              "std_across_training_seeds": 0.00127293769304327,
+              "n_training_seeds": 3
+            },
+            "final_mean_landmark_distance": {
+              "mean": 0.04449920697357908,
+              "std_across_training_seeds": 0.0023523399055392384,
               "n_training_seeds": 3
             },
             "collision_pairs_per_step": {
-              "mean": 0.22323333333333337,
-              "std_across_training_seeds": 0.025692086978938336,
+              "mean": 0.18316666666666667,
+              "std_across_training_seeds": 0.03248604828743154,
               "n_training_seeds": 3
             }
           }
@@ -1075,5 +1097,275 @@
         "std_across_episodes": 0.09974842727441166
       }
     }
+  },
+  "paired_baselines": {
+    "spread6": {
+      "vdn": {
+        "training_steps": 500000,
+        "evaluation_seed": 1809087297,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "paired-baseline/spread6/training/vdn-seed0/model.pt",
+            "evaluation": "paired-baseline/spread6/evals/vdn-seed0.json",
+            "sha256": "8e98507214798dc8df5ca2ebe9e8d4f9f1db58dc39cbb4142765d568c60589cd",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "final_coverage": 0.0,
+                "final_mean_landmark_distance": 6.214417086316936,
+                "collision_pairs_per_step": 0.10080000000000001
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "paired-baseline/spread6/training/vdn-seed1/model.pt",
+            "evaluation": "paired-baseline/spread6/evals/vdn-seed1.json",
+            "sha256": "8d6b37ed6428950a9167b4f7c2e23187be6d2dff1a1092a26f5d49083fa8f0e2",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "final_coverage": 0.0,
+                "final_mean_landmark_distance": 5.587091861661211,
+                "collision_pairs_per_step": 0.09790000000000003
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "paired-baseline/spread6/training/vdn-seed2/model.pt",
+            "evaluation": "paired-baseline/spread6/evals/vdn-seed2.json",
+            "sha256": "9dccc7fc4540c33a4d5fdba589c13f5ccf9adb5ebb76032a2d645e463458dc09",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "final_coverage": 0.0,
+                "final_mean_landmark_distance": 7.982265318346765,
+                "collision_pairs_per_step": 0.0816
+              }
+            }
+          }
+        ],
+        "metrics": {
+          "all": {
+            "success": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "n_training_seeds": 3
+            },
+            "final_coverage": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "n_training_seeds": 3
+            },
+            "final_mean_landmark_distance": {
+              "mean": 6.594591422108304,
+              "std_across_training_seeds": 1.2420198734716617,
+              "n_training_seeds": 3
+            },
+            "collision_pairs_per_step": {
+              "mean": 0.09343333333333335,
+              "std_across_training_seeds": 0.010350040257570668,
+              "n_training_seeds": 3
+            }
+          }
+        }
+      },
+      "mat_dec": {
+        "training_steps": 500000,
+        "evaluation_seed": 1809087297,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "paired-baseline/spread6/training/mat_dec-seed0/model.pt",
+            "evaluation": "paired-baseline/spread6/evals/mat_dec-seed0.json",
+            "sha256": "212212d48327b7b26df0dd0854a63b6dfa94028c5e4a9fc84b4d9fbd86f201f5",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "final_coverage": 0.04083333333333333,
+                "final_mean_landmark_distance": 0.40890598277903073,
+                "collision_pairs_per_step": 0.40870000000000006
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "paired-baseline/spread6/training/mat_dec-seed1/model.pt",
+            "evaluation": "paired-baseline/spread6/evals/mat_dec-seed1.json",
+            "sha256": "0985f461106da8b995f2a0074a7d8f66087cad282f11e5178ae988fc1abf2828",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "final_coverage": 0.03083333333333333,
+                "final_mean_landmark_distance": 0.4941158056857884,
+                "collision_pairs_per_step": 0.36310000000000003
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "paired-baseline/spread6/training/mat_dec-seed2/model.pt",
+            "evaluation": "paired-baseline/spread6/evals/mat_dec-seed2.json",
+            "sha256": "f466fdd25da12adbacbbba6166f4ca8677a60dda89878a5d0e4da80145a03e81",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "final_coverage": 0.0375,
+                "final_mean_landmark_distance": 0.43513511975932123,
+                "collision_pairs_per_step": 0.5188
+              }
+            }
+          }
+        ],
+        "metrics": {
+          "all": {
+            "success": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "n_training_seeds": 3
+            },
+            "final_coverage": {
+              "mean": 0.03638888888888889,
+              "std_across_training_seeds": 0.005091750772173157,
+              "n_training_seeds": 3
+            },
+            "final_mean_landmark_distance": {
+              "mean": 0.44605230274138014,
+              "std_across_training_seeds": 0.04364134671556399,
+              "n_training_seeds": 3
+            },
+            "collision_pairs_per_step": {
+              "mean": 0.4302,
+              "std_across_training_seeds": 0.08004567446152228,
+              "n_training_seeds": 3
+            }
+          }
+        }
+      }
+    },
+    "rware": {
+      "vdn": {
+        "training_steps": 500000,
+        "evaluation_seed": 1868750202,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "paired-baseline/rware/training/vdn-seed0/model.pt",
+            "evaluation": "paired-baseline/rware/evals/vdn-seed0.json",
+            "sha256": "7b63079a57747daa284e45440982e428bb499bafe14dcf89a7e0d217de40e1da",
+            "metrics": {
+              "all": {
+                "deliveries": 0.0,
+                "deliveries_per_100_steps": 0.0
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "paired-baseline/rware/training/vdn-seed1/model.pt",
+            "evaluation": "paired-baseline/rware/evals/vdn-seed1.json",
+            "sha256": "c354aef98277bb6b233adfbbfe0cf72c5fe1c0b3c81aaaa85ff845056b22c05e",
+            "metrics": {
+              "all": {
+                "deliveries": 0.0,
+                "deliveries_per_100_steps": 0.0
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "paired-baseline/rware/training/vdn-seed2/model.pt",
+            "evaluation": "paired-baseline/rware/evals/vdn-seed2.json",
+            "sha256": "9b352c5ab9f9be6a40151d2f50e8a877ec74ad0670bdcb8f0663f7dd860b25ea",
+            "metrics": {
+              "all": {
+                "deliveries": 0.0,
+                "deliveries_per_100_steps": 0.0
+              }
+            }
+          }
+        ],
+        "metrics": {
+          "all": {
+            "deliveries": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "n_training_seeds": 3
+            },
+            "deliveries_per_100_steps": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "n_training_seeds": 3
+            }
+          }
+        }
+      },
+      "mat_dec": {
+        "training_steps": 500000,
+        "evaluation_seed": 1868750202,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "paired-baseline/rware/training/mat_dec-seed0/model.pt",
+            "evaluation": "paired-baseline/rware/evals/mat_dec-seed0.json",
+            "sha256": "7a884d904522e208f1b5dab74125b53558009d82f0d2518c28a081d823a44df4",
+            "metrics": {
+              "all": {
+                "deliveries": 0.0,
+                "deliveries_per_100_steps": 0.0
+              }
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "paired-baseline/rware/training/mat_dec-seed1/model.pt",
+            "evaluation": "paired-baseline/rware/evals/mat_dec-seed1.json",
+            "sha256": "00bcb6cacdbce54e4ab927ecbe59b7c46a5a2b73f6d900679e649c3bd1cab166",
+            "metrics": {
+              "all": {
+                "deliveries": 0.0,
+                "deliveries_per_100_steps": 0.0
+              }
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "paired-baseline/rware/training/mat_dec-seed2/model.pt",
+            "evaluation": "paired-baseline/rware/evals/mat_dec-seed2.json",
+            "sha256": "3634fae5bd44d38afad3e81869c2b63c23db8286378ecc25aceaea2d781a9b53",
+            "metrics": {
+              "all": {
+                "deliveries": 0.0,
+                "deliveries_per_100_steps": 0.0
+              }
+            }
+          }
+        ],
+        "metrics": {
+          "all": {
+            "deliveries": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "n_training_seeds": 3
+            },
+            "deliveries_per_100_steps": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "n_training_seeds": 3
+            }
+          }
+        }
+      }
+    }
+  },
+  "companion_archive": {
+    "filename": "DRL-1-submit-final-500k-archive.tar.gz",
+    "sha256": "8f64207bdc26ed538c98fd9e7ea75e72dfb10315c74227c52031edd125d739c3"
   }
 }

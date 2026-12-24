@@ -110,7 +110,7 @@ QPLEX 训练种子 0 延长到 100 万步。校准回合中，距离从 0.452 �
 
 ## VDN 与 MAT-Dec 五场景实验
 
-[最终结果与复现说明](vdn_mat_dec/final-results.md)覆盖三人 Spread、六人 Spread、Tag、LBF 和 RWARE。
+[最终结果与复现说明](vdn_mat_dec/final-results.md)覆盖三人 Spread、六人 Spread、Tag、LBF 和 RWARE。VDN 与 MAT-Dec 的三人 Spread、六人 Spread 和 RWARE 均使用 50 万联合步，Tag 和 LBF 均使用 10 万联合步。六人 Spread 和 RWARE 基准默认使用最终模型的同一批 200 个评估开局。
 
 ```bash
 python scripts/run_vdn_mat_dec_benchmark.py all --variant baseline --workers 2
