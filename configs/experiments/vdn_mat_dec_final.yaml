@@ -1,4 +1,6 @@
 # VDN 和 MAT-Dec 最终版的复现实验计划。每组实验指定训练配置、源码快照和评估种子。
+# episode_seed_starts 的键是训练种子，值是该次训练首个回合的环境种子。
+# evaluation.seed 是评估首局的种子，此后每局递增 1。
 scenarios:
   spread3:
     runs:
