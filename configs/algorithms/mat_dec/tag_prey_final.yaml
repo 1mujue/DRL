@@ -1,0 +1,42 @@
+algorithm: mat_dec
+device: cpu
+embedding_dim: 48
+num_heads: 1
+num_blocks: 1
+share_actor: true
+team_reward: mean
+rollout_steps: 320
+batch_size: 80
+epochs: 5
+lr: 0.00034
+gamma: 0.98
+gae_lambda: 0.93
+clip: 0.2
+value_clip: true
+entropy_coef: 0.004
+value_coef: 0.25
+max_grad_norm: 0.8
+env: tag
+train_team: prey
+train_opponent: rule
+env_kwargs:
+  num_good: 1
+  num_adversaries: 3
+  num_obstacles: 2
+  max_cycles: 50
+  hard_boundary: true
+  prey_observation_history: true
+  prey_history_frames: 3
+total_steps: 100000
+evasion_random_opponent_probability: 0.4
+evasion_hint_weight: 0.34
+train_clearance: true
+outcome_training_feedback: true
+evader_recipe: threat-variety
+evader_cool_rollouts: true
+physical_action_mask: false
+recipe: stability
+campaign_scene: tag
+evasion_attention: true
+tag_directional_policy: true
+reward_parameters: {}

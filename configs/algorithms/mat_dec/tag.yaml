@@ -1,0 +1,13 @@
+# Tag 基准配置。追捕方和逃避方在同一环境中训练，分别根据本方奖励更新策略。
+algorithm: mat_dec
+env: tag
+device: cpu
+seed: 0
+total_steps: 100000
+train_team: all
+team_reward: mean
+env_kwargs:
+  num_adversaries: 3
+  num_good: 1
+  num_obstacles: 2
+  max_cycles: 50

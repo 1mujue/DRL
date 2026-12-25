@@ -1,0 +1,35 @@
+algorithm: mat_dec
+device: cpu
+embedding_dim: 64
+num_heads: 1
+num_blocks: 1
+share_actor: true
+team_reward: mean
+rollout_steps: 512
+batch_size: 64
+epochs: 4
+lr: 0.0003
+gamma: 0.98
+gae_lambda: 0.95
+clip: 0.2
+value_clip: true
+entropy_coef: 0.0065
+value_coef: 0.5
+max_grad_norm: 0.5
+env: lbf
+total_steps: 100000
+env_kwargs:
+  id: Foraging-8x8-2p-1f-coop-v3
+  sight: 8
+  max_episode_steps: 50
+  local_action_history: true
+progress_bonus: 0.08
+outcome_training_feedback: true
+physical_action_mask: false
+recipe: outcomes
+campaign_scene: lbf
+lbf_relative_observation: true
+reward_parameters:
+  action_failure_penalty: 0.013
+  repeated_pose_penalty: 0.017
+  lbf_ready_load_bonus: 0.16

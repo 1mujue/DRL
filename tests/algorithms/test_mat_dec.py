@@ -229,10 +229,31 @@ def test_mat_dec_trains_updates_saves_loads_and_reproduces(tmp_path, monkeypatch
         run_training(config, checkpoint.parent)
 
 
+def test_mat_dec_trains_and_evaluates_six_agent_spread(tmp_path):
+    env_kwargs = {"N": 6, "local_ratio": 0.5, "max_cycles": 4}
+    checkpoint = run_training(
+        {
+            "env": "spread",
+            "algorithm": "mat_dec",
+            "seed": 0,
+            "total_steps": 8,
+            "env_kwargs": env_kwargs,
+            "rollout_steps": 4,
+            "epochs": 1,
+            "batch_size": 4,
+            "embedding_dim": 16,
+            "num_heads": 2,
+        },
+        tmp_path / "spread-six",
+    )
+    result = evaluate("spread", checkpoint=checkpoint, episodes=1, env_kwargs=env_kwargs)
+    assert len(result["episodes"][0]["returns"]) == 6
+
+
 @pytest.mark.parametrize(
     "override",
     [
-        {"env": "tag"},
+        {"env": "tag", "train_team": "prey"},
         {"total_steps": 0},
         {"num_heads": 3},
         {"rollout_steps": 0},

@@ -1,0 +1,26 @@
+# 六人 Spread 基准配置。6 个智能体协作覆盖 6 个目标，训练 50 万联合步。
+env: spread
+algorithm: mat_dec
+seed: 0
+device: cpu
+total_steps: 500000
+env_kwargs:
+  N: 6
+  local_ratio: 0.5
+  max_cycles: 50
+team_reward: mean
+embedding_dim: 64
+num_heads: 1
+num_blocks: 1
+share_actor: false
+rollout_steps: 256
+batch_size: 64
+epochs: 4
+lr: 0.0003
+gamma: 0.99
+gae_lambda: 0.95
+clip: 0.2
+value_clip: true
+entropy_coef: 0.01
+value_coef: 0.5
+max_grad_norm: 0.5

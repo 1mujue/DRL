@@ -1,0 +1,1451 @@
+{
+  "schema_version": 2,
+  "training_device": "cpu",
+  "evaluation": "deterministic_direct_actions",
+  "scenes": {
+    "spread3": {
+      "spread3/mat_dec/all": {
+        "training_steps": 500000,
+        "evaluation_seed": 1865346727,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "paired-baseline/spread3/training/mat_dec-seed0/model.pt",
+            "sha256": "40b0266aa3f951d1b7efbda8cbe6beec74bd5e9b3b2ea581302712952afa78c8",
+            "metrics": {
+              "all": {
+                "success": 0.32,
+                "final_coverage": 0.6683333333333334,
+                "collision_pairs_per_step": 0.0722,
+                "final_mean_landmark_distance": 0.08906946847967655
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/spread3/mat_dec-seed0.json"
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "paired-baseline/spread3/training/mat_dec-seed1/model.pt",
+            "sha256": "bc6f560d97db4370d275738db450578526ce8c508c026ab3c8a7163c7bbb2cf0",
+            "metrics": {
+              "all": {
+                "success": 0.07,
+                "final_coverage": 0.39833333333333326,
+                "collision_pairs_per_step": 0.07980000000000001,
+                "final_mean_landmark_distance": 0.12906922873278495
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/spread3/mat_dec-seed1.json"
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "paired-baseline/spread3/training/mat_dec-seed2/model.pt",
+            "sha256": "9f88151d31b335a94e1acf0b339955ff8aa58f78401d347011bcbab4a6d681f2",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "final_coverage": 0.07833333333333332,
+                "collision_pairs_per_step": 0.0346,
+                "final_mean_landmark_distance": 0.4139843894831545
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/spread3/mat_dec-seed2.json"
+            }
+          }
+        ],
+        "metrics": {
+          "all": {
+            "success": {
+              "mean": 0.13,
+              "std_across_training_seeds": 0.16822603841260722,
+              "n_training_seeds": 3
+            },
+            "final_coverage": {
+              "mean": 0.38166666666666665,
+              "std_across_training_seeds": 0.2953528962670476,
+              "n_training_seeds": 3
+            },
+            "collision_pairs_per_step": {
+              "mean": 0.062200000000000005,
+              "std_across_training_seeds": 0.024202479211849356,
+              "n_training_seeds": 3
+            },
+            "final_mean_landmark_distance": {
+              "mean": 0.21070769556520536,
+              "std_across_training_seeds": 0.17717521249524504,
+              "n_training_seeds": 3
+            }
+          }
+        }
+      },
+      "spread3/vdn/all": {
+        "training_steps": 500000,
+        "evaluation_seed": 1865346727,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "paired-baseline/spread3/training/vdn-seed0/model.pt",
+            "sha256": "876eba0da440db82a8dbcc2fc3fc7869f34f4e3bf3eb18ceb28a62e1e1fc90e9",
+            "metrics": {
+              "all": {
+                "success": 0.005,
+                "final_coverage": 0.15166666666666667,
+                "collision_pairs_per_step": 0.05370000000000001,
+                "final_mean_landmark_distance": 0.24685136248893635
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/spread3/vdn-seed0.json"
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "paired-baseline/spread3/training/vdn-seed1/model.pt",
+            "sha256": "d4e273b93e7c656bd13cf26ff20989a821f027b291609d5593eb57dea9165c58",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "final_coverage": 0.09333333333333332,
+                "collision_pairs_per_step": 0.060700000000000004,
+                "final_mean_landmark_distance": 0.3449031668902736
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/spread3/vdn-seed1.json"
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "paired-baseline/spread3/training/vdn-seed2/model.pt",
+            "sha256": "58f5ed32c327d9e8553d83a90232584417633b6192a1729743e18d1198371058",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "final_coverage": 0.11333333333333334,
+                "collision_pairs_per_step": 0.060700000000000004,
+                "final_mean_landmark_distance": 0.35483799427681717
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/spread3/vdn-seed2.json"
+            }
+          }
+        ],
+        "metrics": {
+          "all": {
+            "success": {
+              "mean": 0.0016666666666666668,
+              "std_across_training_seeds": 0.002886751345948129,
+              "n_training_seeds": 3
+            },
+            "final_coverage": {
+              "mean": 0.11944444444444445,
+              "std_across_training_seeds": 0.029642936826564673,
+              "n_training_seeds": 3
+            },
+            "collision_pairs_per_step": {
+              "mean": 0.05836666666666667,
+              "std_across_training_seeds": 0.004041451884327376,
+              "n_training_seeds": 3
+            },
+            "final_mean_landmark_distance": {
+              "mean": 0.3155308412186757,
+              "std_across_training_seeds": 0.059685243550995457,
+              "n_training_seeds": 3
+            }
+          }
+        }
+      }
+    },
+    "spread6": {
+      "spread6/mat_dec/all": {
+        "training_steps": 500000,
+        "evaluation_seed": 1809087297,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "paired-baseline/spread6/training/mat_dec-seed0/model.pt",
+            "sha256": "212212d48327b7b26df0dd0854a63b6dfa94028c5e4a9fc84b4d9fbd86f201f5",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "final_coverage": 0.04083333333333333,
+                "collision_pairs_per_step": 0.40870000000000006,
+                "final_mean_landmark_distance": 0.40890598277903073
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/spread6/mat_dec-seed0.json"
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "paired-baseline/spread6/training/mat_dec-seed1/model.pt",
+            "sha256": "0985f461106da8b995f2a0074a7d8f66087cad282f11e5178ae988fc1abf2828",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "final_coverage": 0.03083333333333333,
+                "collision_pairs_per_step": 0.36310000000000003,
+                "final_mean_landmark_distance": 0.4941158056857884
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/spread6/mat_dec-seed1.json"
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "paired-baseline/spread6/training/mat_dec-seed2/model.pt",
+            "sha256": "f466fdd25da12adbacbbba6166f4ca8677a60dda89878a5d0e4da80145a03e81",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "final_coverage": 0.0375,
+                "collision_pairs_per_step": 0.5188,
+                "final_mean_landmark_distance": 0.43513511975932123
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/spread6/mat_dec-seed2.json"
+            }
+          }
+        ],
+        "metrics": {
+          "all": {
+            "success": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "n_training_seeds": 3
+            },
+            "final_coverage": {
+              "mean": 0.03638888888888889,
+              "std_across_training_seeds": 0.005091750772173157,
+              "n_training_seeds": 3
+            },
+            "collision_pairs_per_step": {
+              "mean": 0.4302,
+              "std_across_training_seeds": 0.08004567446152228,
+              "n_training_seeds": 3
+            },
+            "final_mean_landmark_distance": {
+              "mean": 0.44605230274138014,
+              "std_across_training_seeds": 0.04364134671556399,
+              "n_training_seeds": 3
+            }
+          }
+        }
+      },
+      "spread6/vdn/all": {
+        "training_steps": 500000,
+        "evaluation_seed": 1809087297,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "paired-baseline/spread6/training/vdn-seed0/model.pt",
+            "sha256": "8e98507214798dc8df5ca2ebe9e8d4f9f1db58dc39cbb4142765d568c60589cd",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "final_coverage": 0.0,
+                "collision_pairs_per_step": 0.10080000000000001,
+                "final_mean_landmark_distance": 6.214417086316936
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/spread6/vdn-seed0.json"
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "paired-baseline/spread6/training/vdn-seed1/model.pt",
+            "sha256": "8d6b37ed6428950a9167b4f7c2e23187be6d2dff1a1092a26f5d49083fa8f0e2",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "final_coverage": 0.0,
+                "collision_pairs_per_step": 0.09790000000000003,
+                "final_mean_landmark_distance": 5.587091861661211
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/spread6/vdn-seed1.json"
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "paired-baseline/spread6/training/vdn-seed2/model.pt",
+            "sha256": "9dccc7fc4540c33a4d5fdba589c13f5ccf9adb5ebb76032a2d645e463458dc09",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "final_coverage": 0.0,
+                "collision_pairs_per_step": 0.0816,
+                "final_mean_landmark_distance": 7.982265318346765
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/spread6/vdn-seed2.json"
+            }
+          }
+        ],
+        "metrics": {
+          "all": {
+            "success": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "n_training_seeds": 3
+            },
+            "final_coverage": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "n_training_seeds": 3
+            },
+            "collision_pairs_per_step": {
+              "mean": 0.09343333333333335,
+              "std_across_training_seeds": 0.010350040257570668,
+              "n_training_seeds": 3
+            },
+            "final_mean_landmark_distance": {
+              "mean": 6.594591422108304,
+              "std_across_training_seeds": 1.2420198734716617,
+              "n_training_seeds": 3
+            }
+          }
+        }
+      }
+    },
+    "lbf": {
+      "lbf/mat_dec/all": {
+        "training_steps": 100000,
+        "evaluation_seed": 1852104118,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "paired-baseline/lbf/training/mat_dec-seed0/model.pt",
+            "sha256": "c0d4706594c54fd8887661e2d3520393359d3c141d50d0396c4af96eb5accf86",
+            "metrics": {
+              "all": {
+                "success": 0.275,
+                "food_collected_fraction": 0.275,
+                "completion_step": 5.6909090909090905
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/lbf/mat_dec-seed0.json"
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "paired-baseline/lbf/training/mat_dec-seed1/model.pt",
+            "sha256": "fb5df6047ad05f9751083a391fa5aff0f97b1ef1d3b2a6ca0d03e932ddd27207",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "food_collected_fraction": 0.0,
+                "completion_step": null
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/lbf/mat_dec-seed1.json"
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "paired-baseline/lbf/training/mat_dec-seed2/model.pt",
+            "sha256": "f07f7c7b2e30d758f8299cdf859849ff03c8ae49db372b8a06556a4abd79dc15",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "food_collected_fraction": 0.0,
+                "completion_step": null
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/lbf/mat_dec-seed2.json"
+            }
+          },
+          {
+            "seed": 3,
+            "checkpoint": "paired-baseline/lbf/training/mat_dec-seed3/model.pt",
+            "sha256": "31a9cc2945ed561ba29c60420b15eb73ff6b9e3a4aca9853f6ff9759666a213c",
+            "metrics": {
+              "all": {
+                "success": 0.255,
+                "food_collected_fraction": 0.255,
+                "completion_step": 5.627450980392157
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/lbf/mat_dec-seed3.json"
+            }
+          },
+          {
+            "seed": 4,
+            "checkpoint": "paired-baseline/lbf/training/mat_dec-seed4/model.pt",
+            "sha256": "7dd0876c67663ecd043d610efd7892600965c6e17376942b649d972f3cd8a586",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "food_collected_fraction": 0.0,
+                "completion_step": null
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/lbf/mat_dec-seed4.json"
+            }
+          }
+        ],
+        "metrics": {
+          "all": {
+            "success": {
+              "mean": 0.10600000000000001,
+              "std_across_training_seeds": 0.14531861546271352,
+              "n_training_seeds": 5
+            },
+            "food_collected_fraction": {
+              "mean": 0.10600000000000001,
+              "std_across_training_seeds": 0.14531861546271352,
+              "n_training_seeds": 5
+            },
+            "completion_step": {
+              "mean": 5.659180035650624,
+              "std_across_training_seeds": 0.04487166026780882,
+              "n_training_seeds": 2
+            }
+          }
+        }
+      },
+      "lbf/vdn/all": {
+        "training_steps": 100000,
+        "evaluation_seed": 1852104118,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "paired-baseline/lbf/training/vdn-seed0/model.pt",
+            "sha256": "6207bda6f3a9361598aaa4a9bcbf3c79e85130aef708db78dfdbcbef7a24e7e7",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "food_collected_fraction": 0.0,
+                "completion_step": null
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/lbf/vdn-seed0.json"
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "paired-baseline/lbf/training/vdn-seed1/model.pt",
+            "sha256": "603107751d4cd2427e249368a31e982cb204c5f42aa400dcc4ef08480fa7a778",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "food_collected_fraction": 0.0,
+                "completion_step": null
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/lbf/vdn-seed1.json"
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "paired-baseline/lbf/training/vdn-seed2/model.pt",
+            "sha256": "f14cbabe8fbc2816d37f33d3aa200171aa4bfacf047ddc2d9d45d1d2ad987275",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "food_collected_fraction": 0.0,
+                "completion_step": null
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/lbf/vdn-seed2.json"
+            }
+          },
+          {
+            "seed": 3,
+            "checkpoint": "paired-baseline/lbf/training/vdn-seed3/model.pt",
+            "sha256": "2007cbd4cda9ad8c00daae2cfb448f58395c9a5f56801a85ea11aa1329ba4fb4",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "food_collected_fraction": 0.0,
+                "completion_step": null
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/lbf/vdn-seed3.json"
+            }
+          },
+          {
+            "seed": 4,
+            "checkpoint": "paired-baseline/lbf/training/vdn-seed4/model.pt",
+            "sha256": "db9a47fa86548a683a3b2ab2953a33716652377f64510cd31aeb8044d13ba09a",
+            "metrics": {
+              "all": {
+                "success": 0.0,
+                "food_collected_fraction": 0.0,
+                "completion_step": null
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/lbf/vdn-seed4.json"
+            }
+          }
+        ],
+        "metrics": {
+          "all": {
+            "success": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "n_training_seeds": 5
+            },
+            "food_collected_fraction": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "n_training_seeds": 5
+            },
+            "completion_step": {
+              "mean": null,
+              "std_across_training_seeds": null,
+              "n_training_seeds": 0
+            }
+          }
+        }
+      }
+    },
+    "rware": {
+      "rware/mat_dec/all": {
+        "training_steps": 500000,
+        "evaluation_seed": 1868750202,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "paired-baseline/rware/training/mat_dec-seed0/model.pt",
+            "sha256": "7a884d904522e208f1b5dab74125b53558009d82f0d2518c28a081d823a44df4",
+            "metrics": {
+              "all": {
+                "deliveries": 0.0,
+                "deliveries_per_100_steps": 0.0
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/rware/mat_dec-seed0.json"
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "paired-baseline/rware/training/mat_dec-seed1/model.pt",
+            "sha256": "00bcb6cacdbce54e4ab927ecbe59b7c46a5a2b73f6d900679e649c3bd1cab166",
+            "metrics": {
+              "all": {
+                "deliveries": 0.0,
+                "deliveries_per_100_steps": 0.0
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/rware/mat_dec-seed1.json"
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "paired-baseline/rware/training/mat_dec-seed2/model.pt",
+            "sha256": "3634fae5bd44d38afad3e81869c2b63c23db8286378ecc25aceaea2d781a9b53",
+            "metrics": {
+              "all": {
+                "deliveries": 0.0,
+                "deliveries_per_100_steps": 0.0
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/rware/mat_dec-seed2.json"
+            }
+          }
+        ],
+        "metrics": {
+          "all": {
+            "deliveries": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "n_training_seeds": 3
+            },
+            "deliveries_per_100_steps": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "n_training_seeds": 3
+            }
+          }
+        }
+      },
+      "rware/vdn/all": {
+        "training_steps": 500000,
+        "evaluation_seed": 1868750202,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "paired-baseline/rware/training/vdn-seed0/model.pt",
+            "sha256": "7b63079a57747daa284e45440982e428bb499bafe14dcf89a7e0d217de40e1da",
+            "metrics": {
+              "all": {
+                "deliveries": 0.0,
+                "deliveries_per_100_steps": 0.0
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/rware/vdn-seed0.json"
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "paired-baseline/rware/training/vdn-seed1/model.pt",
+            "sha256": "c354aef98277bb6b233adfbbfe0cf72c5fe1c0b3c81aaaa85ff845056b22c05e",
+            "metrics": {
+              "all": {
+                "deliveries": 0.0,
+                "deliveries_per_100_steps": 0.0
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/rware/vdn-seed1.json"
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "paired-baseline/rware/training/vdn-seed2/model.pt",
+            "sha256": "9b352c5ab9f9be6a40151d2f50e8a877ec74ad0670bdcb8f0663f7dd860b25ea",
+            "metrics": {
+              "all": {
+                "deliveries": 0.0,
+                "deliveries_per_100_steps": 0.0
+              }
+            },
+            "evaluations": {
+              "all": "evaluation/baseline/rware/vdn-seed2.json"
+            }
+          }
+        ],
+        "metrics": {
+          "all": {
+            "deliveries": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "n_training_seeds": 3
+            },
+            "deliveries_per_100_steps": {
+              "mean": 0.0,
+              "std_across_training_seeds": 0.0,
+              "n_training_seeds": 3
+            }
+          }
+        }
+      }
+    },
+    "tag": {
+      "tag/mat_dec/predators": {
+        "training_steps": 100000,
+        "evaluation_seed": 1870000000,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "paired-baseline/tag/training/mat_dec-seed0/model.pt",
+            "sha256": "b726961954a76d986f4db640798dc0794d9f23c5b5ab69cb3d6994bf9d0ef36f",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.47,
+                "first_contact_step": 24.106382978723403,
+                "prey_outside_rate": 0.26959999999999995
+              },
+              "random": {
+                "capture_success": 0.5,
+                "first_contact_step": 18.27,
+                "prey_outside_rate": 0.37260000000000004
+              }
+            },
+            "evaluations": {
+              "rule": "evaluation/baseline/tag/mat_dec-predators-seed0-vs-rule.json",
+              "random": "evaluation/baseline/tag/mat_dec-predators-seed0-vs-random.json"
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "paired-baseline/tag/training/mat_dec-seed1/model.pt",
+            "sha256": "1675b5690c0e9c691c810fb2d8dd5f4e72145a9fec0f31a5f8dbaf7c0020baea",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.465,
+                "first_contact_step": 22.172043010752688,
+                "prey_outside_rate": 0.2675
+              },
+              "random": {
+                "capture_success": 0.53,
+                "first_contact_step": 19.27358490566038,
+                "prey_outside_rate": 0.3757
+              }
+            },
+            "evaluations": {
+              "rule": "evaluation/baseline/tag/mat_dec-predators-seed1-vs-rule.json",
+              "random": "evaluation/baseline/tag/mat_dec-predators-seed1-vs-random.json"
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "paired-baseline/tag/training/mat_dec-seed2/model.pt",
+            "sha256": "f2f629ad786ec78efd007c5eaa1b022c0ddd9cec4a5d95968308d4c2c872b4cd",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.225,
+                "first_contact_step": 18.244444444444444,
+                "prey_outside_rate": 0.2711
+              },
+              "random": {
+                "capture_success": 0.42,
+                "first_contact_step": 17.773809523809526,
+                "prey_outside_rate": 0.3791000000000001
+              }
+            },
+            "evaluations": {
+              "rule": "evaluation/baseline/tag/mat_dec-predators-seed2-vs-rule.json",
+              "random": "evaluation/baseline/tag/mat_dec-predators-seed2-vs-random.json"
+            }
+          },
+          {
+            "seed": 3,
+            "checkpoint": "paired-baseline/tag/training/mat_dec-seed3/model.pt",
+            "sha256": "ea5a49188fd6ff3568f9b3ec16a19c6feffbb76ef7c8c5de520132f034228be2",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.31,
+                "first_contact_step": 19.919354838709676,
+                "prey_outside_rate": 0.2819
+              },
+              "random": {
+                "capture_success": 0.415,
+                "first_contact_step": 16.83132530120482,
+                "prey_outside_rate": 0.3761
+              }
+            },
+            "evaluations": {
+              "rule": "evaluation/baseline/tag/mat_dec-predators-seed3-vs-rule.json",
+              "random": "evaluation/baseline/tag/mat_dec-predators-seed3-vs-random.json"
+            }
+          },
+          {
+            "seed": 4,
+            "checkpoint": "paired-baseline/tag/training/mat_dec-seed4/model.pt",
+            "sha256": "a0a1a7910c73295740cc8d27c02d055c653258e75cdcacd17d3015f1751b0e4d",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.36,
+                "first_contact_step": 24.680555555555557,
+                "prey_outside_rate": 0.2838
+              },
+              "random": {
+                "capture_success": 0.43,
+                "first_contact_step": 16.6046511627907,
+                "prey_outside_rate": 0.36590000000000006
+              }
+            },
+            "evaluations": {
+              "rule": "evaluation/baseline/tag/mat_dec-predators-seed4-vs-rule.json",
+              "random": "evaluation/baseline/tag/mat_dec-predators-seed4-vs-random.json"
+            }
+          }
+        ],
+        "metrics": {
+          "rule": {
+            "capture_success": {
+              "mean": 0.366,
+              "std_across_training_seeds": 0.1044868412767847,
+              "n_training_seeds": 5
+            },
+            "first_contact_step": {
+              "mean": 21.824556165637155,
+              "std_across_training_seeds": 2.735470949398368,
+              "n_training_seeds": 5
+            },
+            "prey_outside_rate": {
+              "mean": 0.27477999999999997,
+              "std_across_training_seeds": 0.007507129944259656,
+              "n_training_seeds": 5
+            }
+          },
+          "random": {
+            "capture_success": {
+              "mean": 0.459,
+              "std_across_training_seeds": 0.052488093888042854,
+              "n_training_seeds": 5
+            },
+            "first_contact_step": {
+              "mean": 17.750674178693085,
+              "std_across_training_seeds": 1.0895024950291234,
+              "n_training_seeds": 5
+            },
+            "prey_outside_rate": {
+              "mean": 0.37388000000000005,
+              "std_across_training_seeds": 0.005020159360020355,
+              "n_training_seeds": 5
+            }
+          }
+        }
+      },
+      "tag/mat_dec/prey": {
+        "training_steps": 100000,
+        "evaluation_seed": 1870000000,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "paired-baseline/tag/training/mat_dec-seed0/model.pt",
+            "sha256": "b726961954a76d986f4db640798dc0794d9f23c5b5ab69cb3d6994bf9d0ef36f",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.995,
+                "first_contact_step": 15.4321608040201,
+                "prey_outside_rate": 0.18170000000000003
+              },
+              "random": {
+                "capture_success": 0.27,
+                "first_contact_step": 15.12962962962963,
+                "prey_outside_rate": 0.18380000000000002
+              }
+            },
+            "evaluations": {
+              "rule": "evaluation/baseline/tag/mat_dec-prey-seed0-vs-rule.json",
+              "random": "evaluation/baseline/tag/mat_dec-prey-seed0-vs-random.json"
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "paired-baseline/tag/training/mat_dec-seed1/model.pt",
+            "sha256": "1675b5690c0e9c691c810fb2d8dd5f4e72145a9fec0f31a5f8dbaf7c0020baea",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.985,
+                "first_contact_step": 16.3502538071066,
+                "prey_outside_rate": 0.0859
+              },
+              "random": {
+                "capture_success": 0.245,
+                "first_contact_step": 13.959183673469388,
+                "prey_outside_rate": 0.1884
+              }
+            },
+            "evaluations": {
+              "rule": "evaluation/baseline/tag/mat_dec-prey-seed1-vs-rule.json",
+              "random": "evaluation/baseline/tag/mat_dec-prey-seed1-vs-random.json"
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "paired-baseline/tag/training/mat_dec-seed2/model.pt",
+            "sha256": "f2f629ad786ec78efd007c5eaa1b022c0ddd9cec4a5d95968308d4c2c872b4cd",
+            "metrics": {
+              "rule": {
+                "capture_success": 1.0,
+                "first_contact_step": 12.645,
+                "prey_outside_rate": 0.0656
+              },
+              "random": {
+                "capture_success": 0.235,
+                "first_contact_step": 16.340425531914892,
+                "prey_outside_rate": 0.0941
+              }
+            },
+            "evaluations": {
+              "rule": "evaluation/baseline/tag/mat_dec-prey-seed2-vs-rule.json",
+              "random": "evaluation/baseline/tag/mat_dec-prey-seed2-vs-random.json"
+            }
+          },
+          {
+            "seed": 3,
+            "checkpoint": "paired-baseline/tag/training/mat_dec-seed3/model.pt",
+            "sha256": "ea5a49188fd6ff3568f9b3ec16a19c6feffbb76ef7c8c5de520132f034228be2",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.985,
+                "first_contact_step": 15.862944162436548,
+                "prey_outside_rate": 0.1771
+              },
+              "random": {
+                "capture_success": 0.33,
+                "first_contact_step": 13.848484848484848,
+                "prey_outside_rate": 0.2235
+              }
+            },
+            "evaluations": {
+              "rule": "evaluation/baseline/tag/mat_dec-prey-seed3-vs-rule.json",
+              "random": "evaluation/baseline/tag/mat_dec-prey-seed3-vs-random.json"
+            }
+          },
+          {
+            "seed": 4,
+            "checkpoint": "paired-baseline/tag/training/mat_dec-seed4/model.pt",
+            "sha256": "a0a1a7910c73295740cc8d27c02d055c653258e75cdcacd17d3015f1751b0e4d",
+            "metrics": {
+              "rule": {
+                "capture_success": 1.0,
+                "first_contact_step": 12.69,
+                "prey_outside_rate": 0.1226
+              },
+              "random": {
+                "capture_success": 0.27,
+                "first_contact_step": 19.35185185185185,
+                "prey_outside_rate": 0.0738
+              }
+            },
+            "evaluations": {
+              "rule": "evaluation/baseline/tag/mat_dec-prey-seed4-vs-rule.json",
+              "random": "evaluation/baseline/tag/mat_dec-prey-seed4-vs-random.json"
+            }
+          }
+        ],
+        "metrics": {
+          "rule": {
+            "capture_success": {
+              "mean": 0.993,
+              "std_across_training_seeds": 0.007582875444051557,
+              "n_training_seeds": 5
+            },
+            "first_contact_step": {
+              "mean": 14.59607175471265,
+              "std_across_training_seeds": 1.7903181138359112,
+              "n_training_seeds": 5
+            },
+            "prey_outside_rate": {
+              "mean": 0.12658,
+              "std_across_training_seeds": 0.052392146358018206,
+              "n_training_seeds": 5
+            }
+          },
+          "random": {
+            "capture_success": {
+              "mean": 0.27,
+              "std_across_training_seeds": 0.03691205765058351,
+              "n_training_seeds": 5
+            },
+            "first_contact_step": {
+              "mean": 15.725915107070122,
+              "std_across_training_seeds": 2.265319019715111,
+              "n_training_seeds": 5
+            },
+            "prey_outside_rate": {
+              "mean": 0.15272000000000002,
+              "std_across_training_seeds": 0.06502597173437703,
+              "n_training_seeds": 5
+            }
+          }
+        }
+      },
+      "tag/vdn/predators": {
+        "training_steps": 100000,
+        "evaluation_seed": 1870000000,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "paired-baseline/tag/training/vdn-seed0/model.pt",
+            "sha256": "52a4cdf91d00218adf82a863a3f6b82782b71d924ffaf10336af756dc9d08267",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.175,
+                "first_contact_step": 12.0,
+                "prey_outside_rate": 0.2507
+              },
+              "random": {
+                "capture_success": 0.18,
+                "first_contact_step": 8.194444444444445,
+                "prey_outside_rate": 0.37040000000000006
+              }
+            },
+            "evaluations": {
+              "rule": "evaluation/baseline/tag/vdn-predators-seed0-vs-rule.json",
+              "random": "evaluation/baseline/tag/vdn-predators-seed0-vs-random.json"
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "paired-baseline/tag/training/vdn-seed1/model.pt",
+            "sha256": "27f1345caa6c7fe6a7baefb25f7f3672d7106985d30c3fcf263708ee4ac8b1e1",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.13,
+                "first_contact_step": 9.615384615384615,
+                "prey_outside_rate": 0.18280000000000002
+              },
+              "random": {
+                "capture_success": 0.14,
+                "first_contact_step": 7.214285714285714,
+                "prey_outside_rate": 0.3648
+              }
+            },
+            "evaluations": {
+              "rule": "evaluation/baseline/tag/vdn-predators-seed1-vs-rule.json",
+              "random": "evaluation/baseline/tag/vdn-predators-seed1-vs-random.json"
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "paired-baseline/tag/training/vdn-seed2/model.pt",
+            "sha256": "5f0bd4dfb3906db9919f98d810fd5c93efbd7eefffcc886d90252a1658bef358",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.18,
+                "first_contact_step": 11.694444444444445,
+                "prey_outside_rate": 0.15710000000000002
+              },
+              "random": {
+                "capture_success": 0.19,
+                "first_contact_step": 10.052631578947368,
+                "prey_outside_rate": 0.36810000000000004
+              }
+            },
+            "evaluations": {
+              "rule": "evaluation/baseline/tag/vdn-predators-seed2-vs-rule.json",
+              "random": "evaluation/baseline/tag/vdn-predators-seed2-vs-random.json"
+            }
+          },
+          {
+            "seed": 3,
+            "checkpoint": "paired-baseline/tag/training/vdn-seed3/model.pt",
+            "sha256": "8d1fb8082f3488a928818466ef210c04e8c533d4b51a7f2361ea7d0dc8f79761",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.14,
+                "first_contact_step": 12.107142857142858,
+                "prey_outside_rate": 0.226
+              },
+              "random": {
+                "capture_success": 0.205,
+                "first_contact_step": 9.853658536585366,
+                "prey_outside_rate": 0.36400000000000005
+              }
+            },
+            "evaluations": {
+              "rule": "evaluation/baseline/tag/vdn-predators-seed3-vs-rule.json",
+              "random": "evaluation/baseline/tag/vdn-predators-seed3-vs-random.json"
+            }
+          },
+          {
+            "seed": 4,
+            "checkpoint": "paired-baseline/tag/training/vdn-seed4/model.pt",
+            "sha256": "bad425c1decb325ea3d1b4a053792575f094d296c37e2979bc04476da2abb3a2",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.145,
+                "first_contact_step": 10.241379310344827,
+                "prey_outside_rate": 0.171
+              },
+              "random": {
+                "capture_success": 0.2,
+                "first_contact_step": 10.225,
+                "prey_outside_rate": 0.3626
+              }
+            },
+            "evaluations": {
+              "rule": "evaluation/baseline/tag/vdn-predators-seed4-vs-rule.json",
+              "random": "evaluation/baseline/tag/vdn-predators-seed4-vs-random.json"
+            }
+          }
+        ],
+        "metrics": {
+          "rule": {
+            "capture_success": {
+              "mean": 0.154,
+              "std_across_training_seeds": 0.02219234102117214,
+              "n_training_seeds": 5
+            },
+            "first_contact_step": {
+              "mean": 11.131670245463349,
+              "std_across_training_seeds": 1.1307075482774946,
+              "n_training_seeds": 5
+            },
+            "prey_outside_rate": {
+              "mean": 0.19752,
+              "std_across_training_seeds": 0.03934776994951555,
+              "n_training_seeds": 5
+            }
+          },
+          "random": {
+            "capture_success": {
+              "mean": 0.183,
+              "std_across_training_seeds": 0.025884358211089562,
+              "n_training_seeds": 5
+            },
+            "first_contact_step": {
+              "mean": 9.108004054852579,
+              "std_across_training_seeds": 1.3338630010283856,
+              "n_training_seeds": 5
+            },
+            "prey_outside_rate": {
+              "mean": 0.36598,
+              "std_across_training_seeds": 0.003192491190277612,
+              "n_training_seeds": 5
+            }
+          }
+        }
+      },
+      "tag/vdn/prey": {
+        "training_steps": 100000,
+        "evaluation_seed": 1870000000,
+        "episodes_per_model": 200,
+        "models": [
+          {
+            "seed": 0,
+            "checkpoint": "paired-baseline/tag/training/vdn-seed0/model.pt",
+            "sha256": "52a4cdf91d00218adf82a863a3f6b82782b71d924ffaf10336af756dc9d08267",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.98,
+                "first_contact_step": 15.403061224489797,
+                "prey_outside_rate": 0.005
+              },
+              "random": {
+                "capture_success": 0.295,
+                "first_contact_step": 16.28813559322034,
+                "prey_outside_rate": 0.0212
+              }
+            },
+            "evaluations": {
+              "rule": "evaluation/baseline/tag/vdn-prey-seed0-vs-rule.json",
+              "random": "evaluation/baseline/tag/vdn-prey-seed0-vs-random.json"
+            }
+          },
+          {
+            "seed": 1,
+            "checkpoint": "paired-baseline/tag/training/vdn-seed1/model.pt",
+            "sha256": "27f1345caa6c7fe6a7baefb25f7f3672d7106985d30c3fcf263708ee4ac8b1e1",
+            "metrics": {
+              "rule": {
+                "capture_success": 1.0,
+                "first_contact_step": 12.77,
+                "prey_outside_rate": 0.0108
+              },
+              "random": {
+                "capture_success": 0.245,
+                "first_contact_step": 14.63265306122449,
+                "prey_outside_rate": 0.0316
+              }
+            },
+            "evaluations": {
+              "rule": "evaluation/baseline/tag/vdn-prey-seed1-vs-rule.json",
+              "random": "evaluation/baseline/tag/vdn-prey-seed1-vs-random.json"
+            }
+          },
+          {
+            "seed": 2,
+            "checkpoint": "paired-baseline/tag/training/vdn-seed2/model.pt",
+            "sha256": "5f0bd4dfb3906db9919f98d810fd5c93efbd7eefffcc886d90252a1658bef358",
+            "metrics": {
+              "rule": {
+                "capture_success": 1.0,
+                "first_contact_step": 11.45,
+                "prey_outside_rate": 0.08839999999999999
+              },
+              "random": {
+                "capture_success": 0.165,
+                "first_contact_step": 19.12121212121212,
+                "prey_outside_rate": 0.0113
+              }
+            },
+            "evaluations": {
+              "rule": "evaluation/baseline/tag/vdn-prey-seed2-vs-rule.json",
+              "random": "evaluation/baseline/tag/vdn-prey-seed2-vs-random.json"
+            }
+          },
+          {
+            "seed": 3,
+            "checkpoint": "paired-baseline/tag/training/vdn-seed3/model.pt",
+            "sha256": "8d1fb8082f3488a928818466ef210c04e8c533d4b51a7f2361ea7d0dc8f79761",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.985,
+                "first_contact_step": 14.48223350253807,
+                "prey_outside_rate": 0.0165
+              },
+              "random": {
+                "capture_success": 0.32,
+                "first_contact_step": 16.328125,
+                "prey_outside_rate": 0.08190000000000001
+              }
+            },
+            "evaluations": {
+              "rule": "evaluation/baseline/tag/vdn-prey-seed3-vs-rule.json",
+              "random": "evaluation/baseline/tag/vdn-prey-seed3-vs-random.json"
+            }
+          },
+          {
+            "seed": 4,
+            "checkpoint": "paired-baseline/tag/training/vdn-seed4/model.pt",
+            "sha256": "bad425c1decb325ea3d1b4a053792575f094d296c37e2979bc04476da2abb3a2",
+            "metrics": {
+              "rule": {
+                "capture_success": 0.995,
+                "first_contact_step": 13.623115577889447,
+                "prey_outside_rate": 0.01
+              },
+              "random": {
+                "capture_success": 0.305,
+                "first_contact_step": 17.311475409836067,
+                "prey_outside_rate": 0.062400000000000004
+              }
+            },
+            "evaluations": {
+              "rule": "evaluation/baseline/tag/vdn-prey-seed4-vs-rule.json",
+              "random": "evaluation/baseline/tag/vdn-prey-seed4-vs-random.json"
+            }
+          }
+        ],
+        "metrics": {
+          "rule": {
+            "capture_success": {
+              "mean": 0.992,
+              "std_across_training_seeds": 0.009082951062292483,
+              "n_training_seeds": 5
+            },
+            "first_contact_step": {
+              "mean": 13.545682060983463,
+              "std_across_training_seeds": 1.526969864609759,
+              "n_training_seeds": 5
+            },
+            "prey_outside_rate": {
+              "mean": 0.02614,
+              "std_across_training_seeds": 0.03504265971640851,
+              "n_training_seeds": 5
+            }
+          },
+          "random": {
+            "capture_success": {
+              "mean": 0.266,
+              "std_across_training_seeds": 0.06308724118235001,
+              "n_training_seeds": 5
+            },
+            "first_contact_step": {
+              "mean": 16.736320237098603,
+              "std_across_training_seeds": 1.6440362819206291,
+              "n_training_seeds": 5
+            },
+            "prey_outside_rate": {
+              "mean": 0.04168,
+              "std_across_training_seeds": 0.029542122469450302,
+              "n_training_seeds": 5
+            }
+          }
+        }
+      }
+    }
+  },
+  "joint_tag": {
+    "vdn": {
+      "models": [
+        {
+          "seed": 0,
+          "evaluation": "evaluation/baseline/tag/vdn-seed0-vs-learned.json",
+          "capture_success": 0.195,
+          "prey_outside_rate": 0.054299999999999994
+        },
+        {
+          "seed": 1,
+          "evaluation": "evaluation/baseline/tag/vdn-seed1-vs-learned.json",
+          "capture_success": 0.165,
+          "prey_outside_rate": 0.0629
+        },
+        {
+          "seed": 2,
+          "evaluation": "evaluation/baseline/tag/vdn-seed2-vs-learned.json",
+          "capture_success": 0.21,
+          "prey_outside_rate": 0.016900000000000002
+        },
+        {
+          "seed": 3,
+          "evaluation": "evaluation/baseline/tag/vdn-seed3-vs-learned.json",
+          "capture_success": 0.275,
+          "prey_outside_rate": 0.0365
+        },
+        {
+          "seed": 4,
+          "evaluation": "evaluation/baseline/tag/vdn-seed4-vs-learned.json",
+          "capture_success": 0.255,
+          "prey_outside_rate": 0.11270000000000001
+        }
+      ],
+      "metrics": {
+        "capture_success": {
+          "mean": 0.22,
+          "std_across_training_seeds": 0.0447213595499958
+        },
+        "prey_outside_rate": {
+          "mean": 0.05666,
+          "std_across_training_seeds": 0.035959254719751914
+        }
+      }
+    },
+    "mat_dec": {
+      "models": [
+        {
+          "seed": 0,
+          "evaluation": "evaluation/baseline/tag/mat_dec-seed0-vs-learned.json",
+          "capture_success": 0.635,
+          "prey_outside_rate": 0.1387
+        },
+        {
+          "seed": 1,
+          "evaluation": "evaluation/baseline/tag/mat_dec-seed1-vs-learned.json",
+          "capture_success": 0.805,
+          "prey_outside_rate": 0.0695
+        },
+        {
+          "seed": 2,
+          "evaluation": "evaluation/baseline/tag/mat_dec-seed2-vs-learned.json",
+          "capture_success": 0.58,
+          "prey_outside_rate": 0.05689999999999999
+        },
+        {
+          "seed": 3,
+          "evaluation": "evaluation/baseline/tag/mat_dec-seed3-vs-learned.json",
+          "capture_success": 0.71,
+          "prey_outside_rate": 0.09190000000000001
+        },
+        {
+          "seed": 4,
+          "evaluation": "evaluation/baseline/tag/mat_dec-seed4-vs-learned.json",
+          "capture_success": 0.605,
+          "prey_outside_rate": 0.0642
+        }
+      ],
+      "metrics": {
+        "capture_success": {
+          "mean": 0.667,
+          "std_across_training_seeds": 0.09128252844876726
+        },
+        "prey_outside_rate": {
+          "mean": 0.08424,
+          "std_across_training_seeds": 0.03313197851019465
+        }
+      }
+    }
+  },
+  "rule_controls": {
+    "lbf": {
+      "rule": {
+        "evaluation_seed": 1852104118,
+        "episodes": 200,
+        "metric": "success",
+        "mean": 0.635,
+        "std_across_episodes": 0.48263826878156096,
+        "evaluation": "evaluation/controls/lbf/rule.json"
+      },
+      "random": {
+        "evaluation_seed": 1852104118,
+        "episodes": 200,
+        "metric": "success",
+        "mean": 0.0,
+        "std_across_episodes": 0.0,
+        "evaluation": "evaluation/controls/lbf/random.json"
+      }
+    },
+    "rware": {
+      "rule": {
+        "evaluation_seed": 1868750202,
+        "episodes": 200,
+        "metric": "deliveries",
+        "mean": 17.98,
+        "std_across_episodes": 8.585929824705875,
+        "evaluation": "evaluation/controls/rware/rule.json"
+      },
+      "random": {
+        "evaluation_seed": 1868750202,
+        "episodes": 200,
+        "metric": "deliveries",
+        "mean": 0.01,
+        "std_across_episodes": 0.09974842727441166,
+        "evaluation": "evaluation/controls/rware/random.json"
+      }
+    },
+    "spread3": {
+      "rule": {
+        "evaluation_seed": 1865346727,
+        "episodes": 200,
+        "metric": "final_coverage",
+        "mean": 0.05833333333333333,
+        "std_across_episodes": 0.13548308833582867,
+        "evaluation": "evaluation/controls/spread3/rule.json"
+      },
+      "random": {
+        "evaluation_seed": 1865346727,
+        "episodes": 200,
+        "metric": "final_coverage",
+        "mean": 0.0016666666666666666,
+        "std_across_episodes": 0.023570226039551587,
+        "evaluation": "evaluation/controls/spread3/random.json"
+      }
+    },
+    "spread6": {
+      "rule": {
+        "evaluation_seed": 1809087297,
+        "episodes": 200,
+        "metric": "final_coverage",
+        "mean": 0.08,
+        "std_across_episodes": 0.11571157272518119,
+        "evaluation": "evaluation/controls/spread6/rule.json"
+      },
+      "random": {
+        "evaluation_seed": 1809087297,
+        "episodes": 200,
+        "metric": "final_coverage",
+        "mean": 0.015,
+        "std_across_episodes": 0.047816651501375755,
+        "evaluation": "evaluation/controls/spread6/random.json"
+      }
+    },
+    "tag": {
+      "native-rule": {
+        "evaluation_seed": 1870000000,
+        "episodes": 200,
+        "metric": "capture_success",
+        "mean": 0.855,
+        "evaluation": "evaluation/controls/tag/native-rule.json"
+      },
+      "native-random": {
+        "evaluation_seed": 1870000000,
+        "episodes": 200,
+        "metric": "capture_success",
+        "mean": 1.0,
+        "evaluation": "evaluation/controls/tag/native-random.json"
+      },
+      "hard-boundary-rule": {
+        "evaluation_seed": 1870000000,
+        "episodes": 200,
+        "metric": "capture_success",
+        "mean": 0.91,
+        "evaluation": "evaluation/controls/tag/hard-boundary-rule.json"
+      },
+      "hard-boundary-random": {
+        "evaluation_seed": 1870000000,
+        "episodes": 200,
+        "metric": "capture_success",
+        "mean": 1.0,
+        "evaluation": "evaluation/controls/tag/hard-boundary-random.json"
+      }
+    }
+  },
+  "companion_archive": {
+    "filename": "DRL-submission-models.tar.gz",
+    "sha256": "9392cb3cd03a4c4d68077306a4e789f4488bd4cb212563f0589f5391158c55ec"
+  }
+}

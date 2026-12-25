@@ -1,4 +1,4 @@
-"""Value Decomposition Networks (VDN) for cooperative discrete tasks."""
+"""Value Decomposition Networks (VDN) for cooperative tasks and Tag."""
 
 from .algorithm import VDNAlgorithm, VDNPolicy
 

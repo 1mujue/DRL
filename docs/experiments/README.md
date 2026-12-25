@@ -23,7 +23,7 @@ RWARE 2.0 支持 INDIVIDUAL/GLOBAL 交付计数，拒绝不能从奖励区分交
 
 - 要比较两个学习模型，先核对场景设置、观测范围、动作空间、训练步数、评估种子和评分版本。每个场景按自己的指标汇总。
 - 横向比较时，训练奖励的取法、缩放、动作屏蔽和训练阵营也要相同。例如 Spread 的 `local_ratio=0` 时，每个智能体收到同样的奖励，取一个或取平均等价，奖励缩放仍需一致。规则和随机基线只需与学习模型采用相同的评估设置。
-- Tag 例子里，`--team predators --opponent rule` 表示让待测策略负责追捕方，让规则策略扮演逃跑方。固定对手训练和评估要使用同一阵营及对手。CLI 支持 `ippo`、`iql`、`centralized_ppo`，SDK 支持前两种。 QTRAN 和 QPLEX 的 CLI Tag 配置也可用固定规则对手做单边训练。
+- 在 Tag 中，`--team predators --opponent rule` 表示由待测策略控制追捕方，逃避方采用规则策略。VDN 和 MAT-Dec 既支持双方联合训练，也支持单独训练一方，再分别与规则和随机对手对局。其他固定对手训练需按对应协议匹配阵营和对手。CLI 还支持 `ippo`、`iql`、`centralized_ppo`，SDK 还支持前两种。QTRAN 和 QPLEX 的 CLI Tag 配置也可用固定规则对手做单边训练。
 - 测试时默认关闭训练用的随机探索。随机基线的动作采样也会设置种子。要测动作屏蔽等单项设置的影响，可以分别训练，再按相同训练和评估种子成对比较。
 - 评估结果中的 `benchmark_id` 由场景设置、动作和观测空间、指标、评估种子、对手、依赖及相关源码生成。`compare` 用它检查评估设置，同时核对训练预算、训练条件、训练种子和 Tag 对手。查奖励和动作屏蔽用 `training_conditions`，查训练阵营和对手用 `training_setup`。LBF 的全视野或局部视野应在 `sight` 中写明。
 
@@ -107,6 +107,28 @@ QPLEX 训练种子 0 延长到 100 万步。校准回合中，距离从 0.452 �
 | 前馈 MAPPO | 18.67% | 0.234 | 1/300 |
 | 规则基线 | 7.33% | 0.326 | 0/100 |
 | 随机基线 | 2.00% | 0.911 | 0/100 |
+
+## VDN 与 MAT-Dec 五场景实验
+
+在项目根目录运行以下命令。第一条使用仓库中的代码训练并评估基准模型。第二条复评最终模型。运行第二条命令、重新训练最终模型或生成回放前，请先按[复现说明](vdn_mat_dec/final-results.md#复现)解压配套归档。
+
+`all` 表示依次运行五个场景，也可替换为 `spread3`、`spread6`、`tag`、`lbf` 或 `rware`。每次运行都使用新目录保存结果。
+
+```bash
+python scripts/run_vdn_mat_dec_benchmark.py all --variant baseline --workers 4
+python scripts/run_vdn_mat_dec_benchmark.py all --variant final --archive runs/vdn-mat-dec-final --evaluate-only --workers 4
+```
+
+[基准版](../../configs/experiments/vdn_mat_dec_baseline.yaml)和[最终版](../../configs/experiments/vdn_mat_dec_final.yaml)采用相同的训练预算。三人 Spread、六人 Spread 和 RWARE 每个模型训练 50 万联合步，Tag 和 LBF 每个模型训练 10 万联合步。每种对局设置下，各模型均评估 200 局。同一场景中，两种算法的基准版和最终版共用相同的评估种子。
+
+快速检查时，按运行方式选择参数。
+
+- 在第一条命令末尾加上 `--steps 1024 --seeds 0 --episodes 2`，用训练种子 0 运行 1024 个联合步，再评估 2 局。
+- 在第二条命令末尾加上 `--seeds 0 --episodes 2`，只复评训练种子为 0 的模型，每种对局设置各评估 2 局。使用 `--evaluate-only` 时不能指定 `--steps`。
+
+Tag 基准版联合训练追捕方和逃避方。评估时，双方分别与规则和随机对手对局，同时记录同一检查点中双方策略对局的结果。脚本会自动汇总各类对局的结果。要单独运行 Tag 并为每个模型绘制训练曲线，可执行 `python scripts/run_tag_benchmark.py --out runs/tag-baseline --workers 2`。
+
+[基准报告](vdn_mat_dec/baseline-results.md)列出了不同训练种子下的均值和标准差，以及规则策略和随机策略的成绩。[最终报告](vdn_mat_dec/final-results.md)按场景对比两个版本的结果，并提供训练方法、评估种子和复现命令。
 
 ## 命令示例
 

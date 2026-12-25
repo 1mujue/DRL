@@ -196,12 +196,23 @@ def test_vdn_trains_saves_loads_and_evaluates(tmp_path):
         run_training(config, checkpoint.parent)
 
 
-def test_vdn_rejects_adversarial_tag(tmp_path):
-    with pytest.raises(ValueError, match="cooperative learner"):
-        train(
-            {"env": "tag", "algorithm": "vdn", "seed": 0, "total_steps": 1},
-            tmp_path / "tag",
-        )
+def test_vdn_trains_and_evaluates_six_agent_spread(tmp_path):
+    env_kwargs = {"N": 6, "local_ratio": 0.5, "max_cycles": 4}
+    checkpoint = run_training(
+        {
+            "env": "spread",
+            "algorithm": "vdn",
+            "seed": 0,
+            "total_steps": 8,
+            "env_kwargs": env_kwargs,
+            "batch_size": 2,
+            "warmup_steps": 1,
+            "replay_capacity": 16,
+        },
+        tmp_path / "spread-six",
+    )
+    result = evaluate("spread", checkpoint=checkpoint, episodes=1, env_kwargs=env_kwargs)
+    assert len(result["episodes"][0]["returns"]) == 6
 
 
 @pytest.mark.parametrize(

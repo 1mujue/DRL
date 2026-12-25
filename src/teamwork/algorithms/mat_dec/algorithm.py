@@ -1,32 +1,46 @@
-"""MAT-Dec adapter for the project's Algorithm / Policy API."""
+"""Train MAT-Dec and load its decentralized actors."""
 
 import torch
 from torch.distributions import Categorical
 
 from ..base import Algorithm, Policy
+from ..physical_actions import action_mask, mask_scores
 from .trainer import load_checkpoint, train
 
 
 class MATDecPolicy(Policy):
-    def __init__(self, model):
-        self.model = model.eval()
+    def __init__(self, model, allowed_agents=None, physical_mask=None):
+        self.model = model
+        models = model.values() if isinstance(model, dict) else (model,)
+        self.actors = {
+            agent: team_model.eval() for team_model in models for agent in team_model.names
+        }
+        self.allowed_agents = set(allowed_agents or self.actors)
+        self.physical_mask = physical_mask
+
+    def local_action_scores(self, agent, observation):
+        return self.actors[agent].local_logits(agent, observation)
 
     def act(self, observations, deterministic=True):
-        """No critic call, joint observation tensor, or previous-agent action."""
+        """Select each action from the local observation without calling the critic."""
         if not isinstance(observations, dict):
             raise TypeError("MAT-Dec observations must map agent IDs to local vectors")
-        parameter = next(self.model.parameters())
+        unknown_agents = set(observations) - self.allowed_agents
+        if unknown_agents:
+            raise ValueError(f"Unknown MAT-Dec agents: {sorted(unknown_agents)}")
         local_observations = {}
         for agent, observation in observations.items():
-            if agent not in self.model.indices:
-                raise ValueError(f"Unknown MAT-Dec agent: {agent}")
+            model = self.actors.get(agent)
+            if model is None:
+                continue
+            parameter = next(model.parameters())
             try:
                 local = torch.as_tensor(observation, dtype=parameter.dtype, device=parameter.device)
             except (TypeError, ValueError, RuntimeError) as error:
                 raise ValueError(f"Invalid MAT-Dec policy observation for {agent}") from error
-            index = self.model.indices[agent]
+            index = model.indices[agent]
             if (
-                local.shape != (self.model.spec["observation_sizes"][index],)
+                local.shape != (model.spec["observation_sizes"][index],)
                 or not torch.isfinite(local).all()
             ):
                 raise ValueError(f"Invalid MAT-Dec policy observation for {agent}")
@@ -34,7 +48,8 @@ class MATDecPolicy(Policy):
         actions = {}
         with torch.no_grad():
             for agent, local in local_observations.items():
-                logits = self.model.local_logits(agent, local)
+                legal = self.physical_mask(observations[agent]) if self.physical_mask else None
+                logits = mask_scores(self.local_action_scores(agent, local), legal)
                 action = logits.argmax() if deterministic else Categorical(logits=logits).sample()
                 actions[agent] = int(action.item())
         return actions
@@ -49,5 +64,9 @@ class MATDecAlgorithm(Algorithm):
         return train(config, out)
 
     def load_policy(self, checkpoint, env, observations):
-        model, _ = load_checkpoint(checkpoint, env, observations)
-        return MATDecPolicy(model)
+        model, data = load_checkpoint(checkpoint, env, observations)
+        return MATDecPolicy(
+            model,
+            allowed_agents=env.possible_agents,
+            physical_mask=action_mask(env, data["config"]),
+        )

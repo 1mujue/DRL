@@ -1,0 +1,40 @@
+algorithm: vdn
+device: cpu
+hidden_size: 64
+team_reward: mean
+batch_size: 64
+warmup_steps: 256
+replay_capacity: 50000
+update_frequency: 1
+target_update_frequency: 500
+log_frequency: 1000
+lr: 0.0003
+gamma: 0.99
+epsilon_start: 1
+epsilon_end: 0.04
+epsilon_decay_steps: 45000
+double_q: true
+n_step: 5
+positive_samples: 16
+exploration_hold_steps: 1
+share_q_network: true
+warehouse_local_td_weight: 0
+warehouse_load_heads: false
+env: lbf
+total_steps: 100000
+env_kwargs:
+  id: Foraging-8x8-2p-1f-coop-v3
+  sight: 8
+  max_episode_steps: 50
+  local_action_history: true
+progress_bonus: 0.08
+lbf_invalid_action_cost: 0
+physical_action_mask: false
+outcome_training_feedback: false
+recipe: native-feedback
+campaign_scene: lbf
+lbf_relative_observation: true
+action_failure_penalty: 0.02
+repeated_pose_penalty: 0.025
+lbf_ready_load_bonus: 0.1
+reward_parameters: {}

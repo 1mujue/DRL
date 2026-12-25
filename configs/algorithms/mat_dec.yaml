@@ -1,10 +1,10 @@
-# 项目内 MAT-Dec 适配：局部 MLP actor + 训练时的 Transformer critic。
-# 结构与官方 dec_actor=True 分支一致；细节差异见 docs/algorithms/MAT_DEC.md。
+# MAT-Dec 使用局部 MLP actor 选择动作，训练时由 Transformer critic 估计价值。
+# 模型沿用官方 dec_actor=True 分支的结构。实现差异见 docs/algorithms/MAT_DEC.md。
 env: spread
 algorithm: mat_dec
 seed: 0
 device: cpu
-total_steps: 100000
+total_steps: 500000
 team_reward: mean
 embedding_dim: 64
 num_heads: 1
