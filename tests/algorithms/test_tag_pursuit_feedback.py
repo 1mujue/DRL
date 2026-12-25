@@ -6,7 +6,7 @@ import pytest
 from teamwork.algorithms.reward_shaping import validate_reward_shaping
 from teamwork.algorithms.tag_pursuit_feedback import TagPursuitFeedback
 from teamwork.algorithms.tag_symmetry import MODES, transform_observation
-from teamwork.environments.tag.motion_features import PreyMotionFeatures
+from teamwork.algorithms.vdn_mat_dec.environments.motion_features import PreyMotionFeatures
 
 AGENT = "adversary_0"
 VIEW = np.array(

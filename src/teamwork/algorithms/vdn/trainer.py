@@ -23,7 +23,6 @@ from gymnasium.spaces import Box, Discrete
 from torch import nn
 
 from ...algorithms.baselines import baseline_actions
-from ...environments.registry import make_env
 from ...evaluation.metrics import resolved_env_kwargs
 from ...experiments.runner import seed_all
 from ..grid_feedback import (
@@ -51,6 +50,7 @@ from ..training import (
     validate_training_scope,
     with_opponent_actions,
 )
+from ..vdn_mat_dec.environments import make_env
 
 _DEFAULTS = {
     "algorithm": "vdn",

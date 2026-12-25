@@ -3,8 +3,8 @@
 import numpy as np
 import pytest
 
-from teamwork.environments.registry import make_env
-from teamwork.evaluation.evaluator import evaluate
+from teamwork.algorithms.vdn_mat_dec.environments import make_env
+from teamwork.algorithms.vdn_mat_dec.evaluation import evaluate
 
 
 @pytest.mark.parametrize("hard_boundary", [False, True])
@@ -34,7 +34,7 @@ def test_tag_wall_resolves_before_scoring_and_observation(hard_boundary):
         env.close()
 
 
-def test_tag_public_evaluation_records_hard_boundary():
+def test_tag_experiment_evaluation_records_hard_boundary():
     report = evaluate("tag", episodes=4, seed=751, env_kwargs={"hard_boundary": True})
     assert report["benchmark"]["env_kwargs"]["hard_boundary"]
     assert all(ep["metrics"]["prey_outside_rate"] == 0 for ep in report["episodes"])

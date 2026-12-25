@@ -55,8 +55,8 @@
 四份评估结果保存在 `runs/vdn-mat-dec-final/evaluation/controls/`。在项目根目录运行以下命令可复评规则策略。复评随机策略时，将 `--policy rule` 改为 `--policy random`，并为 `--out` 指定不同的输出文件。
 
 ```bash
-python -m teamwork.cli evaluate --config configs/algorithms/mappo/lbf.yaml --policy rule --seed 1852104118 --episodes 200 --out runs/demo/lbf-rule.json
-python -m teamwork.cli evaluate --config configs/algorithms/mappo/rware.yaml --policy rule --seed 1868750202 --episodes 200 --out runs/demo/rware-rule.json
+python scripts/evaluate_vdn_mat_dec.py --config configs/algorithms/mappo/lbf.yaml --policy rule --seed 1852104118 --episodes 200 --out runs/demo/lbf-rule.json
+python scripts/evaluate_vdn_mat_dec.py --config configs/algorithms/mappo/rware.yaml --policy rule --seed 1868750202 --episodes 200 --out runs/demo/rware-rule.json
 ```
 
 ## 训练方法与结果分析
@@ -78,6 +78,10 @@ python -m teamwork.cli evaluate --config configs/algorithms/mappo/rware.yaml --p
 ## 复现
 
 [五场景实验入口](../README.md#vdn-与-mat-dec-五场景实验)分别读取[基准配置](../../../configs/experiments/vdn_mat_dec_baseline.yaml)和[最终训练计划](../../../configs/experiments/vdn_mat_dec_final.yaml)。本次比较使用 38 个基准检查点和 48 个最终检查点。最终版多出的 10 个检查点都来自 Tag。基准版将双方策略一同保存，共 10 个检查点。最终版分别保存双方策略，共 20 个检查点。
+
+基准实验通过 `teamwork.algorithms.vdn_mat_dec.environments` 创建环境。默认配置直接使用团队环境。开启 Tag 硬边界、Spread 地标动作或网格环境的动作历史时，扩展只作用于本次实验。评估沿用团队的评分规则，另将扩展代码计入评估编号。比较模型和对照策略时，请使用同一版本的实验入口。
+
+本地训练的模型可用 `python scripts/evaluate_vdn_mat_dec.py --checkpoint 模型路径 --out 结果路径` 评估。团队的通用命令和 SDK 适用于标准环境。复评归档中的最终版模型时，请使用下方的 `--variant final` 命令，由脚本加载训练时的源码快照。
 
 模型和训练源码单独保存在 `DRL-submission-models.tar.gz` 中。先计算该文件的 SHA-256，并与[模型清单](final-summary.json)中的 `companion_archive.sha256` 核对。确认一致后，将归档解压到项目的 `runs/` 目录。
 

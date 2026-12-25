@@ -2,7 +2,7 @@
 
 import numpy as np
 
-from ..environments.tag.motion_features import PreyMotionFeatures
+from .vdn_mat_dec.environments.motion_features import PreyMotionFeatures
 
 _IDENTITY = np.eye(2, dtype=np.float32)
 _ROTATIONS = (

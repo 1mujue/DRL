@@ -149,7 +149,7 @@ class OnlineRewardShaping:
                 for agent in self.agents
             }
             if config.get("env_kwargs", {}).get("prey_motion_features"):
-                from ..environments.tag.motion_features import PreyMotionFeatures
+                from .vdn_mat_dec.environments.motion_features import PreyMotionFeatures
 
                 extended = config["env_kwargs"].get("prey_extended_motion", False)
                 count = (

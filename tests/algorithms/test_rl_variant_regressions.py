@@ -8,8 +8,8 @@ import torch
 from teamwork.algorithms.physical_actions import PhysicalActionMask, mask_scores
 from teamwork.algorithms.tag_self_play import tag_opponent_pool
 from teamwork.algorithms.vdn.trainer import ReplayBuffer, Transition, _add_transition
-from teamwork.environments.registry import make_env
-from teamwork.environments.rware.environment import warehouse_direction_action
+from teamwork.algorithms.vdn_mat_dec.environments import make_env
+from teamwork.algorithms.vdn_mat_dec.environments.grid import warehouse_direction_action
 
 
 @pytest.mark.parametrize("terminal", [False, True])
@@ -236,7 +236,7 @@ def test_tag_contact_penalty_uses_actual_pursuer_reward_only():
 
 
 def test_tag_velocity_controller_uses_only_local_velocity():
-    from teamwork.environments.tag.controller import TagVelocityController
+    from teamwork.algorithms.vdn_mat_dec.environments.tag_controller import TagVelocityController
 
     controller = TagVelocityController(target_speed=0.8)
     observation = np.zeros(18, dtype=np.float32)

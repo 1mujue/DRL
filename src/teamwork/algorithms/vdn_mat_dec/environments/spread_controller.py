@@ -10,7 +10,7 @@ class LandmarkController:
         self.landmark_count = landmark_count
 
     def movement(self, observation, landmark, previous_observation=None):
-        from ...algorithms.baselines.mpe import cardinal_action
+        from ...baselines.mpe import cardinal_action
 
         landmarks = observation[4 : 4 + 2 * self.landmark_count].reshape(-1, 2)
         desired_velocity = np.clip(5.0 * landmarks[landmark], -1.2, 1.2)

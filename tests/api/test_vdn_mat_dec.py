@@ -112,8 +112,9 @@ def test_fixed_opponent_tag_only_saves_and_evaluates_trained_team(
     team,
     agent_count,
 ):
+    from teamwork.algorithms.vdn_mat_dec.evaluation import evaluate
     from teamwork.api.policy import PolicySession
-    from teamwork.evaluation.evaluator import evaluate
+    from teamwork.evaluation.evaluator import evaluate as team_evaluate
     from teamwork.experiments.runner import run_training
 
     checkpoint = run_training(
@@ -152,10 +153,13 @@ def test_fixed_opponent_tag_only_saves_and_evaluates_trained_team(
     finally:
         env.close()
 
+    original = team_evaluate("tag", checkpoint=checkpoint, episodes=1, team=team, opponent="rule")
     for opponent in ("rule", "random"):
         result = evaluate("tag", checkpoint=checkpoint, episodes=1, team=team, opponent=opponent)
         assert result["training_setup"] == {"team": team, "opponent": "rule"}
         assert result["benchmark"]["opponent"] == opponent
+        if opponent == "rule":
+            assert result["episodes"] == original["episodes"]
         assert len(result["episodes"][0]["returns"]) == 4
     wrong_team = "prey" if team == "predators" else "predators"
     with pytest.raises(ValueError, match="trained Tag team"):

@@ -2,7 +2,7 @@ import numpy as np
 import pytest
 
 from teamwork.algorithms.reward_shaping import OnlineRewardShaping, validate_reward_shaping
-from teamwork.environments.registry import make_env
+from teamwork.algorithms.vdn_mat_dec.environments import make_env
 
 
 def test_spread_stability_rewards_sustained_coverage_and_preserves_handoff():

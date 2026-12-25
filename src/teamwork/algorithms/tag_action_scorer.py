@@ -3,7 +3,7 @@
 import torch
 from torch import nn
 
-from ..environments.tag.motion_features import PreyMotionFeatures
+from .vdn_mat_dec.environments.motion_features import PreyMotionFeatures
 
 
 def validate_tag_action_scorer(config):

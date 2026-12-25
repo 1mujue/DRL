@@ -3,8 +3,8 @@
 import numpy as np
 import torch
 
-from ..environments.tag.motion_features import PreyMotionFeatures
 from .tag_action_scorer import pursuit_features
+from .vdn_mat_dec.environments.motion_features import PreyMotionFeatures
 
 
 class TagPursuitFeedback:

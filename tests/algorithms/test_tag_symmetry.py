@@ -6,8 +6,8 @@ import torch
 
 from teamwork.algorithms.tag_symmetry import MODES, transform_observation
 from teamwork.algorithms.training import tag_episode_opponent, validate_tag_random_opponent_mix
-from teamwork.environments.registry import make_env
-from teamwork.environments.tag.motion_features import PreyMotionFeatures
+from teamwork.algorithms.vdn_mat_dec.environments import make_env
+from teamwork.algorithms.vdn_mat_dec.environments.motion_features import PreyMotionFeatures
 
 
 def test_rotating_tag_observations_transforms_motion_features():
@@ -47,7 +47,7 @@ def test_training_opponent_mix_is_limited_to_single_team_tag():
 
 def test_tag_training_frames_transform_observations_and_map_back_physical_actions():
     from teamwork.algorithms.tag_symmetry import TagTrainingSymmetry
-    from teamwork.environments.registry import make_env
+    from teamwork.algorithms.vdn_mat_dec.environments import make_env
 
     settings = {"prey_motion_features": True, "prey_extended_motion": True}
     unwrapped = make_env("tag", **settings)

@@ -2,9 +2,9 @@ from types import SimpleNamespace
 
 import numpy as np
 
-from teamwork.algorithms.baselines.lbf.policy import lbf_actions
-from teamwork.algorithms.baselines.rware import WarehouseRulePolicy
-from teamwork.environments.registry import make_env
+from teamwork.algorithms.vdn_mat_dec.baselines.lbf.policy import lbf_actions
+from teamwork.algorithms.vdn_mat_dec.baselines.rware import WarehouseRulePolicy
+from teamwork.algorithms.vdn_mat_dec.environments import make_env
 
 
 def test_lbf_rule_loads_adjacent_food_and_moves_toward_shared_food():

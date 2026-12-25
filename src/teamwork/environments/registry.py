@@ -67,7 +67,6 @@ register_environment(
         "environments/adapters/mpe.py",
         "algorithms/baselines/mpe.py",
         "environments/spread/environment.py",
-        "environments/spread/controller.py",
         "environments/spread/landmark_control.py",
         "algorithms/baselines/spread/policy.py",
     ),
@@ -80,8 +79,6 @@ register_environment(
         "environments/adapters/mpe.py",
         "algorithms/baselines/mpe.py",
         "environments/tag/environment.py",
-        "environments/tag/controller.py",
-        "environments/tag/motion_features.py",
         "algorithms/baselines/tag/policy.py",
     ),
 )
@@ -89,23 +86,13 @@ register_environment(
     "lbf",
     LBFEnvironment.from_gym,
     packages=("lbforaging",),
-    benchmark_sources=(
-        "environments/adapters/gym_tuple.py",
-        "environments/adapters/local_history.py",
-        "environments/lbf/environment.py",
-        "algorithms/baselines/lbf/policy.py",
-    ),
+    benchmark_sources=("environments/adapters/gym_tuple.py", "environments/lbf/environment.py"),
 )
 register_environment(
     "rware",
     RWAREEnvironment.from_gym,
     packages=("rware",),
-    benchmark_sources=(
-        "environments/adapters/gym_tuple.py",
-        "environments/adapters/local_history.py",
-        "environments/rware/environment.py",
-        "algorithms/baselines/rware/policy.py",
-    ),
+    benchmark_sources=("environments/adapters/gym_tuple.py", "environments/rware/environment.py"),
 )
 register_environment(
     "two_arm_lift",

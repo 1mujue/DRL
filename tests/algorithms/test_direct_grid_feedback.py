@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 from teamwork.algorithms.grid_feedback import GridFeedback
-from teamwork.environments.registry import make_env
+from teamwork.algorithms.vdn_mat_dec.environments import make_env
 
 
 @pytest.mark.parametrize(

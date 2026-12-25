@@ -3,7 +3,7 @@
 import numpy as np
 import torch
 
-from ..environments.rware.environment import warehouse_direction_action
+from .vdn_mat_dec.environments.grid import warehouse_direction_action
 
 
 class PhysicalActionMask:
@@ -28,7 +28,7 @@ class PhysicalActionMask:
                 raise ValueError("RWARE action masks require the default local vector layout")
             self.height, self.width = simulator.grid_size
             self.radius = simulator.sensor_range
-            self.compass = env.action_mode == "compass"
+            self.compass = getattr(env, "action_mode", "relative") == "compass"
         else:
             raise ValueError("Physical action masks are supported in LBF and RWARE")
 

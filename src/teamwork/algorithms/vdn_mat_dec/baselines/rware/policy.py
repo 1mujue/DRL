@@ -16,7 +16,7 @@ class WarehouseRulePolicy:
         if (
             not simulator.fast_obs
             or simulator.normalised_coordinates
-            or env.action_mode != "relative"
+            or getattr(env, "action_mode", "relative") != "relative"
         ):
             raise ValueError(
                 "The RWARE rule baseline requires flattened sensors and native actions"

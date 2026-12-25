@@ -16,7 +16,6 @@ from torch import nn
 from torch.distributions import Categorical
 
 from ...algorithms.baselines import baseline_actions
-from ...environments.registry import make_env
 from ...evaluation.metrics import resolved_env_kwargs
 from ...experiments.runner import seed_all
 from ..grid_feedback import (
@@ -43,6 +42,7 @@ from ..training import (
     validate_training_scope,
     with_opponent_actions,
 )
+from ..vdn_mat_dec.environments import make_env
 from .model import create_model
 
 REFERENCE_COMMIT = "be3ff49c8264d454c1fe2c41582aa2bfc98498c8"

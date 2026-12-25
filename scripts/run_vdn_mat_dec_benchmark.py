@@ -9,8 +9,9 @@ from pathlib import Path
 
 import yaml
 
+from teamwork.algorithms.vdn_mat_dec.evaluation import evaluate
 from teamwork.evaluation.compare import compare_results
-from teamwork.evaluation.evaluator import evaluate, save_result
+from teamwork.evaluation.evaluator import save_result
 from teamwork.evaluation.plots import plot_comparison
 from teamwork.experiments.runner import run_training
 from teamwork.experiments.vdn_mat_dec_outputs import artifact_stem, create_run_directory
