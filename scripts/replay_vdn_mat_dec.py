@@ -52,7 +52,7 @@ def main():
     parser.add_argument(
         "--seed",
         type=int,
-        help="First evaluation seed (default: the start of the archived evaluation range).",
+        help="First evaluation seed. Later episodes use consecutive seeds.",
     )
     parser.add_argument(
         "--out",
@@ -92,7 +92,10 @@ def main():
         snapshot = group["source_snapshot"]
         models = {item["seed"]: item for item in group["models"]}
         if args.training_seed not in models:
-            parser.error(f"Available training seeds: {', '.join(map(str, sorted(models)))}")
+            parser.error(
+                f"No model for --training-seed {args.training_seed} in {group_name}. "
+                f"Choose from {sorted(models)}."
+            )
         model = models[args.training_seed]
         checkpoint = archive_file(archive, model["checkpoint"])
         source = archive_file(archive, f"{snapshot}/src/teamwork/cli.py").parents[1]

@@ -21,6 +21,7 @@ def test_paired_vdn_mat_dec_plans():
     for scene, settings in baseline["scenarios"].items():
         seeds = settings.get("training_seeds", baseline["training_seeds"])
         evaluation = {**baseline["evaluation"], **settings["evaluation"]}
+        assert len(seeds) == len(set(seeds)), f"Duplicate training seed in {scene}"
         assert evaluation["episodes"] == 200
         planned = set()
         for trial in final["scenarios"][scene]["runs"]:
@@ -38,5 +39,8 @@ def test_paired_vdn_mat_dec_plans():
                 assert group["episodes_per_model"] == evaluation["episodes"]
                 assert group["evaluation_seed"] == evaluation["seed"]
                 assert [model["seed"] for model in group["models"]] == seeds
+                # Replay selects one checkpoint per training seed within each group.
+                checkpoints = [model["checkpoint"] for model in group["models"]]
+                assert len(set(checkpoints)) == len(seeds), key
                 assert set(group["metrics"]) == ({"rule", "random"} if scene == "tag" else {"all"})
         assert planned == summary["scenes"][scene].keys() == reference["scenes"][scene].keys()

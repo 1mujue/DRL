@@ -105,4 +105,12 @@ python scripts/replay_vdn_mat_dec.py --scene spread6 --algorithm vdn --gif --plo
 python scripts/replay_vdn_mat_dec.py --scene tag --algorithm mat_dec --team prey --opponent rule --gif --plot
 ~~~
 
+回放时，`--training-seed` 选择训练好的模型，`--seed` 指定第一局的评估种子。要观察同一个模型在不同开局下的表现，保持 `--training-seed` 不变，只调整 `--seed` 或 `--episodes`。
+
+例如，下面的命令在六人 Spread 场景中加载训练种子为 0 的 VDN 模型，依次评估种子 1809087297 和 1809087298 对应的两局，并将结果保存为 JSON。
+
+```bash
+python scripts/replay_vdn_mat_dec.py --scene spread6 --algorithm vdn --training-seed 0 --seed 1809087297 --episodes 2
+```
+
 回放和复评使用同一份模型清单。更换归档目录后，程序会从新位置读取权重和源码，权重校验值仍须与清单一致。

@@ -54,10 +54,15 @@ def run_final(args, plan_path, baseline_plan, scenarios):
             algorithm = preset["algorithm"]
             team = preset.get("train_team", "all")
             group = f"{scenario}/{algorithm}/{team}"
+            # Training seeds select models. Each model has its own starting environment seed.
             starts = trial["episode_seed_starts"]
             seeds = sorted(starts) if args.seeds is None else args.seeds
-            if set(seeds) - starts.keys():
-                raise ValueError(f"Available training seeds for {group}: {sorted(starts)}")
+            unknown_seeds = set(seeds) - starts.keys()
+            if unknown_seeds:
+                raise ValueError(
+                    f"Unknown training seeds for {group}: {sorted(unknown_seeds)}. "
+                    f"Choose from {sorted(starts)}."
+                )
             snapshot = trial["source_snapshot"]
             source = archive_file(archive, f"{snapshot}/campaign.py").parent
             archive_file(archive, f"{snapshot}/src/teamwork/cli.py")
