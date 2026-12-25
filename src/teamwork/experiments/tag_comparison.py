@@ -1,4 +1,4 @@
-"""Matched pursuer comparisons for the VDN and MAT-Dec Tag experiment."""
+"""Compare Tag evaders with a fixed, jointly trained pursuer team."""
 
 import json
 from pathlib import Path

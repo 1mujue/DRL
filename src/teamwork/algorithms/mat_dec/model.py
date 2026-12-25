@@ -121,6 +121,8 @@ class TransformerCritic(nn.Module):
 
 
 class _MATDecCritic(TransformerCritic):
+    """Batch shared projections for discrete agents while keeping the continuous critic intact."""
+
     def forward(self, observations):
         if self.shared_projection:
             tokens = self.projections[0](torch.stack(observations, dim=-2))

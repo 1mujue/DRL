@@ -1,35 +1,43 @@
 # VDN 与 MAT-Dec 课程实验
 
-五个实验场景使用 CPU。训练模块保存模型、配置和每回合回报，评估模块读取检查点，按环境协议独立计分。正式模型和结果保存在服务器实验目录，已获实验归档时可从根目录的 `runs/README.md` 查找。评分定义见 [实验与评分规则](../README.md)。
+五个实验场景使用 CPU。训练模块保存模型、配置和每回合回报，评估模块读取检查点，按环境协议独立计分。评分定义见 [实验与评分规则](../README.md)。
 
-[基准结果](baseline-results.md) 记录首次统一评估。本页记录最终训练方案和独立评估。[结构化结果](final-summary.json) 提供逐训练种子指标、评估种子和权重校验值，并记录六人 Spread 与 RWARE 的同开局基准。
+[结构化结果](final-summary.json) 记录基准与最终模型的权重校验值、逐模型结果和评估文件路径。[基准报告](baseline-results.md) 列出当前基准成绩、训练种子间的标准差及双方联合训练的 Tag 结果。
 
-## 优化前后
+## 统一评估
 
-每列是同一算法的基准 → 最终版。先按回合求每个模型的均值，再对训练种子等权平均。末列依次给出最终版每模型的训练步数、训练种子数和评估回合数。
+同一场景下，VDN、MAT-Dec 的基准和最终模型使用相同的 200 个开局种子。每个模型、每种对局独立评估 200 局，先计算各模型的平均成绩，再对训练种子等权平均。表中训练步数按每个模型计算。
 
-| 场景与指标 | VDN | MAT-Dec | 最终步数 / 种子数 / 回合 |
-| --- | ---: | ---: | ---: |
-| 三人 Spread 最终三点全覆盖率 ↑ | 0.50% → **94.50%** | 13.83% → **89.17%** | 500,000 / 3 / 200 |
-| 三人 Spread 最终平均覆盖率 ↑ | 12.78% → **97.33%** | 38.00% → **94.00%** | 500,000 / 3 / 200 |
-| 三人 Spread 每步碰撞对数 ↓ | 0.064 → **0.051** | 0.068 → **0.081** | 500,000 / 3 / 200 |
-| 六人 Spread 最终六点全覆盖率 ↑ | 0.00% → **80.33%** | 0.00% → **57.50%** | 500,000 / 3 / 200 |
-| 六人 Spread 最终平均覆盖率 ↑ | 0.00% → **96.03%** | 3.64% → **87.92%** | 500,000 / 3 / 200 |
-| 六人 Spread 每步碰撞对数 ↓ | 0.093 → **0.183** | 0.430 → **0.344** | 500,000 / 3 / 200 |
-| LBF 采完食物的回合比例 ↑ | 0.00% → **99.70%** | 8.13% → **98.00%** | 100,000 / 5 / 200 |
-| RWARE 每回合平均交付数 ↑ | 0.00 → **8.23** | 0.00 → **16.26** | 500,000 / 3 / 200 |
-| Tag 追捕方对规则逃避者的捕获率 ↑ | 17.80% → **94.60%** | 39.00% → **98.30%** | 100,000 / 5 / 200 |
-| Tag 追捕方对随机逃避者的捕获率 ↑ | 20.00% → **98.50%** | 52.80% → **99.70%** | 100,000 / 5 / 200 |
-| Tag 逃避方对规则追捕者的被捕率 ↓ | 99.80% → **24.40%** | 99.80% → **27.10%** | 100,000 / 5 / 200 |
-| Tag 逃避方对随机追捕者的被捕率 ↓ | 32.40% → **9.00%** | 31.80% → **11.00%** | 100,000 / 5 / 200 |
+| 场景 | 训练联合步 | 训练种子 | 评估种子（含首尾） |
+| --- | ---: | --- | --- |
+| 三人 Spread | 500,000 | 0–2 | 1865346727–1865346926 |
+| 六人 Spread | 500,000 | 0–2 | 1809087297–1809087496 |
+| Tag | 100,000 | 0–4 | 1870000000–1870000199 |
+| LBF | 100,000 | 0–4 | 1852104118–1852104317 |
+| RWARE | 500,000 | 0–2 | 1868750202–1868750401 |
+
+## 基准 → 最终版
+
+| 场景与指标 | VDN | MAT-Dec |
+| --- | ---: | ---: |
+| 三人 Spread 最终全覆盖率 ↑ | 0.17% → **94.50%** | 13.00% → **89.17%** |
+| 三人 Spread 最终平均覆盖率 ↑ | 11.94% → **97.33%** | 38.17% → **94.00%** |
+| 三人 Spread 每步碰撞对数 ↓ | 0.058 → **0.051** | 0.062 → **0.081** |
+| 六人 Spread 最终全覆盖率 ↑ | 0.00% → **80.33%** | 0.00% → **57.50%** |
+| 六人 Spread 最终平均覆盖率 ↑ | 0.00% → **96.03%** | 3.64% → **87.92%** |
+| 六人 Spread 每步碰撞对数 ↓ | 0.093 → **0.183** | 0.430 → **0.344** |
+| LBF 采完食物的回合比例 ↑ | 0.00% → **99.70%** | 10.60% → **98.00%** |
+| RWARE 每回合平均交付数 ↑ | 0.00 → **8.23** | 0.00 → **16.26** |
+| Tag 追捕方对规则逃避者的捕获率 ↑ | 15.40% → **94.30%** | 36.60% → **97.60%** |
+| Tag 追捕方对随机逃避者的捕获率 ↑ | 18.30% → **98.10%** | 45.90% → **99.20%** |
+| Tag 逃避方对规则追捕者的被捕率 ↓ | 99.20% → **26.90%** | 99.30% → **25.80%** |
+| Tag 逃避方对随机追捕者的被捕率 ↓ | 26.60% → **7.00%** | 27.00% → **11.00%** |
 
 ### 对照口径
 
-- 六人 Spread 和 RWARE 的基准和最终模型均训练 50 万联合步。两组均使用训练种子 0、1、2。每个模型评估 200 局，六人 Spread 从开局种子 1809087297 开始，RWARE 从 1868750202 开始。
-- 三人 Spread 和 LBF 沿用归档中的评估。三人 Spread 的基准复测 200 局，LBF 的基准复测 150 局。这两个场景的基准和最终模型使用各自归档的评估开局。
-- Tag 固定为 3 名追捕者、1 名逃避者、2 个障碍和 50 步上限。历史基准由双方在同一回合训练，使用 MPE 原边界。最终版启用硬边界并分阵营训练，每个阵营都实际更新模型。四组最终模型各使用独立的评估种子，分别对规则和随机对手测试。边界与训练方式共同变化，表中的差值属于整套方案对照。
-- 原始测试中，三人 Spread 的随机、规则策略最终平均覆盖率分别为 2.00%、7.33%，六人时为 2.00%、6.83%。LBF 随机基准成功率为 0%，RWARE 随机基准平均 0.02 次交付。新增的规则基准见下表。
-- Tag 的规则追捕者原边界下对规则、随机逃避者的捕获率分别为 81.33%、100.00%，在硬边界下为 92.33%、100.00%。这组边界对照固定训练无关的规则策略和开局。原边界的初始 Tag 基准另有随机追捕与随机逃避结果，见 `runs/vdn-mat-dec-baseline/tag-joint/summary.csv`。
+- Tag 固定为 3 名追捕者、1 名逃避者、2 个障碍，每局最多 50 步。两个阵营分别面对规则和随机对手，均使用上表的开局种子。基准使用 MPE 原边界、双方联合训练的同一检查点，最终版使用硬边界、按阵营独立训练的检查点。边界和训练方式都会影响成绩，表中差值反映整套方案的变化。
+- 规则追捕者面对规则逃避者时，原边界捕获率为 85.50%，硬边界为 91.00%。面对随机逃避者时，两种边界下的捕获率均为 100.00%。
+- 随机、规则策略在三人 Spread 的最终平均覆盖率分别为 0.17%、5.83%，六人 Spread 分别为 1.50%、8.00%。
 
 ### LBF 和 RWARE 的规则对照
 
@@ -42,7 +50,7 @@
 
 LBF 规则让智能体靠近最近可见食物，相邻时采集。RWARE 规则使用局部传感器和公开的静态仓库布局，搜索可见的请求货架，并沿巷道交付、归还。RWARE 的规则策略仍领先两种学习模型，表明当前模型在这个固定仓库布局下仍有提升空间。
 
-四份评估 JSON 位于 `runs/vdn-mat-dec-baseline/rule-random-controls/`。复跑可从项目根目录使用下面的命令，将 `--policy rule` 改成 `--policy random` 即可复测随机对照。
+四份评估 JSON 位于 `runs/vdn-mat-dec-final/evaluation/controls/`。复跑可从项目根目录使用下面的命令，将 `--policy rule` 改成 `--policy random` 即可复测随机对照。
 
 ```bash
 python -m teamwork.cli evaluate --config configs/algorithms/mappo/lbf.yaml --policy rule --seed 1852104118 --episodes 200 --out runs/demo/lbf-rule.json
@@ -63,21 +71,28 @@ python -m teamwork.cli evaluate --config configs/algorithms/mappo/rware.yaml --p
 
 ## 复现
 
-[基准计划](../../../configs/experiments/vdn_mat_dec_baseline.yaml) 和 [最终计划](../../../configs/experiments/vdn_mat_dec_final.yaml) 都按场景设置预算。三人 Spread、六人 Spread 和 RWARE 各训练 50 万联合步，Tag 和 LBF 各训练 10 万联合步。最终计划还记录各训练种子的起始开局和评估开局。
+[五场景实验入口](../README.md#vdn-与-mat-dec-五场景实验) 默认使用[基准配置](../../../configs/experiments/vdn_mat_dec_baseline.yaml) 和[最终实验计划](../../../configs/experiments/vdn_mat_dec_final.yaml)。当前对照使用 38 个基准检查点和 48 个最终检查点。Tag 的 10 个基准检查点均可评估两个阵营。
 
-配套归档 `DRL-1-submit-final-500k-archive.tar.gz` 包含 48 个选用的最终检查点、训练源码快照、逐回合评估和 12 个同开局基准检查点。归档的 SHA-256 见 [结构化结果](final-summary.json)。在项目根目录解压到新目录 `runs/reproduction-500k/`，用 `--archive runs/reproduction-500k/vdn-mat-dec-final` 加载。
+配套归档 `DRL-submission-models.tar.gz` 独立于代码仓库。先核对[模型清单](final-summary.json)中的 `companion_archive.sha256`，再将归档解压到项目的 `runs/` 目录。所有检查点、训练源码快照和逐局结果的相对路径均从 `runs/vdn-mat-dec-final/` 起算。归档中 `summary.csv` 汇总两版指标，`paired-baseline/` 保存基准权重，`evaluation/` 保存 158 份每组 200 局的评估记录。
 
 ```bash
-python scripts/run_vdn_mat_dec_benchmark.py spread6 --variant final \
-  --archive runs/reproduction-500k/vdn-mat-dec-final --evaluate-only \
-  --out runs/vdn-mat-dec-final-spread6
+python scripts/run_vdn_mat_dec_benchmark.py all --variant final \
+  --archive runs/vdn-mat-dec-final --evaluate-only \
+  --workers 2
 
-python -m teamwork.cli evaluate \
-  --checkpoint runs/reproduction-500k/vdn-mat-dec-final/paired-baseline/rware/training/vdn-seed0/model.pt \
-  --seed 1868750202 --episodes 200 --out runs/rware-baseline-vdn-seed0.json
-
-python scripts/run_vdn_mat_dec_benchmark.py rware --variant baseline --workers 2 \
-  --out runs/vdn-mat-dec-rware-baseline-500k
+python scripts/run_vdn_mat_dec_benchmark.py all --variant final \
+  --archive runs/vdn-mat-dec-final --workers 2
 ```
 
 `--evaluate-only` 加载冻结权重并在各组留出集上评估。省略该选项时从头训练。短程验证可给训练命令加 `--steps 1024 --seeds 0 --episodes 2`。重训和回放会在新输出目录写入实际配置、检查点或评估 JSON，以及按算法和 Tag 阵营汇总的表与图。最终版的训练方案使用对应快照实现，沿用仓库的训练和评估入口。共享 SDK 的能力见 [算法接口](../../api/README.md)。
+
+### 回放
+
+归档中的 `replays/` 目录 包含两种算法、五个场景的 16 份首局记录，均选用训练种子 0。Tag 的两个阵营各有规则和随机对手两种对局。以下命令可生成新回放和训练曲线。
+
+~~~bash
+python scripts/replay_vdn_mat_dec.py --scene spread6 --algorithm vdn --gif --plot
+python scripts/replay_vdn_mat_dec.py --scene tag --algorithm mat_dec --team prey --opponent rule --gif --plot
+~~~
+
+回放和最终模型复评共用同一份模型清单。指定归档目录只改变权重与源码的读取位置，仍需匹配清单中的校验值。

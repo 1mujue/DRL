@@ -124,7 +124,13 @@ def test_cooperative_algorithms_reject_tag_before_task_creation(algorithm):
 
 
 @pytest.mark.parametrize("algorithm", ["vdn", "mat_dec"])
-def test_vdn_and_mat_dec_accept_tag_training_requests(algorithm):
-    config, spec = TrainingRequest(algorithm, env="tag", steps=8).validate()
-    assert config["train_team"] == "all"
+@pytest.mark.parametrize(
+    "team,opponent", [("all", None), ("predators", "rule"), ("prey", "random")]
+)
+def test_vdn_mat_dec_tag_training_scope(algorithm, team, opponent):
+    config, spec = TrainingRequest(
+        algorithm, env="tag", steps=8, team=team, opponent=opponent
+    ).validate()
+    assert config["train_team"] == team
+    assert config.get("train_opponent") == opponent
     assert len(spec["agents"]) == 4

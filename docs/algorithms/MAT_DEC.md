@@ -1,5 +1,7 @@
 # MAT-Dec 接入与使用
 
+五场景正式训练与评估请使用[统一入口](../experiments/README.md#vdn-与-mat-dec-五场景实验)。[基准结果](../experiments/vdn_mat_dec/baseline-results.md) 和[最终结果](../experiments/vdn_mat_dec/final-results.md) 使用同一场景的 200 个开局。下文的短程示例用于检查接口。
+
 在命令行选择 `mat_dec`，或用 [默认 YAML](../../configs/algorithms/mat_dec.yaml) 运行。这个实现只在训练时用 Transformer 处理各智能体的联合观测。执行时，每个智能体根据自己的观测选动作。
 
 项目按 MAT 论文和作者代码中的独立 actor 分支实现，具体实现差异见下文。 [MAT 论文](https://arxiv.org/abs/2205.14953) · [核对用的作者代码版本](https://github.com/PKU-MARL/Multi-Agent-Transformer/tree/be3ff49c8264d454c1fe2c41582aa2bfc98498c8)
@@ -28,7 +30,7 @@ python -m teamwork.cli train --config configs/algorithms/mat_dec.yaml --steps 51
 python -m teamwork.cli evaluate --checkpoint runs/mat_dec_spread_check/model.pt --episodes 5 --out runs/mat_dec_spread_check/eval.json --gif runs/mat_dec_spread_check/demo.gif
 python -m teamwork.cli plot --csv runs/mat_dec_spread_check/episodes.csv --out runs/mat_dec_spread_check/training_curve.png
 
-# 三人正式 Spread 预算：50 万联合环境步，效果需要后续实验验证。
+# 三人正式 Spread 预算：50 万联合环境步，正式成绩见五场景报告。
 python -m teamwork.cli train --config configs/algorithms/mat_dec.yaml --seed 0 --out runs/mat_dec_spread_s0
 
 # 六人、六目标 Spread：使用对应配置和 50 万联合环境步。
@@ -94,10 +96,10 @@ with AlgorithmAPI("runs/mat_dec_sdk") as api:
 
 ```bash
 python -m teamwork.cli train --config configs/algorithms/mat_dec/tag.yaml --out runs/mat_dec-tag-seed0
-python -m teamwork.cli evaluate --checkpoint runs/mat_dec-tag-seed0/model.pt --team prey --opponent rule --episodes 100 --seed 10000 --out runs/mat_dec-tag-seed0/prey-rule.json
+python -m teamwork.cli evaluate --checkpoint runs/mat_dec-tag-seed0/model.pt --team prey --opponent rule --episodes 200 --seed 1870000000 --out runs/mat_dec-tag-seed0/prey-rule.json
 ```
 
-批量运行两种算法使用 `python scripts/run_vdn_mat_dec_benchmark.py tag --workers 2 --out runs/tag-baseline`。默认每种算法使用训练种子 0–2，每个模型训练 100,000 联合步。评估统一使用种子 50000–50099，记录固定对手对局及同一检查点双方对局。已训练追捕队固定后，可在同一种算法内比较训练、规则和随机逃避者。
+批量运行两种算法使用 `python scripts/run_tag_benchmark.py --workers 10 --out runs/tag-baseline`。默认每种算法使用训练种子 0–4，每个模型训练 100,000 联合步。评估统一使用种子 1870000000–1870000199，记录固定对手对局及同一检查点双方对局。已训练追捕队固定后，可在同一种算法内比较训练、规则和随机逃避者。
 
 ## 验证与边界
 

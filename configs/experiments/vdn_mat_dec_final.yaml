@@ -45,7 +45,7 @@ scenarios:
     - config: ../algorithms/mat_dec/tag_predators_final.yaml
       source_snapshot: .
       evaluation:
-        seed: 1869859444
+        seed: 1870000000
         episodes: 200
       episode_seed_starts:
         0: 1380000000
@@ -56,7 +56,7 @@ scenarios:
     - config: ../algorithms/vdn/tag_predators_final.yaml
       source_snapshot: .
       evaluation:
-        seed: 1853753581
+        seed: 1870000000
         episodes: 200
       episode_seed_starts:
         0: 1360000000
@@ -67,7 +67,7 @@ scenarios:
     - config: ../algorithms/vdn/tag_prey_final.yaml
       source_snapshot: tag-vdn-compact-rule-practice-stage
       evaluation:
-        seed: 1850787868
+        seed: 1870000000
         episodes: 200
       episode_seed_starts:
         0: 725000000
@@ -78,7 +78,7 @@ scenarios:
     - config: ../algorithms/mat_dec/tag_prey_final.yaml
       source_snapshot: tag-reflection-rule-mix-stage
       evaluation:
-        seed: 1857415043
+        seed: 1870000000
         episodes: 200
       episode_seed_starts:
         0: 1588000000

@@ -1,5 +1,7 @@
 # VDN 接入与使用
 
+五场景正式训练与评估请使用[统一入口](../experiments/README.md#vdn-与-mat-dec-五场景实验)。[基准结果](../experiments/vdn_mat_dec/baseline-results.md) 和[最终结果](../experiments/vdn_mat_dec/final-results.md) 使用同一场景的 200 个开局。下文的短程示例用于检查接口。
+
 VDN 给每个智能体的动作算一个 Q 值，训练时把这些值相加，得到整个团队的 Q 值。执行时，各智能体只用自己的 Q 值选动作。可以用 [默认 YAML](../../configs/algorithms/vdn.yaml) 运行。 [VDN 论文](https://arxiv.org/abs/1706.05296)
 
 ## 方法
@@ -30,7 +32,7 @@ python -m teamwork.cli train --config configs/algorithms/vdn.yaml --steps 512 --
 python -m teamwork.cli evaluate --checkpoint runs/vdn_spread_check/model.pt --episodes 5 --out runs/vdn_spread_check/eval.json --gif runs/vdn_spread_check/demo.gif
 python -m teamwork.cli plot --csv runs/vdn_spread_check/episodes.csv --out runs/vdn_spread_check/training_curve.png
 
-# 三人正式 Spread 预算：50 万联合环境步；是否足够收敛需实际实验判断。
+# 三人正式 Spread 预算：50 万联合环境步；正式成绩见五场景报告。
 python -m teamwork.cli train --config configs/algorithms/vdn.yaml --seed 0 --out runs/vdn_spread_s0
 
 # 六人、六目标 Spread：使用对应配置和 50 万联合环境步。
@@ -81,10 +83,10 @@ with AlgorithmAPI("runs/vdn_sdk") as api:
 
 ```bash
 python -m teamwork.cli train --config configs/algorithms/vdn/tag.yaml --out runs/vdn-tag-seed0
-python -m teamwork.cli evaluate --checkpoint runs/vdn-tag-seed0/model.pt --team prey --opponent rule --episodes 100 --seed 10000 --out runs/vdn-tag-seed0/prey-rule.json
+python -m teamwork.cli evaluate --checkpoint runs/vdn-tag-seed0/model.pt --team prey --opponent rule --episodes 200 --seed 1870000000 --out runs/vdn-tag-seed0/prey-rule.json
 ```
 
-批量运行两种算法使用 `python scripts/run_vdn_mat_dec_benchmark.py tag --workers 2 --out runs/tag-baseline`。默认每种算法使用训练种子 0–2，每个模型训练 100,000 联合步。评估统一使用种子 50000–50099，记录固定对手对局及同一检查点双方对局。已训练追捕队固定后，可在同一种算法内比较训练、规则和随机逃避者。
+批量运行两种算法使用 `python scripts/run_tag_benchmark.py --workers 10 --out runs/tag-baseline`。默认每种算法使用训练种子 0–4，每个模型训练 100,000 联合步。评估统一使用种子 1870000000–1870000199，记录固定对手对局及同一检查点双方对局。已训练追捕队固定后，可在同一种算法内比较训练、规则和随机逃避者。
 
 ## 验证与边界
 

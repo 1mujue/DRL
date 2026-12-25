@@ -3,35 +3,41 @@ algorithms:
   vdn: ../algorithms/vdn.yaml
   mat_dec: ../algorithms/mat_dec.yaml
 training_seeds: [0, 1, 2]
-evaluation: {seed: 50000, episodes: 100}
+evaluation: {episodes: 200}
 scenarios:
   spread3:
+    evaluation: {seed: 1865346727}
     env: spread
     env_kwargs: {N: 3, local_ratio: 0.5, max_cycles: 50}
     total_steps: 500000
     baselines: [random, rule]
-    metrics: [final_coverage, final_mean_landmark_distance, success]
+    metrics: [final_coverage, collision_pairs_per_step, final_mean_landmark_distance, success]
   spread6:
+    evaluation: {seed: 1809087297}
     env: spread
     env_kwargs: {N: 6, local_ratio: 0.5, max_cycles: 50}
     total_steps: 500000
-    evaluation: {seed: 1809087297, episodes: 200}
     baselines: [random, rule]
-    metrics: [final_coverage, final_mean_landmark_distance, success, collision_pairs_per_step]
+    metrics: [final_coverage, collision_pairs_per_step, final_mean_landmark_distance, success]
   tag:
+    evaluation: {seed: 1870000000}
+    training_seeds: [0, 1, 2, 3, 4]
     env: tag
     env_kwargs: {num_adversaries: 3, num_good: 1, num_obstacles: 2, max_cycles: 50}
     total_steps: 100000
     metrics: [capture_success, prey_outside_rate]
   lbf:
+    evaluation: {seed: 1852104118}
+    training_seeds: [0, 1, 2, 3, 4]
     env: lbf
+    env_kwargs: {id: Foraging-8x8-2p-1f-coop-v3, sight: 8, max_episode_steps: 50}
     total_steps: 100000
-    baselines: [random]
+    baselines: [random, rule]
     metrics: [success, food_collected_fraction]
   rware:
+    evaluation: {seed: 1868750202}
     env: rware
     env_kwargs: {id: rware-tiny-2ag-v2, sensor_range: 1, max_steps: 500, reward_type: INDIVIDUAL}
     total_steps: 500000
-    evaluation: {seed: 1868750202, episodes: 200}
-    baselines: [random]
+    baselines: [random, rule]
     metrics: [deliveries, deliveries_per_100_steps]

@@ -28,7 +28,13 @@ def run_baseline_trial(config, *, output, evaluation):
     checkpoint = run_training(config, output / "training" / name)
     env = config["env"]
     matchups = (
-        (("all", None), ("predators", "rule"), ("predators", "random"))
+        (
+            ("all", None),
+            ("predators", "rule"),
+            ("predators", "random"),
+            ("prey", "rule"),
+            ("prey", "random"),
+        )
         if env == "tag"
         else (("all", None),)
     )
@@ -39,7 +45,7 @@ def run_baseline_trial(config, *, output, evaluation):
         filename = artifact_stem(algorithm, seed, team=team, opponent=matchup)
         path = output / "evals" / f"{filename}.json"
         save_result(result, path)
-        paths.append(path)
+        paths.append((team, opponent, path))
     return paths
 
 
@@ -91,7 +97,6 @@ def main():
     if args.archive is not None or args.evaluate_only:
         parser.error("--archive and --evaluate-only require --variant final")
 
-    args.seeds = args.seeds if args.seeds is not None else plan["training_seeds"]
     presets = [
         yaml.safe_load((CONFIG_DIR / preset).read_text(encoding="utf-8"))
         for preset in plan["algorithms"].values()
@@ -100,7 +105,8 @@ def main():
     with ProcessPoolExecutor(max_workers=args.workers, mp_context=get_context("spawn")) as pool:
         for scenario in scenarios:
             settings = plan["scenarios"][scenario]
-            evaluation = {**plan["evaluation"], **settings.get("evaluation", {})}
+            seeds = args.seeds or settings.get("training_seeds", plan["training_seeds"])
+            evaluation = {**plan["evaluation"], **settings["evaluation"]}
             if args.episodes is not None:
                 evaluation["episodes"] = args.episodes
             output = run_directory / scenario
@@ -113,7 +119,7 @@ def main():
                     "seed": seed,
                 }
                 for preset in presets
-                for seed in args.seeds
+                for seed in seeds
             ]
             save_result(
                 {
@@ -125,7 +131,18 @@ def main():
                 output / "experiment.json",
             )
             job = partial(run_baseline_trial, output=output, evaluation=evaluation)
-            paths = [path for batch in pool.map(job, configs) for path in batch]
+            matches = [item for batch in pool.map(job, configs) for item in batch]
+            paths = [path for team, _, path in matches if team != "prey"]
+            if scenario == "tag":
+                for opponent in ("rule", "random"):
+                    prey_paths = [
+                        path for team, opp, path in matches if team == "prey" and opp == opponent
+                    ]
+                    directory = output / "summaries" / f"prey-vs-{opponent}"
+                    for metric in settings["metrics"]:
+                        result = compare_results(prey_paths, metric)
+                        save_result(result, directory / f"{metric}.json")
+                        plot_comparison(result, directory / f"{metric}.png")
             for policy in settings.get("baselines", ()):
                 result = evaluate(
                     settings["env"],

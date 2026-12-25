@@ -196,18 +196,23 @@ def test_vdn_trains_saves_loads_and_evaluates(tmp_path):
         run_training(config, checkpoint.parent)
 
 
-def test_vdn_trains_both_tag_teams(tmp_path):
-    config = {
-        "env": "tag",
-        "algorithm": "vdn",
-        "seed": 0,
-        "total_steps": 4,
-        "env_kwargs": {"max_cycles": 2},
-    }
-    checkpoint = run_training(config, tmp_path / "tag")
-    result = evaluate("tag", episodes=1, checkpoint=checkpoint, team="predators", opponent="rule")
-    assert result["training_setup"] == {"team": "all", "opponent": None}
-    assert result["benchmark"]["team"] == "predators"
+def test_vdn_trains_and_evaluates_six_agent_spread(tmp_path):
+    env_kwargs = {"N": 6, "local_ratio": 0.5, "max_cycles": 4}
+    checkpoint = run_training(
+        {
+            "env": "spread",
+            "algorithm": "vdn",
+            "seed": 0,
+            "total_steps": 8,
+            "env_kwargs": env_kwargs,
+            "batch_size": 2,
+            "warmup_steps": 1,
+            "replay_capacity": 16,
+        },
+        tmp_path / "spread-six",
+    )
+    result = evaluate("spread", checkpoint=checkpoint, episodes=1, env_kwargs=env_kwargs)
+    assert len(result["episodes"][0]["returns"]) == 6
 
 
 @pytest.mark.parametrize(

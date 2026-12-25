@@ -6,8 +6,9 @@ import json
 import os
 import subprocess
 import sys
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 
+from teamwork.experiments.vdn_mat_dec import SUMMARY, archive_file
 from teamwork.experiments.vdn_mat_dec_outputs import (
     RUNS_DIRECTORY,
     artifact_stem,
@@ -17,23 +18,6 @@ from teamwork.experiments.vdn_mat_dec_outputs import (
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ARCHIVE = ROOT / "runs" / "vdn-mat-dec-final"
 SCENES = ("spread3", "spread6", "lbf", "rware", "tag")
-
-
-def read_json(path):
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def archive_path(archive, recorded_path):
-    # Archive manifests store absolute Linux paths rooted at runs/<campaign>.
-    parts = PurePosixPath(recorded_path).parts
-    try:
-        runs_index = len(parts) - 1 - parts[::-1].index("runs")
-    except ValueError as error:
-        raise ValueError(f"Unexpected path in archive: {recorded_path}") from error
-    resolved = archive.joinpath(*parts[runs_index + 2 :]).resolve()
-    if not resolved.is_relative_to(archive):
-        raise ValueError(f"Archive path points outside the campaign: {recorded_path}")
-    return resolved
 
 
 def main():
@@ -46,7 +30,7 @@ def main():
     parser.add_argument("--opponent", choices=("rule", "random"))
     parser.add_argument("--episodes", type=int, default=1)
     parser.add_argument(
-        "--seed", type=int, help="Evaluation seed (default: archived holdout start)"
+        "--seed", type=int, help="Evaluation seed (default: selected evaluation start)"
     )
     parser.add_argument(
         "--out", type=Path, help="Evaluation JSON (default: a dated run in runs/vdn-mat-dec/)"
@@ -68,33 +52,27 @@ def main():
     archive = args.archive.resolve()
     group_name = f"{args.scene}/{args.algorithm}/{args.team or 'all'}"
     try:
-        progress = read_json(archive / "results" / args.scene / "progress.json")
-        selection = read_json(archive_path(archive, progress["selection"]))
-        group = selection[args.algorithm if args.scene == "spread6" else group_name]
+        summary = json.loads(SUMMARY.read_text(encoding="utf-8"))
+        group = summary["scenes"][args.scene][group_name]
+        opening = group["evaluation_seed"]
+        snapshot = group["source_snapshot"]
         models = {item["seed"]: item for item in group["models"]}
         if args.training_seed not in models:
             parser.error(f"Available training seeds: {', '.join(map(str, sorted(models)))}")
         model = models[args.training_seed]
-        checkpoint = archive_path(archive, model["checkpoint"])
-        source = archive_path(archive, group["source"]) / "src"
-        if not (source / "teamwork" / "cli.py").is_file():
-            raise ValueError(f"Training code snapshot is missing: {source}")
+        checkpoint = archive_file(archive, model["checkpoint"])
+        source = archive_file(archive, f"{snapshot}/src/teamwork/cli.py").parents[1]
         with checkpoint.open("rb") as stream:
             if hashlib.file_digest(stream, "sha256").hexdigest() != model["sha256"]:
                 raise ValueError(f"Checkpoint differs from the frozen manifest: {checkpoint}")
-        opening = (
-            progress["evaluation_openings"][group_name]
-            if is_tag
-            else progress["evaluation_opening"]
-        )
     except (KeyError, OSError, ValueError) as error:
         parser.error(f"Cannot resolve the archived experiment: {error}")
 
     seed = opening if args.seed is None else args.seed
     if seed < 0 or seed + args.episodes > 2**32:
         parser.error("Evaluation seeds must fit in an unsigned 32-bit integer")
-    if args.seed is None and args.episodes > 200:
-        parser.error("The archived holdout has 200 episodes. Specify --seed for a new evaluation.")
+    if args.seed is None and args.episodes > group["episodes_per_model"]:
+        parser.error("Specify --seed for an evaluation beyond the paired openings.")
 
     explicit_outputs = [
         path.resolve() for path in (args.out, args.gif, args.plot) if isinstance(path, Path)
