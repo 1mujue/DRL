@@ -191,9 +191,9 @@ def resolve_device(value):
 
 
 def compute_gae(rewards, values, next_values, terminated, episode_end, gamma, gae_lambda):
-    """Keep bootstrap at time limits, and stop traces at every reset boundary.
+    """Bootstrap at time limits and stop the GAE recursion at every episode boundary.
 
-    Inputs are [time, agent]; terminated and episode_end are [time].
+    Rewards and values have shape [time, agent]. Both boundary flags have shape [time].
     """
     advantages = torch.empty_like(values)
     trace = torch.zeros_like(values[0])
@@ -205,7 +205,7 @@ def compute_gae(rewards, values, next_values, terminated, episode_end, gamma, ga
 
 
 def clipped_policy_loss(new_log_probs, old_log_probs, advantages, clip):
-    """Clip each agent's categorical ratio, as in MAT's PPO trainer."""
+    """Compute the PPO loss with a separate probability ratio for each agent."""
     ratio = (new_log_probs - old_log_probs).exp()
     return -torch.minimum(ratio * advantages, ratio.clamp(1 - clip, 1 + clip) * advantages).mean()
 
@@ -230,7 +230,7 @@ def _optimize(model, optimizer, observations, batch, config):
     advantages = (advantages - advantages.mean()) / (advantages.std(unbiased=False) + 1e-5)
     model.train()
     for _ in range(config["epochs"]):
-        # Shuffle joint timesteps, keeping all agents together for critic attention.
+        # Shuffle time steps, keeping teammates together so the critic can attend to them.
         order = torch.randperm(len(advantages), device=advantages.device)
         for indices in order.split(config["batch_size"]):
             current = {agent: obs[indices] for agent, obs in observations.items()}

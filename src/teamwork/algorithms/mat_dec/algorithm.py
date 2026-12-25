@@ -1,4 +1,4 @@
-"""MAT-Dec adapter for the project's Algorithm / Policy API."""
+"""Train MAT-Dec and load its decentralized actors."""
 
 import torch
 from torch.distributions import Categorical
@@ -22,7 +22,7 @@ class MATDecPolicy(Policy):
         return self.actors[agent].local_logits(agent, observation)
 
     def act(self, observations, deterministic=True):
-        """No critic call, joint observation tensor, or previous-agent action."""
+        """Select each action from the local observation without calling the critic."""
         if not isinstance(observations, dict):
             raise TypeError("MAT-Dec observations must map agent IDs to local vectors")
         unknown_agents = set(observations) - self.allowed_agents

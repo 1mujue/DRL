@@ -1,4 +1,4 @@
-# Baseline experiments for the two assigned algorithms.
+# VDN 和 MAT-Dec 的五场景基准实验。两种算法在同一场景中使用相同的评估种子。
 algorithms:
   vdn: ../algorithms/vdn.yaml
   mat_dec: ../algorithms/mat_dec.yaml

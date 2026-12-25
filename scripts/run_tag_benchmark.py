@@ -1,4 +1,4 @@
-"""Run joint Tag baselines for VDN and MAT-Dec with matched evaluation seeds."""
+"""Train both sides of Tag with VDN and MAT-Dec, then evaluate them on the same seeds."""
 
 import argparse
 import csv
@@ -93,7 +93,7 @@ def summary_rows(output, configs, evaluation):
                     plot_comparison(result, output / "comparisons" / name / f"{metric}.png")
                 groups = result["algorithms"]
             else:
-                # Both policies depend on the checkpoint, so summarize self-play per algorithm.
+                # Both sides use the same checkpoint. Report these matches separately by algorithm.
                 groups = {}
                 for algorithm in ALGORITHMS:
                     values = [
@@ -123,23 +123,46 @@ def main():
     plan = yaml.safe_load(plan_path.read_text(encoding="utf-8"))
     settings = plan["scenarios"]["tag"]
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--out", type=Path, required=True)
-    parser.add_argument("--workers", type=int, default=1)
-    parser.add_argument("--steps", type=int)
-    parser.add_argument("--seeds", type=int, nargs="+", default=settings["training_seeds"])
-    parser.add_argument("--episodes", type=int, default=plan["evaluation"]["episodes"])
-    parser.add_argument("--eval-seed", type=int, default=settings["evaluation"]["seed"])
+    parser.add_argument(
+        "--out",
+        type=Path,
+        required=True,
+        help="Directory for models and results. Reuse it only with the same experiment plan.",
+    )
+    parser.add_argument(
+        "--workers", type=int, default=1, help="Maximum number of concurrent trials (default: 1)."
+    )
+    parser.add_argument("--steps", type=int, help="Joint steps per training run (minimum: 256).")
+    parser.add_argument(
+        "--seeds",
+        type=int,
+        nargs="+",
+        default=settings["training_seeds"],
+        help="Training seeds for both algorithms.",
+    )
+    parser.add_argument(
+        "--episodes",
+        type=int,
+        default=plan["evaluation"]["episodes"],
+        help="Evaluation episodes per model and matchup.",
+    )
+    parser.add_argument(
+        "--eval-seed",
+        type=int,
+        default=settings["evaluation"]["seed"],
+        help="First evaluation seed, shared across matchups.",
+    )
     args = parser.parse_args()
     if min(args.workers, args.episodes) < 1 or (args.steps is not None and args.steps < 256):
-        parser.error(
-            "workers and episodes must be positive and training must be at least 256 steps"
-        )
+        parser.error("Use at least 1 for --workers and --episodes, and at least 256 for --steps.")
     if len(args.seeds) != len(set(args.seeds)) or any(
         not 0 <= seed < 2**32 - 1 for seed in args.seeds
     ):
-        parser.error("choose distinct nonnegative training seeds below 2**32 - 1")
+        parser.error("Choose distinct training seeds from 0 through 2**32 - 2.")
     if not 0 <= args.eval_seed or args.eval_seed + args.episodes > 2**32:
-        parser.error("evaluation seeds must fit in an unsigned 32-bit integer")
+        parser.error(
+            "Choose --eval-seed and --episodes so all evaluation seeds fall between 0 and 2**32 - 1."
+        )
 
     os.environ.setdefault("MPLBACKEND", "Agg")
     os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
@@ -171,9 +194,7 @@ def main():
     }
     plan_path = output / "plan.json"
     if plan_path.exists() and json.loads(plan_path.read_text(encoding="utf-8")) != plan:
-        parser.error(
-            "existing output has a different experiment plan, choose a new output directory"
-        )
+        parser.error("The saved plan differs from this run. Choose a new directory with --out.")
     save_result(plan, plan_path)
 
     with ProcessPoolExecutor(max_workers=args.workers, mp_context=get_context("spawn")) as pool:

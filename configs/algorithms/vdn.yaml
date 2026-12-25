@@ -1,10 +1,10 @@
-# 项目内实现的前馈 VDN；详见 docs/algorithms/VDN.md。
+# 前馈 VDN 的默认配置。算法说明见 docs/algorithms/VDN.md。
 env: spread
 algorithm: vdn
 seed: 0
 device: cpu
 total_steps: 500000
-# 仅用于 VDN 的训练目标；评估仍报告环境原始奖励与统一任务指标。
+# 训练时按团队聚合奖励。评估保留环境原始奖励，并按场景规则计分。
 team_reward: mean
 hidden_size: 64
 batch_size: 64

@@ -1,4 +1,4 @@
-# Simple Tag joint training baseline.
+# Tag 基准配置。追捕方和逃避方在同一环境中训练，分别根据本方奖励更新策略。
 algorithm: mat_dec
 env: tag
 device: cpu

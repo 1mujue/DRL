@@ -1,9 +1,8 @@
-"""Project implementation of the MAT decentralized-actor architecture.
+"""MAT-Dec actors and centralized critic implemented in PyTorch.
 
-The official MAT ``dec_actor=True`` branch uses local MLP actors, while an
-unmasked Transformer encoder estimates training values from joint observations.
-The critic is never on the execution path. This module uses standard PyTorch
-layers rather than importing another repository's training framework.
+As in MAT's ``dec_actor=True`` branch, each MLP actor uses local observations.
+During training, a Transformer encoder attends to all agents on the team
+to estimate their values. Only the actors run during execution.
 """
 
 import math
@@ -41,7 +40,7 @@ def _actor(observation_size, actions, width):
 
 
 def environment_spec(env, observations, agents=None):
-    """Read spaces and local observations only; never read hidden state."""
+    """Validate agent spaces and local observations without reading simulator state."""
     possible_agents = list(env.possible_agents)
     if (
         not possible_agents
@@ -93,8 +92,8 @@ class EncoderBlock(nn.Module):
 class TransformerCritic(nn.Module):
     def __init__(self, sizes, width, heads, blocks):
         super().__init__()
-        # Match the shared observation embedding for homogeneous MAT tasks;
-        # separate projections also support the project's heterogeneous spaces.
+        # Use a shared projection only when all observation sizes match.
+        # If the sizes differ, project each observation to the same embedding size.
         self.shared_projection = len(set(sizes)) == 1
         self.projections = nn.ModuleList(
             nn.Sequential(nn.LayerNorm(size), _linear(size, width, math.sqrt(2)), nn.GELU())
@@ -121,7 +120,7 @@ class TransformerCritic(nn.Module):
 
 
 class _MATDecCritic(TransformerCritic):
-    """Batch shared projections for discrete agents while keeping the continuous critic intact."""
+    """Batch observations for the shared projection when all agents use the same input size."""
 
     def forward(self, observations):
         if self.shared_projection:

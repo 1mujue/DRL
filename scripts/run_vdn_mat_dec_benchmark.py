@@ -1,4 +1,4 @@
-"""Train and evaluate VDN and MAT-Dec on the five coursework scenarios."""
+"""Train and evaluate VDN and MAT-Dec in one scenario or all five."""
 
 import argparse
 import os
@@ -59,26 +59,55 @@ def positive_int(value):
 def main():
     plan = yaml.safe_load(BASELINE_PLAN.read_text(encoding="utf-8"))
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("scenario", choices=["all", *plan["scenarios"]])
     parser.add_argument(
-        "--out", type=Path, help="Output directory (default: a dated run in runs/vdn-mat-dec/)"
-    )
-    parser.add_argument("--variant", choices=["baseline", "final"], default="baseline")
-    parser.add_argument("--workers", type=positive_int, default=1)
-    parser.add_argument("--steps", type=positive_int)
-    parser.add_argument("--episodes", type=positive_int)
-    parser.add_argument("--seeds", type=int, nargs="+")
-    parser.add_argument(
-        "--archive", type=Path, help="Unpacked source and weights for the final plan"
+        "scenario", choices=["all", *plan["scenarios"]], help="Choose one scenario or run all five."
     )
     parser.add_argument(
-        "--evaluate-only", action="store_true", help="Load frozen final checkpoints"
+        "--out",
+        type=Path,
+        help="Create a new output directory (default: a timestamped folder under runs/vdn-mat-dec/).",
+    )
+    parser.add_argument(
+        "--variant",
+        choices=["baseline", "final"],
+        default="baseline",
+        help="Use the baseline configuration (default) or the archived final experiment.",
+    )
+    parser.add_argument(
+        "--workers",
+        type=positive_int,
+        default=1,
+        help="Maximum number of concurrent trials (default: 1).",
+    )
+    parser.add_argument(
+        "--steps",
+        type=positive_int,
+        help="Override the number of joint environment steps per training run.",
+    )
+    parser.add_argument(
+        "--episodes", type=positive_int, help="Number of evaluation episodes per model and matchup."
+    )
+    parser.add_argument(
+        "--seeds",
+        type=int,
+        nargs="+",
+        help="Training seeds to run or load. Defaults to the seeds in each scenario plan.",
+    )
+    parser.add_argument(
+        "--archive",
+        type=Path,
+        help="Path to the extracted vdn-mat-dec-final directory. Required for --variant final.",
+    )
+    parser.add_argument(
+        "--evaluate-only",
+        action="store_true",
+        help="Evaluate the archived final models without training. Omit --steps.",
     )
     args = parser.parse_args()
     if args.seeds is not None and (
         len(args.seeds) != len(set(args.seeds)) or any(not 0 <= seed < 2**32 for seed in args.seeds)
     ):
-        parser.error("use distinct training seeds between 0 and 2**32 - 1")
+        parser.error("Choose distinct training seeds from 0 through 2**32 - 1.")
 
     os.environ.setdefault("SDL_VIDEODRIVER", "dummy")
     os.environ.setdefault("SDL_AUDIODRIVER", "dummy")
@@ -89,9 +118,13 @@ def main():
         from teamwork.experiments.vdn_mat_dec import run_final
 
         if args.archive is None:
-            parser.error("--variant final requires --archive")
+            parser.error(
+                "For --variant final, point --archive to the extracted vdn-mat-dec-final directory."
+            )
         if args.evaluate_only and args.steps is not None:
-            parser.error("--steps applies only when training")
+            parser.error(
+                "Remove --steps to evaluate existing models, or omit --evaluate-only to train."
+            )
         run_final(args, FINAL_PLAN, plan, scenarios)
         return
     if args.archive is not None or args.evaluate_only:

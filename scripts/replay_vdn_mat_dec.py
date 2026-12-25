@@ -1,4 +1,4 @@
-"""Replay a frozen VDN or MAT-Dec model with its original training code."""
+"""Replay an archived VDN or MAT-Dec model using its original training code."""
 
 import argparse
 import hashlib
@@ -22,22 +22,56 @@ SCENES = ("spread3", "spread6", "lbf", "rware", "tag")
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--archive", type=Path, default=DEFAULT_ARCHIVE)
+    parser.add_argument(
+        "--archive",
+        type=Path,
+        default=DEFAULT_ARCHIVE,
+        help="Path to the extracted archive (default: runs/vdn-mat-dec-final).",
+    )
     parser.add_argument("--scene", choices=SCENES, required=True)
     parser.add_argument("--algorithm", choices=("vdn", "mat_dec"), required=True)
-    parser.add_argument("--training-seed", type=int, default=0)
-    parser.add_argument("--team", choices=("predators", "prey"))
-    parser.add_argument("--opponent", choices=("rule", "random"))
-    parser.add_argument("--episodes", type=int, default=1)
     parser.add_argument(
-        "--seed", type=int, help="Evaluation seed (default: selected evaluation start)"
+        "--training-seed",
+        type=int,
+        default=0,
+        help="Select the model trained with this seed (default: 0).",
     )
     parser.add_argument(
-        "--out", type=Path, help="Evaluation JSON (default: a dated run in runs/vdn-mat-dec/)"
+        "--team",
+        choices=("predators", "prey"),
+        help="Tag only: choose which side the model controls.",
     )
-    parser.add_argument("--gif", nargs="?", const=True, type=Path, help="Save a replay GIF")
     parser.add_argument(
-        "--plot", nargs="?", const=True, type=Path, help="Save the archived training curve"
+        "--opponent",
+        choices=("rule", "random"),
+        help="Tag only: choose the policy for the other side.",
+    )
+    parser.add_argument(
+        "--episodes", type=int, default=1, help="Number of episodes to replay (default: 1)."
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        help="First evaluation seed (default: the start of the archived evaluation range).",
+    )
+    parser.add_argument(
+        "--out",
+        type=Path,
+        help="Write evaluation results to this JSON file (default: a new run under runs/vdn-mat-dec/).",
+    )
+    parser.add_argument(
+        "--gif",
+        nargs="?",
+        const=True,
+        type=Path,
+        help="Save a replay GIF, optionally at the specified path.",
+    )
+    parser.add_argument(
+        "--plot",
+        nargs="?",
+        const=True,
+        type=Path,
+        help="Plot the training curve from the archived run.",
     )
     args = parser.parse_args()
 
@@ -64,15 +98,19 @@ def main():
         source = archive_file(archive, f"{snapshot}/src/teamwork/cli.py").parents[1]
         with checkpoint.open("rb") as stream:
             if hashlib.file_digest(stream, "sha256").hexdigest() != model["sha256"]:
-                raise ValueError(f"Checkpoint differs from the frozen manifest: {checkpoint}")
+                raise ValueError(
+                    f"Checkpoint SHA-256 does not match the model manifest: {checkpoint}"
+                )
     except (KeyError, OSError, ValueError) as error:
-        parser.error(f"Cannot resolve the archived experiment: {error}")
+        parser.error(f"Could not load the archived model or its source files: {error}")
 
     seed = opening if args.seed is None else args.seed
     if seed < 0 or seed + args.episodes > 2**32:
         parser.error("Evaluation seeds must fit in an unsigned 32-bit integer")
     if args.seed is None and args.episodes > group["episodes_per_model"]:
-        parser.error("Specify --seed for an evaluation beyond the paired openings.")
+        parser.error(
+            "This run exceeds the archived evaluation range. Set --seed or reduce --episodes."
+        )
 
     explicit_outputs = [
         path.resolve() for path in (args.out, args.gif, args.plot) if isinstance(path, Path)
@@ -80,7 +118,7 @@ def main():
     if args.out is None:
         explicit_outputs.append((ROOT / RUNS_DIRECTORY).resolve())
     if any(path.is_relative_to(archive) for path in explicit_outputs):
-        parser.error("Choose output paths outside the frozen archive")
+        parser.error("Save replay files outside the model archive.")
 
     if args.out is None:
         stem = artifact_stem(

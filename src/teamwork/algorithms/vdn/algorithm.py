@@ -1,4 +1,4 @@
-"""Project adapter for a discrete-action VDN learner."""
+"""Train VDN and load decentralized policies for discrete action spaces."""
 
 import torch
 
@@ -8,7 +8,7 @@ from .trainer import load_checkpoint, train
 
 
 class VDNPolicy(Policy):
-    """Execution policy that uses only each agent's local observation."""
+    """Select each agent's action from its own observation."""
 
     def __init__(self, networks, allowed_agents=None, physical_mask=None, observation_shapes=None):
         self.networks = networks
@@ -19,7 +19,7 @@ class VDNPolicy(Policy):
         }
 
     def act(self, observations, deterministic=True):
-        """Greedy evaluation; optional 5% epsilon-greedy exploration."""
+        """Choose greedily by default. In stochastic mode, explore with probability 0.05."""
         if not isinstance(observations, dict):
             raise TypeError("VDN observations must map agent IDs to local vectors")
         unknown_agents = set(observations) - self.allowed_agents
@@ -52,7 +52,7 @@ class VDNPolicy(Policy):
 
 
 class VDNAlgorithm(Algorithm):
-    """VDN with per-agent utility networks and a shared team reward."""
+    """Learn a joint action value for each team from its agents' local utilities."""
 
     name = "vdn"
 

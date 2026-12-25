@@ -1,8 +1,8 @@
-"""A small VDN trainer for the shared project contract.
+"""Train a VDN policy for each team using local observations.
 
-Per-agent utility networks consume local observations. Their Q-values are
-summed during training and optimized against one team reward; execution stays
-decentralized.
+Each team has its own replay buffer and reward. Training sums the action
+values of agents on the same team. During execution, each agent selects
+its action using only its own observation.
 """
 
 import csv
@@ -716,7 +716,7 @@ def _train(config, out, device, env):
         while steps < config["total_steps"]:
             actions = {}
             epsilon = _epsilon(config, steps)
-            # Snapshot before step: simulators may reuse observation arrays in-place.
+            # Copy observations before step() because the simulator may reuse the same arrays.
             previous = {a: np.asarray(observations[a], dtype=np.float32).copy() for a in names}
             if config.get("spread_directional_movement") and config["share_q_network"]:
                 greedy = []

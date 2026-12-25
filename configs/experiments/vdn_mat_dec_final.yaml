@@ -1,4 +1,4 @@
-# Reproduction plan for the frozen direct-policy experiments.
+# VDN 和 MAT-Dec 最终版的复现实验计划。每组实验指定训练配置、源码快照和评估种子。
 scenarios:
   spread3:
     runs:

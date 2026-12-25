@@ -1,4 +1,4 @@
-# Six-agent, six-target Spread using the shared 500,000-step budget.
+# 六人 Spread 基准配置。6 个智能体协作覆盖 6 个目标，训练 50 万联合步。
 env: spread
 algorithm: vdn
 seed: 0

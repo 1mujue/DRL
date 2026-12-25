@@ -1,4 +1,4 @@
-"""Run the final VDN/MAT-Dec presets with their archived training implementation."""
+"""Run each final VDN or MAT-Dec configuration with its archived source code."""
 
 import hashlib
 import json
@@ -66,7 +66,9 @@ def run_final(args, plan_path, baseline_plan, scenarios):
             if args.episodes is not None:
                 evaluation["episodes"] = args.episodes
             if evaluation["episodes"] > trial["evaluation"]["episodes"]:
-                raise ValueError("Final evaluation must stay within the archived holdout")
+                raise ValueError(
+                    "Reduce --episodes to stay within the evaluation range in the final plan."
+                )
             for seed in seeds:
                 config = {**preset, "seed": seed, "episode_seed_start": starts[seed]}
                 if args.steps is not None:

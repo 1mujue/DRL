@@ -33,15 +33,15 @@ SDK 是供其他 Python 程序调用的接口。支持时，可通过 `Algorithm
 | 集中 critic PPO 基线 | `centralized_ppo` | [基线配置](../../configs/algorithms/centralized_ppo.yaml) | 固定对手（CLI） |  |  | — |
 | DQN-based IQL | `iql` | [3 个智能体](../../configs/algorithms/iql/spread.yaml)、[6 个智能体](../../configs/algorithms/iql/spread_6p.yaml) | [共同参训](../../configs/algorithms/iql/tag_joint.yaml)、[逃避方](../../configs/algorithms/iql/tag_prey.yaml) | [2 个智能体](../../configs/algorithms/iql/lbf.yaml) | [2 个智能体](../../configs/algorithms/iql/rware.yaml) | 支持 |
 | COMA | `coma` | [默认配置](../../configs/algorithms/coma.yaml) |  |  |  | — |
-| VDN | `vdn` | [默认配置](../../configs/algorithms/vdn.yaml)、[六人 Spread](../../configs/algorithms/vdn/spread6.yaml) | [双方训练](../../configs/algorithms/vdn/tag.yaml) | [切换场景](VDN.md) | [切换场景](VDN.md) | 支持 |
-| MAT-Dec | `mat_dec` | [默认配置](../../configs/algorithms/mat_dec.yaml)、[六人 Spread](../../configs/algorithms/mat_dec/spread6.yaml) | [双方训练](../../configs/algorithms/mat_dec/tag.yaml) | [切换场景](MAT_DEC.md) | [切换场景](MAT_DEC.md) | 支持 |
+| VDN | `vdn` | [默认配置](../../configs/algorithms/vdn.yaml)、[六人 Spread](../../configs/algorithms/vdn/spread6.yaml) | [双方联合训练](../../configs/algorithms/vdn/tag.yaml) | [切换场景](VDN.md) | [切换场景](VDN.md) | 支持 |
+| MAT-Dec | `mat_dec` | [默认配置](../../configs/algorithms/mat_dec.yaml)、[六人 Spread](../../configs/algorithms/mat_dec/spread6.yaml) | [双方联合训练](../../configs/algorithms/mat_dec/tag.yaml) | [切换场景](MAT_DEC.md) | [切换场景](MAT_DEC.md) | 支持 |
 | MAAC | `maac` | [默认配置](../../configs/algorithms/maac.yaml) |  |  |  | — |
 | QTRAN | `qtran` | [三人](../../configs/algorithms/qtran.yaml)、[六人](../../configs/algorithms/qtran/spread_six.yaml)、[六人自主选点](../../configs/algorithms/qtran/spread_six_learned_goals.yaml) | [双方自我对局](../../configs/algorithms/qtran/tag_self_play.yaml)、[双边辅导](../../configs/algorithms/qtran/tag_self_play_coached.yaml) | `--env lbf` | [交付配置](../../configs/algorithms/qtran/rware_delivery.yaml) | — |
 | QPLEX | `qplex` | [三人](../../configs/algorithms/qplex.yaml)、[六人](../../configs/algorithms/qplex/spread_six.yaml)、[六人自主选点](../../configs/algorithms/qplex/spread_six_learned_goals.yaml) | [双方自我对局](../../configs/algorithms/qplex/tag_self_play.yaml)、[双边辅导](../../configs/algorithms/qplex/tag_self_play_coached.yaml) | `--env lbf` | [交付配置](../../configs/algorithms/qplex/rware_delivery.yaml) | — |
 | HAPPO（异构 actor，顺序更新） | `happo` | [3 个智能体](../../configs/algorithms/happo/spread.yaml) |  | [全场视野](../../configs/algorithms/happo/lbf.yaml)、[局部视野](../../configs/algorithms/happo/lbf_partial.yaml) | [2 个智能体](../../configs/algorithms/happo/rware.yaml) | 支持 |
 | HASAC（离散，软优势分解） | `hasac_discrete` | [3 个智能体](../../configs/algorithms/hasac/spread.yaml) |  | [全场视野](../../configs/algorithms/hasac/lbf.yaml)、[局部视野](../../configs/algorithms/hasac/lbf_partial.yaml) | [2 个智能体](../../configs/algorithms/hasac/rware.yaml) | 支持 |
 
-Tag 固定对手训练由 `ippo`、`iql`、`centralized_ppo` 提供，SDK 开放其中的 IPPO 和 IQL。 QTRAN 和 QPLEX 可在 CLI 的 Tag 配置上固定规则对手并选择训练阵营，见 [单边训练对照](QTRAN_QPLEX.md#tag-单边训练对照)。
+Tag 固定对手训练由 `ippo`、`iql`、`centralized_ppo` 提供，SDK 开放其中的 IPPO 和 IQL。VDN 和 MAT-Dec 也支持在 CLI 和 SDK 中使用固定对手训练一方，或联合训练双方。QTRAN 和 QPLEX 可在 CLI 的 Tag 配置上固定规则对手并选择训练阵营，见 [单边训练对照](QTRAN_QPLEX.md#tag-单边训练对照)。
 
 ### 集中 critic PPO 基线
 
